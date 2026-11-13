@@ -1,16 +1,22 @@
 # 下载 / Releases
 
-当前正式版本：[v0.9.9](https://github.com/Tran314/ilab-conjure/releases/tag/v0.9.9)
+当前正式版本：[v0.9.10](https://github.com/Tran314/ilab-conjure/releases/tag/v0.9.10)
 
 ## 版本说明
 
-当前版本：`v0.9.9`。这是 Tran314 fork 基于上游 v0.9.8 的整合更新，包含统一图片引用、Nano Banana 2.1、任务与历史库同步修复，以及图片优先工作台和启动故障恢复入口。继续保留 fork 的备份恢复安全修复与独立签名更新渠道。
+当前版本：`v0.9.10`。从上游回移三项独立修复，适用于现有 Windows 和 macOS 用户。
 
 受影响平台：macOS、Windows 标准版与便携版，以及桌面和手机 WebUI。
 
 必要操作与数据迁移：升级前请等待当前任务结束并退出旧实例；升级后重启应用并刷新页面。无需手动迁移任务、图片或设置。首次从上游发行版切换到本 fork 时，请手动下载完整安装包；已有 fork 使用独立签名更新渠道，Windows 标准 ZIP 仍需手动替换应用文件。
 
 本版详情：
+
+- **多行提示词可正常引用图片。** 在提示词中混用换行和 `@` 图片引用时，按统一换行格式比对。图片身份与引用顺序校验保持不变。
+- **启动器正确加载随包依赖。** 首次初始化认证设置时，使用与启动 WebUI 相同的 Python 模块路径。
+- **修复 macOS 打包校验。** 清理 Tcl/Tk 框架中指向缺失文件的 SDK 链接，保留有效链接及严格签名验证。
+
+## v0.9.9 变更
 
 ### Fork 工作台与稳定性
 
@@ -68,9 +74,9 @@
 
 | 平台 | 推荐给 | 下载 | SHA256 |
 | --- | --- | --- | --- |
-| macOS Apple Silicon | 新用户，M1/M2/M3/M4 | [iLab-GPT-CONJURE-macos-arm64-0.9.9.dmg](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.9/iLab-GPT-CONJURE-macos-arm64-0.9.9.dmg) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.9/iLab-GPT-CONJURE-macos-arm64-0.9.9.dmg.sha256.txt) |
-| macOS Intel | 新用户，Intel x64 | [iLab-GPT-CONJURE-macos-x64-0.9.9.dmg](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.9/iLab-GPT-CONJURE-macos-x64-0.9.9.dmg) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.9/iLab-GPT-CONJURE-macos-x64-0.9.9.dmg.sha256.txt) |
-| Windows x64 | 新用户，Windows 10/11 x64 | [iLab-GPT-CONJURE-windows-x64_0.9.9.zip](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.9/iLab-GPT-CONJURE-windows-x64_0.9.9.zip) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.9/iLab-GPT-CONJURE-windows-x64_0.9.9.zip.sha256.txt) |
+| macOS Apple Silicon | 新用户，M1/M2/M3/M4 | [iLab-GPT-CONJURE-macos-arm64-0.9.10.dmg](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/iLab-GPT-CONJURE-macos-arm64-0.9.10.dmg) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/iLab-GPT-CONJURE-macos-arm64-0.9.10.dmg.sha256.txt) |
+| macOS Intel | 新用户，Intel x64 | [iLab-GPT-CONJURE-macos-x64-0.9.10.dmg](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/iLab-GPT-CONJURE-macos-x64-0.9.10.dmg) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/iLab-GPT-CONJURE-macos-x64-0.9.10.dmg.sha256.txt) |
+| Windows x64 | 新用户，Windows 10/11 x64 | [iLab-GPT-CONJURE-windows-x64_0.9.10.zip](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/iLab-GPT-CONJURE-windows-x64_0.9.10.zip) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/iLab-GPT-CONJURE-windows-x64_0.9.10.zip.sha256.txt) |
 
 标准包数据目录：
 
@@ -83,13 +89,13 @@
 
 | 平台 | 适用设备 | 下载 | SHA256 |
 | --- | --- | --- | --- |
-| Windows x64 | Windows 10/11 x64 | [ilab-gpt-conjure_windows_portable_x64_0.9.9.zip](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.9/ilab-gpt-conjure_windows_portable_x64_0.9.9.zip) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.9/ilab-gpt-conjure_windows_portable_x64_0.9.9.zip.sha256.txt) |
-| macOS Apple Silicon | M1/M2/M3/M4 | [ilab-gpt-conjure_macos_portable_arm64_0.9.9.zip](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.9/ilab-gpt-conjure_macos_portable_arm64_0.9.9.zip) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.9/ilab-gpt-conjure_macos_portable_arm64_0.9.9.zip.sha256.txt) |
-| macOS Intel | Intel x64 | [ilab-gpt-conjure_macos_portable_x64_0.9.9.zip](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.9/ilab-gpt-conjure_macos_portable_x64_0.9.9.zip) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.9/ilab-gpt-conjure_macos_portable_x64_0.9.9.zip.sha256.txt) |
+| Windows x64 | Windows 10/11 x64 | [ilab-gpt-conjure_windows_portable_x64_0.9.10.zip](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/ilab-gpt-conjure_windows_portable_x64_0.9.10.zip) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/ilab-gpt-conjure_windows_portable_x64_0.9.10.zip.sha256.txt) |
+| macOS Apple Silicon | M1/M2/M3/M4 | [ilab-gpt-conjure_macos_portable_arm64_0.9.10.zip](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/ilab-gpt-conjure_macos_portable_arm64_0.9.10.zip) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/ilab-gpt-conjure_macos_portable_arm64_0.9.10.zip.sha256.txt) |
+| macOS Intel | Intel x64 | [ilab-gpt-conjure_macos_portable_x64_0.9.10.zip](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/ilab-gpt-conjure_macos_portable_x64_0.9.10.zip) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/ilab-gpt-conjure_macos_portable_x64_0.9.10.zip.sha256.txt) |
 
 portable 自动更新 manifest：
 
-- [latest.json](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.9/latest.json)
+- [latest.json](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/latest.json)
 
 使用方式：
 
