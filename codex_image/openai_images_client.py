@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import json
 import re
+import time
 import uuid
 from collections.abc import Mapping, Sequence
 from io import BytesIO
@@ -19,9 +20,18 @@ from .client_types import (
     normalize_openai_base_url,
 )
 from .http import HTTPResponse, Transport, UrllibTransport
+from .providers.result_assets import AssetLoadError, LoadedAsset, load_response_asset
 
 
 _DIMENSION_SIZE_RE = re.compile(r"^\s*(\d{1,5})\s*[xX×]\s*(\d{1,5})\s*$")
+
+
+class PartialImageResultsError(RuntimeError):
+    def __init__(self, results, outcomes, completed_at) -> None:
+        super().__init__("Image batch interrupted after partial results")
+        self.results = list(results)
+        self.outcomes = list(outcomes)
+        self.completed_at = tuple(completed_at)
 
 
 def build_openai_images_headers(api_key: str, *, content_type: str) -> dict[str, str]:
@@ -49,8 +59,12 @@ def build_openai_images_payload(
     default_model: str = DEFAULT_IMAGE_MODEL,
     input_images: list[str] | None = None,
     mask_image: str | None = None,
+    markup_image: str | None = None,
     size: str | None = None,
     quality: str | None = None,
+    complexity: str | None = None,
+    frame_count: int | None = None,
+    frame_duration_ms: int | None = None,
     background: str | None = None,
     output_format: str = "png",
     input_fidelity: str | None = None,
@@ -77,10 +91,16 @@ def build_openai_images_payload(
         payload["moderation"] = moderation
     if output_compression is not None:
         payload["output_compression"] = output_compression
+    for key, value in (("complexity", complexity), ("frame_count", frame_count),
+                       ("frame_duration_ms", frame_duration_ms)):
+        if value is not None:
+            payload[key] = value
     if images:
         payload["images"] = [{"image_url": image_url} for image_url in images]
     if mask_image:
         payload["mask"] = {"image_url": mask_image}
+    if markup_image:
+        payload["markup"] = {"image_url": markup_image}
     return payload
 
 
@@ -325,19 +345,19 @@ class OpenAIImagesImageClient:
             body=body,
         )
         raise_for_openai_images_response(response)
-        return self.parse_response_json_items(response.body, request_payload=payload, url_fetcher=self._fetch_image_url)
+        return self.parse_response_json_items(response.body, request_payload=payload, url_fetcher=lambda url: self._fetch_image_url(url, allow_svg=payload.get("output_format") == "svg"))
 
     def _build_headers(self, *, content_type: str) -> dict[str, str]:
         return build_openai_images_headers(self.api_key, content_type=content_type)
 
     @staticmethod
     def _json_request_payload(payload: dict[str, Any]) -> dict[str, Any]:
-        omitted = {"endpoint", "images", "mask"}
+        omitted = {"endpoint", "images", "mask", "markup"}
         return {key: value for key, value in payload.items() if key not in omitted and value is not None}
 
     @classmethod
     def _build_multipart_edit_body(cls, payload: dict[str, Any]) -> tuple[bytes, str]:
-        omitted = {"endpoint", "images", "mask"}
+        omitted = {"endpoint", "images", "mask", "markup"}
         form_fields = {
             key: value
             for key, value in payload.items()
@@ -366,6 +386,10 @@ class OpenAIImagesImageClient:
             files.append(
                 ("mask", f"mask{cls._extension_for_mime_type(mime_type)}", mime_type, data)
             )
+        markup = payload.get("markup")
+        if isinstance(markup, dict) and markup.get("image_url"):
+            mime_type, data = cls._decode_data_url(str(markup["image_url"]))
+            files.append(("markup", "markup.png", mime_type, data))
         return build_multipart_body(form_fields, files)
 
     @staticmethod
@@ -389,7 +413,7 @@ class OpenAIImagesImageClient:
             return ".gif"
         return ".png"
 
-    def _fetch_image_url(self, url: str) -> bytes:
+    def _fetch_image_url(self, url: str, *, allow_svg: bool = False) -> bytes:
         from codex_image.providers.result_assets import AssetLoadError, download_asset_url
 
         try:
@@ -397,10 +421,11 @@ class OpenAIImagesImageClient:
                 url,
                 transport=self.transport,
                 provider_base_url=self.base_url,
+                allow_svg=allow_svg,
                 authorization=self._build_image_download_headers(include_auth=True).get("Authorization", ""),
             ).image_bytes
         except AssetLoadError as exc:
-            raise RuntimeError("OpenAI-compatible images returned an invalid image URL asset") from exc
+            raise RuntimeError(f"OpenAI-compatible images returned an invalid image URL asset: {exc}") from exc
 
     def _build_image_download_headers(self, *, include_auth: bool = False) -> dict[str, str]:
         headers = {
@@ -430,50 +455,55 @@ class OpenAIImagesImageClient:
         *,
         request_payload: dict[str, Any] | None = None,
         url_fetcher: Any | None = None,
+        asset_outcomes: list[ImageResult | Exception] | None = None,
     ) -> list[ImageResult]:
         try:
             response = json.loads(body.decode("utf-8"))
-        except json.JSONDecodeError as exc:
-            raise RuntimeError("OpenAI-compatible images returned invalid JSON") from exc
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise AssetLoadError("OpenAI-compatible images returned invalid JSON") from exc
         if not isinstance(response, dict):
-            raise RuntimeError("OpenAI-compatible images returned non-object JSON")
+            raise AssetLoadError("OpenAI-compatible images returned non-object JSON")
         if isinstance(response.get("error"), dict):
-            raise RuntimeError(OpenAIImagesImageClient._format_api_error(response["error"]))
+            raise AssetLoadError(OpenAIImagesImageClient._format_api_error(response["error"]))
 
         data = response.get("data")
         if not isinstance(data, list):
-            raise RuntimeError("OpenAI-compatible images completed without image data")
+            raise AssetLoadError("OpenAI-compatible images completed without image data")
         usage = response.get("usage", {})
         request_payload = request_payload or {}
         response_usage = usage if isinstance(usage, dict) else {}
         results: list[ImageResult] = []
+        completed_at: list[float] = []
         for item in data:
             if not isinstance(item, dict) or not (item.get("b64_json") or item.get("url")):
+                if asset_outcomes is not None:
+                    asset_outcomes.append(AssetLoadError("generated response item has no image asset"))
+                    completed_at.append(time.monotonic())
                 continue
-            image_bytes = OpenAIImagesImageClient._image_bytes_from_response_item(item, url_fetcher=url_fetcher)
-            media_type = str(
-                item.get("media_type") or item.get("mime_type") or item.get("mimeType") or ""
-            ).split(";", 1)[0].strip().lower()
-            media_output_format = {
-                "image/jpeg": "jpeg",
-                "image/png": "png",
-                "image/webp": "webp",
-                "image/gif": "gif",
-                "image/avif": "avif",
-            }.get(media_type, "")
+            try:
+                asset = OpenAIImagesImageClient._asset_from_response_item(item, url_fetcher=url_fetcher, allow_svg=request_payload.get("output_format") == "svg")
+                image_bytes = asset.image_bytes
+            except Exception as exc:
+                from concurrent.futures import CancelledError
+                if isinstance(exc, CancelledError) and results and asset_outcomes is not None:
+                    raise PartialImageResultsError(results, asset_outcomes, completed_at) from exc
+                if asset_outcomes is None or isinstance(exc, CancelledError):
+                    raise
+                failure = AssetLoadError("generated asset could not be loaded")
+                failure.__cause__ = exc
+                asset_outcomes.append(failure)
+                completed_at.append(time.monotonic())
+                continue
             results.append(
                 ImageResult(
                     image_bytes=image_bytes,
                     revised_prompt=str(item.get("revised_prompt", "")),
-                    output_format=str(
-                        item.get("output_format")
-                        or media_output_format
-                        or response.get("output_format")
-                        or request_payload.get("output_format")
-                        or ""
-                    ),
+                    # Persist the decoded format, even when provider/request
+                    # metadata names a different format or URL extension.
+                    output_format=("svg" if asset.mime_type == "image/svg+xml" else asset.mime_type.removeprefix("image/")),
                     size=OpenAIImagesImageClient._result_size(
                         image_bytes,
+                        f"{asset.width}x{asset.height}" if asset.width and asset.height else None,
                         item.get("size"),
                         response.get("size"),
                         request_payload.get("size"),
@@ -483,8 +513,11 @@ class OpenAIImagesImageClient:
                     usage=response_usage,
                 )
             )
-        if not results:
-            raise RuntimeError("OpenAI-compatible images completed without image data")
+            if asset_outcomes is not None:
+                asset_outcomes.append(results[-1])
+                completed_at.append(time.monotonic())
+        if not results and not asset_outcomes:
+            raise AssetLoadError("OpenAI-compatible images completed without image data")
         return results
 
     @staticmethod
@@ -526,10 +559,12 @@ class OpenAIImagesImageClient:
 
     @staticmethod
     def _image_bytes_from_response_item(item: dict[str, Any], *, url_fetcher: Any | None = None) -> bytes:
-        from codex_image.providers.result_assets import AssetLoadError, load_response_asset
+        return OpenAIImagesImageClient._asset_from_response_item(item, url_fetcher=url_fetcher).image_bytes
 
+    @staticmethod
+    def _asset_from_response_item(item: dict[str, Any], *, url_fetcher: Any | None = None, allow_svg: bool = False) -> LoadedAsset:
         try:
-            return load_response_asset(item, url_loader=url_fetcher).image_bytes
+            return load_response_asset(item, url_loader=url_fetcher, allow_svg=allow_svg)
         except AssetLoadError as exc:
             raise RuntimeError("OpenAI-compatible images completed without valid image data") from exc
 

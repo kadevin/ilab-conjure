@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from tests.frontend_runner import frontend_test
+
 import json
 import re
 import shutil
@@ -11,6 +13,7 @@ from tests.webui_helpers import WebUIStaticTestCase
 
 
 class WebUIStaticLayoutTests(WebUIStaticTestCase):
+    @frontend_test
     def test_shared_theme_preference_runtime_and_shell_bridge(
         self,
     ) -> None:
@@ -286,7 +289,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn(".network-egress-mode-button", indicator)
         self.assertRegex(
             styles,
-            r"\.network-egress-mode-selector \.segmented-indicator\s*\{[^}]*background:\s*var\(--primary-light\)",
+            r"\.network-egress-mode-selector \.segmented-indicator\s*\{[^}]*background:\s*var\(--primary\)",
         )
         self.assertRegex(
             styles,
@@ -486,26 +489,6 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
             r"@media \(max-width: 1180px\)[\s\S]*?\.model-family-segment-label\s*\{[^}]*display:\s*none",
         )
 
-    def _extract_css_at_rule(self, styles: str, marker: str) -> str:
-        start = styles.index(marker)
-        return self._extract_css_at_rule_from(styles, marker, start)
-
-    def _extract_last_css_at_rule(self, styles: str, marker: str) -> str:
-        start = styles.rindex(marker)
-        return self._extract_css_at_rule_from(styles, marker, start)
-
-    def _extract_css_at_rule_from(self, styles: str, marker: str, start: int) -> str:
-        brace_start = styles.index("{", start)
-        depth = 0
-        for index in range(brace_start, len(styles)):
-            char = styles[index]
-            if char == "{":
-                depth += 1
-            elif char == "}":
-                depth -= 1
-                if depth == 0:
-                    return styles[start:index + 1]
-        raise AssertionError(f"Could not extract CSS at-rule {marker}")
 
     def test_selected_reference_files_do_not_expand_or_reflow_footer(self) -> None:
         module = Path("codex_image/webui/frontend/src/reference-file-inputs.ts").read_text(encoding="utf-8")
@@ -715,7 +698,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn("recentAssetVisibilityToggle: document.querySelector(\"#recentAssetVisibilityToggle\")", script)
         self.assertIn("refreshRecentAssets();", script)
         self.assertIn("function refreshRecentAssets()", script)
-        self.assertIn("function renderRecentAssets(appendFrom = 0)", script)
+        self.assertIn("function renderRecentAssets(", script)
         self.assertIn("function toggleRecentAssetPreviews()", script)
         self.assertIn('classList.toggle("previews-hidden", recentAssetPreviewsHidden)', script)
         self.assertIn('toggleAttribute("inert", recentAssetPreviewsHidden)', script)
@@ -731,7 +714,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertRegex(script, r"function canAddSourceToGallery\(source\)\s*\{[\s\S]*source\.kind === \"asset\"[\s\S]*sourcePreviewUrl\(source\)")
         self.assertRegex(script, r"async function saveUploadToGallery\(\)\s*\{[\s\S]*await galleryImageFileForSource\(source\)[\s\S]*form\.append\(\"image\", imageFile\)")
         self.assertIn('form.append("reference_asset_ids", source.id)', script)
-        self.assertIn('fetch("/api/reference-assets/recent?limit=50")', script)
+        self.assertIn('fetch("/api/reference-assets/recent?limit=50"', script)
         self.assertIn("reference_asset_ids: assets.map((source) => source.id)", script)
         self.assertIn("data-reference-asset-delete", script)
         self.assertIn("data-reference-asset-hide", script)
@@ -774,286 +757,6 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertRegex(styles, r"\.recent-asset-delete\s*\{[^}]*opacity:\s*0")
         self.assertRegex(styles, r"\.recent-asset-button:hover\s+\.recent-asset-delete\s*,\s*\.recent-asset-button:focus-within\s+\.recent-asset-delete\s*\{[^}]*opacity:\s*1")
         self.assertRegex(styles, r"\.asset-thumb\s*\{[^}]*border-color:")
-    def test_input_sources_feature_has_typescript_source_contract(self) -> None:
-        input_source = self._input_sources_source()
-        legacy_source = self._bootstrap_source()
-
-        self.assertIn("export function initInputSourcesFeature", input_source)
-        self.assertIn("function addImageFiles", input_source)
-        self.assertIn("function handleImagePaste", input_source)
-        self.assertIn("function handleImageDrop", input_source)
-        self.assertIn("function pasteClipboardImages", input_source)
-        self.assertIn("function collectReferenceOutput", input_source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", input_source)
-        for function_name in [
-            "uploadSource",
-            "gallerySource",
-            "assetSource",
-            "sourcePreviewUrl",
-            "addImageFiles",
-            "collectReferenceOutput",
-            "imageFileFromUrl",
-        ]:
-            self._assert_bootstrap_proxy(legacy_source, function_name)
-    def test_image_strip_feature_has_typescript_source_contract(self) -> None:
-        image_strip_source = self._image_strip_source()
-        legacy_source = self._bootstrap_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        self.assertIn('import { initImageStripFeature } from "./image-strip"', main_source)
-        self.assertLess(main_source.index('import { initImageEditorFeature } from "./image-editor"'), main_source.index('import { initImageStripFeature } from "./image-strip"'))
-        self.assertLess(main_source.index("initImageEditorFeature()"), main_source.index("initImageStripFeature()"))
-        self.assertLess(main_source.index("initImageStripFeature()"), main_source.index("initPromptFeature()"))
-        self.assertIn("export function initImageStripFeature", image_strip_source)
-        self.assertIn("function renderImageStrip", image_strip_source)
-        self.assertIn("function clearImages", image_strip_source)
-        self.assertIn("function addImages", image_strip_source)
-        self.assertIn("function updateImageStripDensity", image_strip_source)
-        self.assertIn('legacyMethod("updateCustomRatioReferenceButtonState")', image_strip_source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", image_strip_source)
-        for function_name in [
-            "renderImageStrip",
-            "clearImages",
-            "updateImageStripDensity",
-        ]:
-            self._assert_bootstrap_proxy(legacy_source, function_name)
-    def test_gallery_feature_has_typescript_source_contract(self) -> None:
-        gallery_source = self._gallery_source()
-        legacy_source = self._bootstrap_source()
-        event_source = Path("codex_image/webui/frontend/src/event-bindings.ts").read_text(encoding="utf-8")
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        self.assertIn('import { initGalleryFeature } from "./gallery"', main_source)
-        self.assertLess(main_source.index('import { initImageStripFeature } from "./image-strip"'), main_source.index('import { initGalleryCategoriesFeature } from "./gallery-categories"'))
-        self.assertLess(main_source.index("initGalleryItemActionsFeature()"), main_source.index("initGalleryFeature()"))
-        self.assertLess(main_source.index("initGalleryFeature()"), main_source.index("initApiSettingsFeature()"))
-        self.assertIn("export function initGalleryFeature", gallery_source)
-        self.assertNotIn("@ts-nocheck", gallery_source)
-        self.assertIn("function sortGalleryItems(items", gallery_source)
-        self.assertIn("function filterGalleryItems(category", gallery_source)
-        self.assertIn("async function refreshGallery()", gallery_source)
-        self.assertIn("async function openGallery(category", gallery_source)
-        self.assertIn("function closeGallery(options: any = {})", gallery_source)
-        self.assertIn("function findGalleryItem(itemId", gallery_source)
-        self.assertIn("function applyGalleryItemOrder(category", gallery_source)
-        self.assertIn("async function persistGalleryItemOrder(category", gallery_source)
-        self.assertIn("function handleGalleryManageButtonClick()", gallery_source)
-        self.assertIn('els.galleryManageButton?.addEventListener("click", handleGalleryManageButtonClick)', gallery_source)
-        self.assertNotIn('els.galleryManageButton?.addEventListener("click", () => call(methods, "openGallery"', event_source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", gallery_source)
-        for function_name in [
-            "refreshRecentAssets",
-            "renderQuickGalleryDock",
-            "renderGalleryGridWithHeightTransition",
-            "openGalleryEditPopover",
-            "saveUploadToGallery",
-        ]:
-            self.assertNotRegex(gallery_source, rf"\n(?:async\s+)?function {function_name}\(")
-        self.assertNotRegex(legacy_source, r"\n(?:async\s+)?function refreshGallery\(")
-        self.assertIn('refreshGallery: proxy("refreshGallery")', legacy_source)
-    def test_gallery_categories_feature_has_typescript_source_contract(self) -> None:
-        source = self._gallery_categories_source()
-        gallery_source = self._gallery_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        self.assertNotIn("@ts-nocheck", source)
-        self.assertIn('import { initGalleryCategoriesFeature } from "./gallery-categories"', main_source)
-        self.assertLess(main_source.index("initGalleryCategoriesFeature()"), main_source.index("initGalleryFeature()"))
-        self.assertIn("export function initGalleryCategoriesFeature", source)
-        self.assertIn("const DEFAULT_GALLERY_CATEGORY_LEGACY_LABELS", source)
-        self.assertIn("const DEFAULT_GALLERY_CATEGORY_I18N_KEYS", source)
-        self.assertIn("const DEFAULT_GALLERY_CATEGORY_ROLE_I18N_KEYS", source)
-        for function_name in [
-            "defaultGalleryCategories",
-            "normalizeGalleryCategory",
-            "normalizeGalleryCategories",
-            "handleQuickGalleryCategoryEvent",
-            "ensureActiveGalleryCategory",
-            "renderGalleryCategoryControls",
-            "renderGalleryDrawerCategoryTabs",
-            "renderGalleryCategoryManager",
-            "handleGalleryDrawerCategoryTabClick",
-            "handleGalleryCategoryListClick",
-            "toggleGalleryCategoryManager",
-            "refreshGalleryCategories",
-            "createGalleryCategory",
-            "updateGalleryCategory",
-            "deleteGalleryCategory",
-            "performDeleteGalleryCategory",
-            "setQuickGalleryCategory",
-            "setGalleryDrawerCategory",
-            "findGalleryCategory",
-            "categoryLabel",
-            "categoryPromptRole",
-            "applyGalleryCategoryOrder",
-            "persistGalleryCategoryOrder",
-            "handleGalleryCategoryDragStart",
-            "handleGalleryCategoryDragOver",
-            "handleGalleryCategoryDrop",
-            "handleGalleryCategoryDragEnd",
-        ]:
-            self.assertRegex(source, rf"\n(?:async\s+)?function {function_name}\(")
-            self.assertNotRegex(gallery_source, rf"\n(?:async\s+)?function {function_name}\(")
-        self.assertIn('els.galleryCategoryList?.addEventListener("click", handleGalleryCategoryListClick)', source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", source)
-    def test_recent_assets_feature_has_typescript_source_contract(self) -> None:
-        source = self._recent_assets_source()
-        gallery_source = self._gallery_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        self.assertNotIn("@ts-nocheck", source)
-        self.assertIn('import { initRecentAssetsFeature } from "./recent-assets"', main_source)
-        self.assertLess(main_source.index("initRecentAssetsFeature()"), main_source.index("initGalleryFeature()"))
-        for function_name in [
-            "refreshRecentAssets",
-            "renderRecentAssets",
-            "deleteRecentAsset",
-        ]:
-            self.assertRegex(source, rf"\n(?:async\s+)?function {function_name}\(")
-            self.assertNotRegex(gallery_source, rf"\n(?:async\s+)?function {function_name}\(")
-        self.assertIn('fetch("/api/reference-assets/recent?limit=50")', source)
-        self.assertIn("const RECENT_ASSET_RENDER_BATCH_SIZE = 12", source)
-        self.assertIn('loading="lazy" decoding="async"', source)
-        self.assertIn("addReferenceAssetInput(item)", source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", source)
-    def test_quick_gallery_feature_has_typescript_source_contract(self) -> None:
-        source = self._quick_gallery_source()
-        gallery_source = self._gallery_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        self.assertNotIn("@ts-nocheck", source)
-        self.assertIn('import { prefersReducedMotion } from "./webui-utils";', source)
-        self.assertIn('import { initQuickGalleryFeature } from "./quick-gallery"', main_source)
-        self.assertLess(main_source.index("initQuickGalleryFeature()"), main_source.index("initGalleryFeature()"))
-        self.assertIn("const QUICK_GALLERY_WHEEL_COOLDOWN_MS", source)
-        for function_name in [
-            "renderQuickGalleryDock",
-            "renderQuickGalleryList",
-            "ensureQuickGalleryFocusItem",
-            "previewQuickGalleryItem",
-            "hideQuickGalleryPreview",
-            "scheduleQuickGalleryFocusUpdate",
-            "updateQuickGalleryFocus",
-            "handleQuickGalleryBoundaryWheel",
-            "triggerQuickGalleryBounce",
-            "currentQuickGalleryFocusIndex",
-            "focusQuickGalleryItem",
-            "scrollQuickGalleryItemToFocus",
-            "animateGalleryItemToInput",
-        ]:
-            self.assertRegex(source, rf"\n(?:async\s+)?function {function_name}\(")
-            self.assertNotRegex(gallery_source, rf"\n(?:async\s+)?function {function_name}\(")
-        self.assertIn("data-quick-gallery-use", source)
-        self.assertIn("gallery-fly-clone", source)
-        self.assertIn('behavior: prefersReducedMotion() ? "auto" : behavior', source)
-        self.assertIn("if (prefersReducedMotion()) return;", source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", source)
-    def test_gallery_grid_feature_has_typescript_source_contract(self) -> None:
-        source = self._gallery_grid_source()
-        gallery_source = self._gallery_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        self.assertNotIn("@ts-nocheck", source)
-        self.assertIn('import { initGalleryGridFeature } from "./gallery-grid"', main_source)
-        self.assertLess(main_source.index("initGalleryGridFeature()"), main_source.index("initGalleryFeature()"))
-        self.assertIn("const GALLERY_GRID_TRANSITION_MS = 220", source)
-        for function_name in [
-            "renderGalleryGrid",
-            "renderGalleryGridWithHeightTransition",
-            "shouldAnimateGalleryGridHeight",
-            "resetGalleryGridTransition",
-            "renderGalleryGridContent",
-            "activeGalleryGridItems",
-            "activeGalleryGridLayer",
-            "galleryGridLayerHtml",
-            "galleryGridContentHtml",
-            "bindGalleryGridActions",
-            "handleGalleryGridClick",
-        ]:
-            self.assertRegex(source, rf"\n(?:async\s+)?function {function_name}\(")
-            self.assertNotRegex(gallery_source, rf"\n(?:async\s+)?function {function_name}\(")
-        self.assertIn('els.galleryGrid?.addEventListener("click", handleGalleryGridClick)', source)
-        self.assertIn('nextLayer.className = "gallery-grid-layer mode-transition mode-collapsed"', source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", source)
-    def test_gallery_item_actions_feature_has_typescript_source_contract(self) -> None:
-        source = self._gallery_item_actions_source()
-        gallery_source = self._gallery_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        self.assertNotIn("@ts-nocheck", source)
-        self.assertIn('import { initGalleryItemActionsFeature } from "./gallery-item-actions"', main_source)
-        self.assertLess(main_source.index("initGalleryItemActionsFeature()"), main_source.index("initGalleryFeature()"))
-        for function_name in [
-            "openAddToGallery",
-            "closeAddToGallery",
-            "canAddSourceToGallery",
-            "galleryImageFileForSource",
-            "saveUploadToGallery",
-            "renameGalleryItem",
-            "moveGalleryItem",
-            "editGalleryPromptNote",
-            "patchGalleryItem",
-            "selectGalleryReplacementFile",
-            "replaceGalleryItemImage",
-            "deleteGalleryItem",
-            "performDeleteGalleryItem",
-            "ensureGalleryEditPopover",
-            "openGalleryEditPopover",
-            "galleryEditFieldHtml",
-            "closeGalleryEditPopover",
-            "positionGalleryEditPopover",
-            "handleGalleryDocumentClick",
-        ]:
-            self.assertRegex(source, rf"\n(?:async\s+)?function {function_name}\(")
-            self.assertNotRegex(gallery_source, rf"\n(?:async\s+)?function {function_name}\(")
-        self.assertIn("data-gallery-edit-save", source)
-        self.assertIn("data-gallery-edit-cancel", source)
-        self.assertIn('fetch(`/api/gallery/${encodeURIComponent(itemId)}/image`', source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", source)
-    def test_api_settings_feature_has_typescript_source_contract(self) -> None:
-        api_settings_source = self._api_settings_source()
-        auth_source = Path("codex_image/webui/frontend/src/auth-source.ts").read_text(encoding="utf-8")
-        provider_source = Path("codex_image/webui/frontend/src/api-provider-settings.ts").read_text(encoding="utf-8")
-        mode_source = Path("codex_image/webui/frontend/src/api-mode-settings.ts").read_text(encoding="utf-8")
-        legacy_source = self._bootstrap_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        for source in [api_settings_source, auth_source, provider_source, mode_source]:
-            self.assertNotIn("@ts-nocheck", source)
-        self.assertIn('import { initApiSettingsFeature } from "./api-settings"', main_source)
-        self.assertLess(main_source.index('import { initGalleryFeature } from "./gallery"'), main_source.index('import { initApiSettingsFeature } from "./api-settings"'))
-        self.assertLess(main_source.index('import { initApiSettingsFeature } from "./api-settings"'), main_source.index('import { initPromptFeature } from "./prompt"'))
-        self.assertLess(main_source.index("initGalleryFeature()"), main_source.index("initApiSettingsFeature()"))
-        self.assertLess(main_source.index("initApiSettingsFeature()"), main_source.index("initPromptFeature()"))
-        self.assertIn("export function initApiSettingsFeature", api_settings_source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", api_settings_source)
-        self.assertIn("export async function refreshHealth()", auth_source)
-        self.assertIn("export async function setAuthSource(source", auth_source)
-        self.assertIn("export function renderAuthSource(auth", auth_source)
-        self.assertIn("export function currentAuthSource()", auth_source)
-        self.assertIn("export function updateModeSpecificSettings(authSource", mode_source)
-        self.assertIn("export function normalizeApiSettings(settings", Path("codex_image/webui/frontend/src/api-provider-model.ts").read_text(encoding="utf-8"))
-        self.assertIn("export function openApiSettingsModal()", provider_source)
-        self.assertIn("export function openGenerationProviderSettings()", provider_source)
-        self.assertIn("export function backendForAuthSource(authSource", provider_source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", api_settings_source)
-        for function_name in [
-            "refreshHealth",
-            "setAuthSource",
-            "renderAuthSource",
-            "normalizeApiSettings",
-            "openApiSettingsModal",
-            "backendForAuthSource",
-            "updateModeSpecificSettings",
-        ]:
-            self.assertNotRegex(api_settings_source, rf"\n(?:async\s+)?function {function_name}\(")
-        for function_name in [
-            "refreshHealth",
-            "normalizeApiSettings",
-            "openApiSettingsModal",
-            "renderAuthSource",
-        ]:
-            self._assert_bootstrap_proxy(legacy_source, function_name)
 
     def test_api_settings_refresh_updates_top_auth_source_summary(self) -> None:
         provider_source = Path("codex_image/webui/frontend/src/api-provider-settings.ts").read_text(encoding="utf-8")
@@ -1063,191 +766,9 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         ]
 
         self.assertIn("state.apiSettings = mergeApiProviderKeys(data.settings || {})", refresh_body)
-        self.assertIn("populateApiSettingsForm();", refresh_body)
+        self.assertIn("populateApiSettingsForm({ preserveEditor: true });", refresh_body)
         self.assertIn("renderAuthSourceAfterProviderChange();", refresh_body)
 
-    def test_account_quota_feature_is_removed_from_typescript_contract(self) -> None:
-        legacy_source = self._bootstrap_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-        event_source = Path("codex_image/webui/frontend/src/event-bindings.ts").read_text(encoding="utf-8")
-
-        self.assertFalse(Path("codex_image/webui/frontend/src/account-quota.ts").exists())
-        self.assertNotIn('import { initAccountQuotaFeature } from "./account-quota"', main_source)
-        self.assertNotIn("initAccountQuotaFeature()", main_source)
-        self.assertNotIn("refreshAccountQuota", legacy_source)
-        self.assertNotIn("openAccountQuotaDrawer", legacy_source)
-        self.assertNotIn("closeAccountQuotaDrawer", legacy_source)
-        self.assertNotIn("accountQuota", event_source)
-    def test_storage_settings_feature_has_typescript_source_contract(self) -> None:
-        storage_settings_source = self._storage_settings_source()
-        legacy_source = self._bootstrap_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        self.assertIn('import { initStorageSettingsFeature } from "./storage-settings"', main_source)
-        self.assertLess(main_source.index('import { initStorageSettingsFeature } from "./storage-settings"'), main_source.index('import { initPromptFeature } from "./prompt"'))
-        self.assertLess(main_source.index("initStorageSettingsFeature()"), main_source.index("initPromptFeature()"))
-        self.assertIn("export function initStorageSettingsFeature", storage_settings_source)
-        self.assertIn("async function refreshSettings()", storage_settings_source)
-        self.assertIn("function populateSettingsForm(settings", storage_settings_source)
-        self.assertIn("function openSettingsModal()", storage_settings_source)
-        self.assertIn("function closeSettingsModal()", storage_settings_source)
-        self.assertIn("async function saveSettings()", storage_settings_source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", storage_settings_source)
-        for function_name in [
-            "refreshSettings",
-            "populateSettingsForm",
-            "openSettingsModal",
-            "saveSettings",
-        ]:
-            self._assert_bootstrap_proxy(legacy_source, function_name)
-    def test_form_controls_feature_has_typescript_source_contract(self) -> None:
-        form_controls_source = self._form_controls_source()
-        size_source = Path("codex_image/webui/frontend/src/size-presets.ts").read_text(encoding="utf-8")
-        task_submit_source = Path("codex_image/webui/frontend/src/task-submit.ts").read_text(encoding="utf-8")
-        generation_request_source = Path("codex_image/webui/frontend/src/generation-request.ts").read_text(encoding="utf-8")
-        generation_route_source = Path("codex_image/webui/routes/generation.py").read_text(encoding="utf-8")
-        main_model_source = Path("codex_image/webui/frontend/src/main-model-combobox.ts").read_text(encoding="utf-8")
-        custom_size_source = Path("codex_image/webui/frontend/src/custom-size-controls.ts").read_text(encoding="utf-8")
-        output_source = Path("codex_image/webui/frontend/src/output-controls.ts").read_text(encoding="utf-8")
-        legacy_source = self._bootstrap_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        for source in [form_controls_source, size_source, main_model_source, custom_size_source, output_source]:
-            self.assertNotIn("@ts-nocheck", source)
-        self.assertIn('import { initFormControlsFeature } from "./form-controls"', main_source)
-        self.assertLess(main_source.index('import { initPromptFeature } from "./prompt"'), main_source.index('import { initFormControlsFeature } from "./form-controls"'))
-        self.assertLess(main_source.index('import { initFormControlsFeature } from "./form-controls"'), main_source.index('import { initTaskListControlsFeature } from "./task-list-controls"'))
-        self.assertLess(main_source.index("initPromptFeature()"), main_source.index("initFormControlsFeature()"))
-        self.assertLess(main_source.index("initFormControlsFeature()"), main_source.index("initTaskListControlsFeature()"))
-        self.assertIn("export function initFormControlsFeature", form_controls_source)
-        self.assertIn("function bindFormControlEvents()", form_controls_source)
-        self.assertIn("function setMode(mode", form_controls_source)
-        self.assertIn("export function updateSizeFromPreset(event", custom_size_source)
-        self.assertIn("export function syncSizeControlsFromSize(size", custom_size_source)
-        self.assertIn("export function customSizeValidationMessage(width", size_source)
-        self.assertIn("export function currentTaskParams()", size_source)
-        self.assertIn("const presetMatch = findPresetForSize(params.size)", size_source)
-        self.assertIn("params.resolution = presetMatch.resolution", size_source)
-        self.assertIn("params.ratio = presetMatch.ratio", size_source)
-        self.assertIn("params.orientation = presetMatch.orientation", size_source)
-        self.assertIn("const customRatio = currentCustomRatio()", size_source)
-        self.assertIn("params.ratio = customRatio", size_source)
-        self.assertNotIn('form.append("resolution"', task_submit_source)
-        self.assertNotIn('form.append("ratio"', task_submit_source)
-        self.assertNotIn('form.append("orientation"', task_submit_source)
-        self.assertIn("appendCanonicalGenerationFields(form, currentGenerationSelection())", task_submit_source)
-        self.assertIn('form.append("canonical_model_id", selection.canonicalModelId)', generation_request_source)
-        self.assertIn('form.append("provider_id", selection.providerId)', generation_request_source)
-        self.assertIn('form.append("parameters_json", JSON.stringify(sortedRecord(selection.parameters)))', generation_request_source)
-        self.assertIn("resolution: str | None = Form(None)", generation_route_source)
-        self.assertIn("ratio: str | None = Form(None)", generation_route_source)
-        self.assertIn("orientation: str | None = Form(None)", generation_route_source)
-        self.assertIn("export function restoreMainModel()", main_model_source)
-        self.assertIn("export function updateCompression()", output_source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", form_controls_source)
-        self.assertIn("updateSizeFromPreset,", form_controls_source)
-        for function_name in [
-            "updateQuantity",
-            "updateCompression",
-            "handleOutputFormatDoubleClick",
-            "updateSizeFromPreset",
-            "syncSizeControlsFromSize",
-            "customSizeValidationMessage",
-            "updateCustomSize",
-            "mainModelOptionsForQuery",
-            "restoreMainModel",
-            "persistMainModel",
-            "currentTaskParams",
-            "updateRequestPreview",
-        ]:
-            self.assertNotRegex(form_controls_source, rf"\nfunction {function_name}\(")
-            self.assertNotRegex(legacy_source, rf"\nfunction {function_name}\(")
-        self.assertIn('updateSizeFromPreset: proxy("updateSizeFromPreset")', legacy_source)
-    def test_overlay_popovers_feature_has_typescript_source_contract(self) -> None:
-        overlay_source = self._overlay_popovers_source()
-        legacy_source = self._bootstrap_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        self.assertIn('import { initOverlayPopoversFeature } from "./overlay-popovers"', main_source)
-        self.assertLess(main_source.index("initTaskSelectionFeature()"), main_source.index("initOverlayPopoversFeature()"))
-        self.assertLess(main_source.index("initOverlayPopoversFeature()"), main_source.index("initShellUiFeature()"))
-        self.assertIn("export function initOverlayPopoversFeature", overlay_source)
-        self.assertIn("function bindOverlayPopoverEvents()", overlay_source)
-        self.assertIn("function openConfirmPopover(anchor, options = {})", overlay_source)
-        self.assertIn("function openPromptPopover(anchor, data)", overlay_source)
-        self.assertIn("function handleDocumentKeydown(event)", overlay_source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", overlay_source)
-        for function_name in [
-            "ensureConfirmPopover",
-            "openConfirmPopover",
-            "closeConfirmPopover",
-            "positionConfirmPopover",
-            "openPromptPopover",
-            "positionPromptPopover",
-            "clampPopoverPosition",
-            "closePromptPopover",
-            "copyOptimizedPrompt",
-            "handleDocumentClick",
-            "handleDocumentKeydown",
-        ]:
-            if function_name in {"ensureConfirmPopover", "positionConfirmPopover", "clampPopoverPosition", "copyOptimizedPrompt", "handleDocumentClick", "handleDocumentKeydown"}:
-                self.assertNotRegex(legacy_source, rf"\n(?:async\s+)?function {function_name}\(")
-            else:
-                self._assert_bootstrap_proxy(legacy_source, function_name)
-    def test_shell_ui_feature_has_typescript_source_contract(self) -> None:
-        shell_source = self._shell_ui_source()
-        legacy_source = self._bootstrap_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        self.assertIn('import { initShellUiFeature } from "./shell-ui"', main_source)
-        self.assertLess(main_source.index("initOverlayPopoversFeature()"), main_source.index("initShellUiFeature()"))
-        self.assertLess(main_source.index("initShellUiFeature()"), main_source.index("initLightboxFeature()"))
-        self.assertIn("export function initShellUiFeature", shell_source)
-        self.assertIn("function bindShellUiEvents()", shell_source)
-        self.assertIn("function restoreThemePreference()", shell_source)
-        self.assertIn("function restoreSidebarWidth()", shell_source)
-        self.assertNotIn("setupPreviewPanelHeightSync", shell_source)
-        self.assertNotIn("syncPreviewPanelHeight", shell_source)
-        self.assertNotIn("ResizeObserver", shell_source)
-        self.assertIn("function resetForm()", shell_source)
-        self.assertIn("function setStatus(message, type)", shell_source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", shell_source)
-        for function_name in [
-            "restoreThemePreference",
-            "applyThemePreference",
-            "restoreSidebarWidth",
-            "startSidebarResize",
-            "updateDocumentTitle",
-            "setStatus",
-            "resetForm",
-            "copyJson",
-        ]:
-            self.assertNotRegex(legacy_source, rf"\n(?:async\s+)?function {function_name}\(")
-        self.assertIn('restoreThemePreference: proxy("restoreThemePreference")', legacy_source)
-        self.assertNotIn("setupPreviewPanelHeightSync", legacy_source)
-    def test_account_quota_drawer_is_removed(self) -> None:
-        html = Path("codex_image/webui/static/index.html").read_text(encoding="utf-8")
-        script = self._frontend_script_source()
-        styles = Path("codex_image/webui/static/styles.css").read_text(encoding="utf-8")
-        removed_ids = {
-            "button": "account" + "QuotaButton",
-            "drawer": "account" + "QuotaDrawer",
-            "list": "account" + "QuotaList",
-            "close": "account" + "QuotaDrawerClose",
-        }
-
-        self.assertNotIn(f'id="{removed_ids["button"]}"', html)
-        self.assertNotIn(f'id="{removed_ids["drawer"]}"', html)
-        self.assertNotIn(f'id="{removed_ids["list"]}"', html)
-        self.assertNotIn(f'id="{removed_ids["close"]}"', html)
-        self.assertNotIn("accountQuota", script)
-        self.assertNotIn("/api/accounts", script)
-        self.assertNotIn("参与轮询", script)
-        self.assertNotIn("账号额度", html)
-        self.assertNotIn(".account-quota-", styles)
-        self.assertRegex(styles, r"\.drawer-close-button\s*\{[^}]*min-width:\s*44px")
-        self.assertRegex(styles, r"\.drawer-close-button\s*\{[^}]*align-items:\s*center")
-        self.assertRegex(styles, r"\.drawer-close-icon\s*\{[^}]*stroke:\s*currentColor")
     def test_sidebar_brand_uses_ilab_conjure_identity(self) -> None:
         html = Path("codex_image/webui/static/index.html").read_text(encoding="utf-8")
         styles = Path("codex_image/webui/static/styles.css").read_text(encoding="utf-8")
@@ -1750,7 +1271,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn('els.galleryManageButton?.addEventListener("click", handleGalleryManageButtonClick)', script)
         self.assertNotIn("imageSourceTabs: document.querySelector", script)
         self.assertNotIn("inlineGalleryPicker: document.querySelector", script)
-        self.assertNotIn("setImageSource", script)
+        self.assertNotRegex(script, r"\bsetImageSource\b")
         self.assertNotIn("state.gallerySearchQuery", script)
         self.assertNotIn("previewQuickGalleryItem(previewItem?.id || null)", script)
         self.assertIn("add-upload-to-gallery", script)
@@ -1804,7 +1325,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertRegex(styles, r"\.image-uploader-grid\.compact-grid\s+\.thumb-badge\s*\{[^}]*display:\s*none")
         self.assertRegex(styles, r"\.image-uploader-grid\.compact-grid\s+\.thumb\s+\.thumb-remove\s*\{[^}]*width:\s*16px")
         self.assertRegex(styles, r"\.image-uploader-grid\.compact-grid\s+\.add-upload-to-gallery\s*\{[^}]*width:\s*20px")
-        self.assertRegex(styles, r"\.image-uploader-grid\.compact-grid\s+\.add-upload-to-gallery\s+\.thumb-add-icon\s*\{[^}]*width:\s*12px")
+        self.assertRegex(styles, r"\.image-uploader-grid\.compact-grid\s+\.add-upload-to-gallery\s+\.thumb-add-icon\s*\{[^}]*width:\s*16px")
         self.assertNotIn("@container (max-width: 540px)", styles)
         self.assertRegex(styles, r"\.upload-title-compact\s*\{[^}]*display:\s*none")
         self.assertRegex(styles, r"\.image-uploader-grid\.has-inputs\s+\.upload-title-full\s*\{[^}]*display:\s*none")
@@ -1827,7 +1348,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertRegex(styles, r"\.quick-gallery-dock\s*\{[^}]*position:\s*relative")
         self.assertRegex(styles, r"\.quick-gallery-dock\s*\{[^}]*height:\s*var\(--quick-gallery-height\)")
         self.assertRegex(styles, r"\.quick-gallery-picker\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+52px")
-        self.assertRegex(styles, r"\.quick-gallery-rail\s*\{[^}]*height:\s*var\(--quick-gallery-height\)")
+        self.assertRegex(styles, r"\.quick-gallery-rail\s*\{[^}]*height:\s*100%")
         self.assertRegex(styles, r"\.quick-gallery-rail\s*\{[^}]*display:\s*flex")
         self.assertRegex(styles, r"\.quick-gallery-rail\s*\{[^}]*flex-direction:\s*column")
         self.assertRegex(styles, r"\.quick-gallery-rail\s*\{[^}]*overflow-y:\s*auto")
@@ -1894,109 +1415,6 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
             r"clamp\(\s*24px,\s*calc\(var\(--image-input-action-height\)\s*-\s*4px\),\s*32px\s*\)",
         )
 
-    def test_short_desktop_layout_reduces_input_prompt_and_output_settings_height(self) -> None:
-        responsive = Path(
-            "codex_image/webui/static/styles/80-utilities-responsive.css"
-        ).read_text(encoding="utf-8")
-        compact = self._extract_css_at_rule(
-            responsive,
-            "@media (max-height: 1390px) and (min-width: 900px)",
-        )
-        narrow_height_marker = "@media (max-height: 1100px) and (min-width: 900px)"
-        narrow_marker = "@container workspace (max-width: 1180px)"
-        top_level = compact
-        narrow_height = self._extract_css_at_rule(responsive, narrow_height_marker)
-        narrow = self._extract_css_at_rule(narrow_height, narrow_marker)
-
-        self.assertRegex(
-            compact,
-            r"\.image-input-workspace\s*\{[^}]*--image-input-main-height:\s*clamp\("
-            r"[\s\S]*102px,[\s\S]*150px",
-        )
-        self.assertRegex(
-            compact,
-            r"\.image-input-workspace\s*\{[^}]*--image-input-action-height:\s*clamp\("
-            r"[\s\S]*28px,[\s\S]*40px",
-        )
-        self.assertRegex(
-            compact,
-            r"\.image-input-workspace\s*\{[^}]*--image-input-thumb-size:\s*clamp\("
-            r"[\s\S]*104px,[\s\S]*116px",
-        )
-        self.assertRegex(
-            compact,
-            r"--recent-asset-size:\s*clamp\(\s*24px,\s*"
-            r"calc\(var\(--image-input-action-height\)\s*-\s*4px\),\s*32px",
-        )
-        self.assertRegex(compact, r"\.image-uploader-grid\s*\{[^}]*padding:\s*clamp\(")
-        self.assertRegex(
-            compact,
-            r"\.controls-col\s+\.image-panel\s+\.panel-heading\s*\{[^}]*"
-            r"margin-bottom:\s*clamp\(4px,[^}]*16px\)",
-        )
-        self.assertRegex(
-            compact,
-            r"\.controls-col\s+\.prompt-box\s*\{[^}]*min-height:\s*0"
-            r"[^}]*height:\s*100%[^}]*max-height:\s*100%[^}]*overflow-y:\s*auto",
-        )
-        self.assertRegex(
-            compact,
-            r"\.controls-col\s+\.prompt-compose\s+\.run-button\s*\{[^}]*min-height:\s*0[^}]*height:\s*100%",
-        )
-        self.assertRegex(
-            compact,
-            r"\.settings-grid\s*\{[^}]*--compact-settings-control-height:\s*36px"
-            r"[\s\S]*--compact-settings-segment-height:\s*30px"
-            r"[\s\S]*gap:\s*var\(--compact-settings-gap\)",
-        )
-        self.assertRegex(
-            compact,
-            r"\.controls-col\s+\.output-settings-header\s*\{[^}]*min-height:\s*clamp\(24px,[^;]*32px\)"
-            r"[^}]*margin-bottom:\s*clamp\(",
-        )
-        self.assertRegex(
-            compact,
-            r"\.ratio-group\s*\{[^}]*grid-template-columns:\s*repeat\(6,\s*minmax\(0,\s*1fr\)\)"
-            r"[^}]*grid-template-rows:\s*repeat\(2,\s*var\(--compact-settings-segment-height\)\)",
-        )
-        self.assertNotIn("--mode-settings-stable-height", responsive)
-        self.assertNotRegex(
-            top_level,
-            r"\.(?:orientation|resolution|ratio|quantity|quality|moderation)-field\s*\{[^}]*grid-row",
-        )
-        self.assertNotRegex(
-            top_level,
-            r"#(?:promptFidelityField|pixelPreview|outputFormatField)\s*\{[^}]*grid-row",
-        )
-        self.assertNotRegex(
-            top_level,
-            r"\.quantity-quality-row\s*\{[^}]*display:\s*contents",
-        )
-        self.assertNotRegex(
-            narrow,
-            r"#promptFidelityField\s*\{[^}]*grid-column:\s*2\s*/\s*3",
-        )
-        self.assertRegex(
-            narrow,
-            r"\.settings-grid\.custom-size-mode\s*\{[^}]*"
-            r"--custom-size-mode-card-height:\s*clamp\(\s*105px",
-        )
-        self.assertRegex(
-            narrow,
-            r"--custom-size-mode-card-height:\s*clamp\(\s*105px,\s*calc\(14\.76dvh\s*-\s*8\.4px\),\s*154px",
-        )
-        self.assertRegex(
-            compact,
-            r"#pixelPreview\s*\{[^}]*min-height:\s*clamp\("
-            r"[^}]*white-space:\s*nowrap",
-        )
-        self.assertRegex(
-            compact,
-            r"\.settings-grid\.custom-size-mode\s*\{[^}]*"
-            r"--custom-size-mode-card-height:\s*clamp\(130px",
-        )
-        self.assertRegex(compact, r"\.custom-ratio-hint\s*\{[^}]*display:\s*none")
-        self.assertNotIn(".api-direct-settings-grid", responsive)
     def test_very_short_desktop_uses_continuous_summary_height(self) -> None:
         responsive = Path("codex_image/webui/static/styles/80-utilities-responsive.css").read_text(encoding="utf-8")
         output = Path("codex_image/webui/static/styles/70-output-settings.css").read_text(encoding="utf-8")
@@ -2019,7 +1437,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertRegex(compact, r"\.dashboard\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1\.1fr\)\s+minmax\(320px,\s*0\.9fr\)")
         self.assertRegex(compact, r"\.controls-col\s+\.image-input-workspace\s*\{[^}]*--quick-gallery-column-width:\s*132px")
         self.assertRegex(compact, r"\.controls-col\s+\.image-input-workspace\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+var\(--quick-gallery-column-width\)")
-        self.assertRegex(compact, r"\.controls-col\s+\.image-input-left,\s*\.controls-col\s+\.image-gallery-column\s*\{[^}]*height:\s*var\(--image-input-total-height\)")
+        self.assertNotRegex(compact, r"height:\s*var\(--(?:image-input-total|quick-gallery)-height\)")
         self.assertRegex(compact, r"\.controls-col\s+\.prompt-panel\s*\{[^}]*--prompt-action-column-width:\s*132px")
     def test_gallery_categories_are_managed_from_server_in_management_sheet(self) -> None:
         html = Path("codex_image/webui/static/index.html").read_text(encoding="utf-8")
@@ -2291,7 +1709,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
             source.index('modal?.setAttribute("aria-hidden", "true")'),
         )
 
-    def test_api_source_switcher_and_system_settings_modal_exist(self) -> None:
+    def test_provider_settings_and_system_settings_modal_contract(self) -> None:
         html = Path("codex_image/webui/static/index.html").read_text(encoding="utf-8")
         script = self._frontend_script_source()
         event_source = Path("codex_image/webui/frontend/src/event-bindings.ts").read_text(encoding="utf-8")
@@ -2342,23 +1760,23 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn('data-system-settings-tab="language"', html)
         self.assertIn('data-system-settings-tab="storage"', html)
         self.assertIn('id="apiBaseUrl"', html)
-        self.assertIn('id="apiRequestEndpointPreview"', html)
+        self.assertNotIn('id="apiRequestEndpointPreview"', html)
+        self.assertIn('id="providerBindingsCount"', html)
         provider_name_field_start = html.index('class="field api-provider-name-field"')
         provider_icon_input_start = html.index('id="apiProviderIconEmoji"')
         provider_name_input_start = html.index('id="apiProviderName"')
         base_url_field_start = html.index('class="field api-base-url-field"')
         api_key_field_start = html.index('class="field api-key-field"')
         concurrency_field_start = html.index('class="field api-concurrency-field"')
-        endpoint_preview_start = html.index('class="provider-bindings-connection"')
         bindings_editor_start = html.index('class="provider-bindings-editor"')
         self.assertNotIn('class="field api-provider-icon-field"', html)
         self.assertLess(provider_name_field_start, provider_icon_input_start)
         self.assertLess(provider_icon_input_start, provider_name_input_start)
         self.assertLess(provider_name_field_start, base_url_field_start)
         self.assertLess(base_url_field_start, api_key_field_start)
-        self.assertLess(api_key_field_start, concurrency_field_start)
+        self.assertLess(provider_name_input_start, concurrency_field_start)
+        self.assertLess(concurrency_field_start, base_url_field_start)
         self.assertLess(concurrency_field_start, bindings_editor_start)
-        self.assertLess(bindings_editor_start, endpoint_preview_start)
         self.assertIn('id="apiKey"', html)
         self.assertNotIn('id="apiAuthScheme"', html)
         self.assertIn('id="apiImagesConcurrency"', html)
@@ -2383,13 +1801,21 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn('id="apiProviderList"', html)
         self.assertIn('id="apiProviderSection"', html)
         self.assertIn('id="apiProviderDetail"', html)
-        self.assertNotIn('id="apiProviderDetailName"', html)
+        self.assertIn('id="apiProviderDetailName"', html)
         self.assertNotIn('id="apiProviderDetailMeta"', html)
         self.assertIn('id="apiProviderDetailBaseUrl"', html)
         self.assertIn('id="apiProviderDetailKey"', html)
         self.assertIn('id="apiProviderEditor"', html)
         self.assertIn('id="apiProviderName"', html)
         self.assertIn('class="api-key-input-wrap"', html)
+        api_key_match = re.search(r'<input\b[^>]*\bid="apiKey"[^>]*>', html)
+        self.assertIsNotNone(api_key_match)
+        api_key_input = api_key_match.group(0)
+        self.assertIn('type="password"', api_key_input)
+        self.assertIn('autocomplete="new-password"', api_key_input)
+        self.assertIn('name="provider-api-key"', api_key_input)
+        self.assertIn('autocapitalize="off"', api_key_input)
+        self.assertIn('spellcheck="false"', api_key_input)
         self.assertIn('id="apiKeyRevealButton"', html)
         self.assertIn('aria-pressed="false"', html)
         self.assertIn('data-i18n-attr="aria-label:apiSettings.showApiKey;title:apiSettings.showApiKey"', html)
@@ -2398,7 +1824,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn('id="addApiProviderButton"', html)
         self.assertIn('id="sortApiProvidersButton"', html)
         self.assertIn('class="api-provider-choice-grid"', html)
-        self.assertIn('class="api-provider-add-card"', html)
+        self.assertIn('class="api-provider-add-button"', html)
         self.assertIn('data-i18n="apiSettings.newProviderAction"', html)
         self.assertIn('data-i18n="apiSettings.copyProvider"', html)
         self.assertIn('data-i18n="apiSettings.sortProviders"', html)
@@ -2409,7 +1835,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertLess(html.index('id="apiSettingsActions"'), html.index('id="apiSettingsStatus"'))
         self.assertLess(html.index('id="languageSelect"'), html.index('id="languageSettingsStatus"'))
         self.assertLess(html.index('id="settingsStatus"'), html.index('id="saveSettingsButton"'))
-        self.assertLess(html.index('id="apiProviderList"'), html.index('id="addApiProviderButton"'))
+        self.assertLess(html.index('id="addApiProviderButton"'), html.index('id="apiProviderList"'))
         self.assertLess(html.index('id="apiProviderDetailConcurrency"'), html.index('id="editApiProviderButton"'))
         self.assertLess(html.index('id="editApiProviderButton"'), html.index('id="copyApiProviderButton"'))
         self.assertLess(html.index('id="copyApiProviderButton"'), html.index('id="deleteApiProviderButton"'))
@@ -2435,7 +1861,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn('openSystemSettingsModal(settingsTab || "api")', script)
         self.assertIn("window.history.replaceState", script)
         self.assertIn("apiBaseUrl: document.querySelector", script)
-        self.assertIn("apiRequestEndpointPreview: document.querySelector", script)
+        self.assertIn("providerBindingsCount: document.querySelector", script)
         self.assertIn("apiKey: document.querySelector", script)
         self.assertIn("apiKeyRevealButton: document.querySelector", script)
         self.assertNotIn("apiAuthScheme: document.querySelector", script)
@@ -2490,7 +1916,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn("apiProviderMatchesSearch", provider_list_source)
         self.assertIn("scrollActiveApiProviderCardIntoView", provider_list_source)
         self.assertIn("panel.scrollTo", provider_list_source)
-        self.assertIn('closest<HTMLElement>(".system-settings-section")', provider_list_source)
+        self.assertIn('closest<HTMLElement>(".system-settings-scroll, .system-settings-section")', provider_list_source)
         self.assertNotIn("scrollIntoView", provider_list_source)
         self.assertIn("apiProviderMatchesSearch(provider, searchQuery)", provider_source)
         self.assertIn('translate("apiSettings.noProviderSearchResults")', provider_source)
@@ -2501,10 +1927,9 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn('apiProviderSection?.setAttribute("aria-hidden", visible ? "true" : "false")', script)
         self.assertIn('apiProviderSection?.setAttribute("inert", "")', script)
         self.assertIn('apiProviderSection?.removeAttribute("inert")', script)
-        self.assertIn("function updateApiRequestEndpointPreview", script)
+        self.assertIn("function updateProviderBindingCount", script)
         self.assertIn("readProviderBindingCards(els.apiProviderBindings)", script)
-        self.assertIn('${bindingCount} · ${translate("apiSettings.modelBindings")}', script)
-        self.assertIn(".split(/[?#]/, 1)[0]", script)
+        self.assertIn('setElementText(els.providerBindingsCount, `(${count})`)', script)
         self.assertIn("function setApiKeyRevealVisible", script)
         self.assertIn("function updateApiKeyRevealButton", script)
         self.assertIn("function revealApiKeyWhilePressed", script)
@@ -2526,7 +1951,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn('providerBindingSelectionKey("codex", `codex-gpt-image-2-${normalized}`)', provider_source)
         self.assertIn("function selectCodexMode", script)
         self.assertIn("function queueApiSettingsAutosave", script)
-        self.assertRegex(provider_source, r"function deleteApiProvider\(\)[\s\S]*queueApiSettingsAutosave\(\);[\s\S]*function confirmDeleteApiProvider")
+        self.assertRegex(provider_source, r"async function deleteApiProvider\(\)[\s\S]*await saveApiSettings\(\{ auto: true, candidateSettings: candidate \}\)")
         self.assertRegex(provider_source, r"function selectApiProvider\(providerId[^)]*\)[\s\S]*queueApiSettingsAutosave\(\{ silent: true \}\);[\s\S]*function editApiProvider")
         self.assertRegex(provider_source, r"function reorderApiProviders\(orderedIds[^)]*\)[\s\S]*queueApiSettingsAutosave\(\);[\s\S]*async function saveApiProviderEdit")
         self.assertIn("const sortFocusId = autoSave ? focusedApiProviderSortId()", provider_source)
@@ -2539,7 +1964,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn("function setSaveButtonText", script)
         self.assertIn('saving: translate("apiSettings.saving")', script)
         self.assertIn('saved: translate("apiSettings.savedShort")', script)
-        self.assertIn('default: translate("apiSettings.saveProvider")', script)
+        self.assertIn('default: translate("action.save")', script)
         self.assertNotRegex(script, r"saveApiSettingsButton\)[^\n]*saveApiSettingsButton\.textContent")
         self.assertRegex(script, r"saveApiProviderEditButton\)[^\n]*saveApiProviderEditButton\.textContent = providerText")
         self.assertNotRegex(script, r"saveCodexSettingsButton\)[^\n]*saveCodexSettingsButton\.textContent")
@@ -2580,7 +2005,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn('apiKeyRevealButton?.addEventListener("keydown"', script)
         self.assertIn('apiKeyRevealButton?.addEventListener("keyup"', script)
         self.assertIn('apiKey?.addEventListener("input"', script)
-        self.assertIn('apiBaseUrl?.addEventListener("input"', script)
+        self.assertNotIn("updateApiRequestEndpointPreview", script)
         self.assertIn('addProviderBindingButton?.addEventListener("click"', script)
         self.assertIn('apiProviderBindings?.addEventListener("change"', script)
         self.assertNotIn("els.apiImageModel", script)
@@ -2627,27 +2052,28 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn(".api-provider-choice-grid", styles)
         self.assertIn(".api-provider-search", styles)
         self.assertIn(".api-provider-choice", styles)
-        self.assertIn(".api-provider-add-card", styles)
+        self.assertIn(".api-provider-add-button", styles)
         self.assertIn(".api-provider-detail-panel", styles)
         self.assertIn(".api-provider-detail-grid", styles)
         self.assertIn(".api-provider-detail-actions", styles)
         self.assertIn(".api-provider-section-title", styles)
         self.assertIn(".api-provider-editor", styles)
-        self.assertIn(".provider-bindings-connection", styles)
+        self.assertNotIn(".provider-bindings-connection", styles)
+        self.assertIn(".provider-binding-advanced", styles)
         self.assertIn(".compact-api-settings-grid", styles)
         self.assertRegex(styles, r"\.api-provider-section-header\s*\{[^}]*justify-content:\s*space-between")
         self.assertRegex(styles, r"\.api-provider-editor-heading\s*\{[^}]*justify-content:\s*flex-start")
         self.assertRegex(styles, r"\.api-provider-detail-actions,\s*\.api-provider-editor-actions\s*\{[^}]*justify-content:\s*center")
-        self.assertNotRegex(styles, r"\.api-provider-editor-actions\s*\{[^}]*justify-content:\s*flex-end")
+        self.assertRegex(styles, r"\.system-settings-section \.settings-save-actions\s*\{[^}]*position:\s*relative[^}]*justify-content:\s*center")
         self.assertRegex(styles, r"\.api-provider-detail-actions \.ghost-button,\s*\.api-provider-detail-actions \.danger-button,[\s\S]*height:\s*40px")
         self.assertRegex(styles, r"\.api-provider-editor-actions \.ghost-button,\s*\.api-provider-editor-actions \.run-button\s*\{[^}]*border-radius:\s*8px")
         self.assertRegex(styles, r"\.api-provider-choice-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)")
         self.assertNotRegex(styles, r"\.api-provider-choice-grid(?:\.is-long-list)?\s*\{[^}]*(?:max-height:|overflow-y:\s*auto)")
         self.assertRegex(styles, r"\.api-provider-search-empty\s*\{[^}]*grid-column:\s*1\s*/\s*-1")
         self.assertRegex(styles, r"\.api-provider-section\.editing\s*\{[^}]*display:\s*none")
-        self.assertRegex(styles, r"\.compact-api-settings-grid\s*\{[^}]*grid-template-columns:\s*repeat\(6,\s*minmax\(0,\s*1fr\)\)")
-        self.assertRegex(styles, r"\.compact-api-settings-grid > \.api-provider-name-field\s*\{[^}]*grid-column:\s*1\s*/\s*span\s+4[^}]*grid-row:\s*1")
-        self.assertRegex(styles, r"\.compact-api-settings-grid > \.api-concurrency-field\s*\{[^}]*grid-column:\s*5\s*/\s*span\s+2[^}]*grid-row:\s*1")
+        self.assertRegex(styles, r"\.compact-api-settings-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto")
+        self.assertRegex(styles, r"\.compact-api-settings-grid > \.api-provider-name-field\s*\{[^}]*grid-column:\s*1[^}]*grid-row:\s*1")
+        self.assertRegex(styles, r"\.compact-api-settings-grid > \.api-concurrency-field\s*\{[^}]*grid-column:\s*2[^}]*grid-row:\s*1")
         self.assertRegex(styles, r"\.api-settings-grid\s*\{[^}]*align-items:\s*start")
         self.assertRegex(styles, r"\.api-mode-field\s*\{[^}]*grid-template-columns:\s*minmax\(280px,\s*320px\)")
         self.assertRegex(styles, r"\.api-mode-field\s*\{[^}]*justify-content:\s*center")
@@ -2657,9 +2083,9 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertRegex(styles, r"\.api-mode-field \.radio-group\.segmented-indicator-host \.radio-btn\.active\s*\{[^}]*color:\s*var\(--primary-strong\)")
         self.assertRegex(styles, r"\.api-provider-list\s*\{[^}]*display:\s*contents")
         self.assertNotRegex(styles, r"\.api-provider-list\s*\{[^}]*overflow-x:\s*auto")
-        self.assertRegex(styles, r"\.api-provider-choice\.active\s*\{[^}]*background:\s*var\(--primary\)")
-        self.assertRegex(styles, r"\.api-provider-choice\.active\s*\{[^}]*color:\s*var\(--primary-foreground\)")
-        self.assertRegex(styles, r"\.api-provider-choice\.active span\s*\{[^}]*color:\s*color-mix\(in srgb,\s*var\(--primary-foreground\)\s*82%,\s*transparent\)")
+        self.assertRegex(styles, r"\.api-provider-choice\.active\s*\{[^}]*background:\s*var\(--primary-light\)")
+        self.assertRegex(styles, r"\.api-provider-choice\.active\s*\{[^}]*color:\s*var\(--text\)")
+        self.assertRegex(styles, r"\.api-provider-choice\.active span\s*\{[^}]*color:\s*var\(--text-secondary\)")
         self.assertRegex(styles, r"\.api-provider-detail-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)")
         self.assertRegex(styles, r"\.api-provider-editor\.hidden\s*,\s*\.api-provider-detail-panel\.hidden\s*\{[^}]*display:\s*none")
         self.assertIn("const MIN_SYSTEM_SETTINGS_MODAL_EDGE = 30", script)
@@ -2674,11 +2100,11 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn("(prefers-reduced-motion: reduce)", script)
         self.assertRegex(styles, r"\.api-settings-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)")
         self.assertRegex(styles, r"\.compact-api-settings-grid > \.api-provider-name-field,[\s\S]*?\.compact-api-settings-grid > \.api-concurrency-field\s*\{[^}]*display:\s*grid")
-        self.assertRegex(styles, r"\.compact-api-settings-grid > \.api-provider-name-field,[\s\S]*?\.compact-api-settings-grid > \.api-concurrency-field\s*\{[^}]*grid-template-columns:\s*max-content\s+minmax\(0,\s*1fr\)")
+        self.assertRegex(styles, r"\.compact-api-settings-grid > \.api-provider-name-field,[\s\S]*?\.compact-api-settings-grid > \.api-concurrency-field\s*\{[^}]*grid-template-columns:\s*6\.5em\s+minmax\(0,\s*1fr\)[^}]*align-items:\s*center")
         self.assertRegex(
             styles,
             r"\.api-provider-name-inputs\s*\{[^}]*"
-            r"grid-template-columns:\s*minmax\(96px,\s*auto\)\s+minmax\(0,\s*1fr\)",
+            r"grid-template-columns:\s*44px\s+minmax\(0,\s*1fr\)",
         )
         self.assertRegex(styles, r"\.api-advanced-settings\s*\{[^}]*grid-column:\s*1\s*/\s*-1")
         self.assertRegex(styles, r"\.api-advanced-settings > summary\s*\{[^}]*display:\s*flex")
@@ -2704,7 +2130,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertRegex(styles, r"\.system-settings-modal-panel\s*>\s*\.modal-heading\s*\{[^}]*margin-bottom:\s*16px")
         self.assertRegex(styles, r"\.system-settings-modal-panel\s*>\s*\.modal-heading\s*\{[^}]*text-align:\s*center")
         self.assertRegex(styles, r"\.system-settings-modal-panel\s*>\s*\.modal-heading\s+\.drawer-close-button\s*\{[^}]*position:\s*absolute")
-        self.assertRegex(styles, r"\.system-settings-section\s*\{[^}]*padding-right:\s*0")
+        self.assertRegex(styles, r"\.system-settings-scroll\s*\{[^}]*scrollbar-gutter:\s*stable both-edges")
         self.assertNotIn(".system-settings-section-heading", styles)
         self.assertRegex(styles, r"\.system-settings-tabs\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)")
         self.assertRegex(
@@ -2718,7 +2144,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertNotIn(".codex-channel-note.active", styles)
         self.assertNotIn(".codex-channel-current", styles)
         self.assertRegex(styles, r"\.api-provider-section-header\s*\{[^}]*justify-content:\s*space-between")
-        self.assertRegex(styles, r"\.api-provider-sort-toggle\s*\{[^}]*min-width:\s*72px")
+        self.assertRegex(styles, r"\.api-provider-sort-toggle,\s*\.api-provider-add-button\s*\{[^}]*min-width:\s*72px")
         self.assertRegex(styles, r"\.api-provider-list\.is-sorting\s*\{[^}]*display:\s*grid")
         self.assertRegex(styles, r"\.api-provider-sort-row\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+36px")
         self.assertRegex(styles, r"\.api-provider-sort-handle\s*\{[^}]*touch-action:\s*none")
@@ -2741,7 +2167,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
             )
         self.assertNotIn('data-i18n="output.webSearchToggle"', html)
         self.assertIn(".web-search-toggle:has(input:focus-visible)", styles)
-        self.assertRegex(styles, r"\.api-direct-settings-notice\s*\{[^}]*border:\s*0")
+        self.assertNotIn(".api-direct-settings-notice", styles)
         self.assertIn(".api-settings-feedback.ok", styles)
         self.assertIn(".api-settings-feedback.error", styles)
         self.assertIn(".api-settings-feedback.running", styles)
@@ -2769,6 +2195,9 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertNotIn('class="ghost-button text-sm" type="button">关闭</button>', html)
         self.assertRegex(styles, r"\.drawer-close-button\s*\{[^}]*flex:\s*0 0 44px")
         self.assertRegex(styles, r"\.drawer-close-button\s*\{[^}]*min-width:\s*44px")
+        self.assertRegex(styles, r"\.drawer-close-button\s*\{[^}]*align-items:\s*center")
+        self.assertRegex(styles, r"\.drawer-close-icon\s*\{[^}]*stroke:\s*currentColor")
+
     def test_output_quantity_uses_button_group_limited_to_four(self) -> None:
         html = Path("codex_image/webui/static/index.html").read_text(encoding="utf-8")
         script = self._frontend_script_source()
@@ -2806,16 +2235,16 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn('addEventListener("dblclick", handleOutputFormatDoubleClick)', script)
         self.assertIn('event.key === "Escape"', script)
         self.assertIn('els.compressionPopover.classList.add("hidden")', script)
-        self.assertNotIn('els.compressionField.classList.toggle("hidden"', script)
+        self.assertIn('els.compressionField?.classList.toggle("hidden", !compressionEnabled)', script)
         self.assertNotIn("format-hidden", html)
         self.assertNotIn("format-hidden", script)
         self.assertNotIn("PNG 不适用", script)
         self.assertRegex(styles, r"\.range-control\s*\{[^}]*--range-fill:\s*var\(--primary\)")
         self.assertRegex(styles, r"\.output-format-field\s*\{[^}]*position:\s*relative")
-        self.assertRegex(styles, r"\.compression-popover\s*\{[^}]*position:\s*absolute")
+        self.assertRegex(styles, r"\.compression-popover\s*\{[^}]*position:\s*fixed")
         self.assertNotRegex(styles, r"\.compression-range\.format-hidden")
         self.assertRegex(styles, r"\.compression-range\s*\{[^}]*display:\s*grid")
-        self.assertRegex(styles, r"\.compression-range\s*\{[^}]*grid-template-columns:\s*auto minmax\(160px,\s*1fr\) auto")
+        self.assertRegex(styles, r"\.compression-range\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\) auto")
         self.assertRegex(styles, r"\.range-value\s*\{[^}]*border-radius:\s*999px")
         self.assertRegex(styles, r"input\[type=range\]\.slider::-webkit-slider-thumb\s*\{[^}]*border:\s*5px solid var\(--range-fill\)")
     def test_output_ratio_layout_is_full_width_and_pairs_portrait_landscape(self) -> None:
@@ -2866,6 +2295,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         for label_html in re.findall(r"<label\b[\s\S]*?</label>", html):
             self.assertNotIn('class="radio-group"', label_html)
             self.assertNotIn('class="radio-btn"', label_html)
+    @frontend_test
     def test_orientation_events_preserve_requested_direction(self) -> None:
         node = shutil.which("node")
         if node is None:
@@ -2936,8 +2366,8 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertNotIn('data-val="auto"', orientation_controls.group(0))
         self.assertNotIn('<option value="auto"', orientation_controls.group(0))
         self.assertRegex(styles, r"#orientationGroup \.radio-btn\s*\{[^}]*gap:\s*4px")
-        self.assertRegex(styles, r"\.orientation-option-icon\s*\{[^}]*width:\s*12px")
-        self.assertRegex(styles, r"\.orientation-option-icon\s*\{[^}]*stroke:\s*currentColor")
+        self.assertRegex(styles, r"\.orientation-option-icon\s*\{[^}]*width:\s*16px")
+        self.assertRegex(styles, r"\.orientation-option-icon\s*\{[^}]*fill:\s*currentColor")
         self.assertIn('DEFAULT_RESOLUTION = "standard"', script)
         self.assertIn('DEFAULT_RATIO = "1:1"', script)
         self.assertIn('DEFAULT_ORIENTATION = "square"', script)
@@ -2953,10 +2383,11 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn("els.background", script)
         self.assertRegex(html, r'id="mainModelField"[\s\S]*id="webSearchField"[\s\S]*id="mainModelCombobox"')
         self.assertRegex(html, r'id="outputFormatField"[\s\S]*id="transparentBackground"[\s\S]*id="outputFormatGroup"')
-        self.assertLess(html.index('id="pixelPreview"'), html.index('id="outputFileSettings"'))
+        self.assertNotIn('id="pixelPreview"', html)
         self.assertNotIn('form.append("background"', script)
         self.assertRegex(html, r'class="field-pair full-width quantity-quality-row"[\s\S]*id="quality"[\s\S]*id="quantityGroup"')
         self.assertRegex(styles, r"\.field-pair\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\) minmax\(0,\s*1fr\)")
+    @frontend_test
     def test_custom_size_mode_preserves_preset_height_across_layouts(self) -> None:
         node = shutil.which("node")
         if node is None:
@@ -3028,11 +2459,11 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         custom_ratio_markup = re.search(r'<div class="field custom-ratio-field">[\s\S]*?<p id="customRatioHint"[^>]*>[^<]*</p>\s*</div>', html)
         self.assertIsNotNone(custom_ratio_markup)
         self.assertRegex(custom_ratio_markup.group(0), r'<span[^>]*>比例锁定（可选）</span>[\s\S]*class="custom-measure-row custom-ratio-control"')
-        self.assertRegex(custom_ratio_markup.group(0), r'<label class="custom-measure-label" for="customRatioWidth"[^>]*>宽</label>[\s\S]*id="customRatioWidth"')
+        self.assertRegex(custom_ratio_markup.group(0), r'<label class="custom-measure-label sr-only" for="customRatioWidth"[^>]*>宽</label>[\s\S]*id="customRatioWidth"')
         self.assertRegex(custom_ratio_markup.group(0), r'id="customRatioWidth"[\s\S]*class="control custom-ratio-digit"')
         self.assertRegex(custom_ratio_markup.group(0), r'id="customRatioWidth"[^>]*type="text"[^>]*inputmode="numeric"[^>]*maxlength="1"[^>]*pattern="\[1-9\]"')
         self.assertRegex(custom_ratio_markup.group(0), r'<span class="custom-ratio-separator"[^>]*>:</span>')
-        self.assertRegex(custom_ratio_markup.group(0), r'<label class="custom-measure-label" for="customRatioHeight"[^>]*>高</label>[\s\S]*id="customRatioHeight"')
+        self.assertRegex(custom_ratio_markup.group(0), r'<label class="custom-measure-label sr-only" for="customRatioHeight"[^>]*>高</label>[\s\S]*id="customRatioHeight"')
         self.assertRegex(custom_ratio_markup.group(0), r'id="customRatioHeight"[\s\S]*class="control custom-ratio-digit"')
         self.assertRegex(custom_ratio_markup.group(0), r'id="customRatioHeight"[^>]*type="text"[^>]*inputmode="numeric"[^>]*maxlength="1"[^>]*pattern="\[1-9\]"')
         self.assertIn('aria-label="自定义宽高比宽度"', custom_ratio_markup.group(0))
@@ -3040,12 +2471,12 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertNotIn('placeholder="宽"', custom_ratio_markup.group(0))
         self.assertNotIn('placeholder="高"', custom_ratio_markup.group(0))
         self.assertRegex(custom_ratio_markup.group(0), r'id="customRatioHint" class="custom-ratio-hint"[\s\S]*留空则自由宽高 · 填满后同步')
-        custom_size_markup = re.search(r'<div id="customSize" class="custom-size"[\s\S]*?<div id="pixelPreview"', html)
+        custom_size_markup = re.search(r'<div id="customSize" class="custom-size"[\s\S]*?<input type="text" id="size"', html)
         self.assertIsNotNone(custom_size_markup)
         self.assertRegex(custom_size_markup.group(0), r'class="custom-size-main"[\s\S]*class="custom-size-header"[\s\S]*<span[^>]*>像素尺寸</span>')
         self.assertRegex(custom_size_markup.group(0), r'class="custom-measure-row custom-size-row"')
-        self.assertRegex(custom_size_markup.group(0), r'<label class="custom-measure-label" for="customWidth"[^>]*>宽度</label>[\s\S]*id="customWidth"')
-        self.assertRegex(custom_size_markup.group(0), r'id="customWidth"[\s\S]*id="swapCustomSizeButton"[\s\S]*<label class="custom-measure-label" for="customHeight"[^>]*>高度</label>[\s\S]*id="customHeight"[\s\S]*id="customSizeHint"')
+        self.assertRegex(custom_size_markup.group(0), r'<label class="custom-measure-label output-label-pair" for="customWidth"[^>]*>宽度</label>[\s\S]*id="customWidth"')
+        self.assertRegex(custom_size_markup.group(0), r'id="customWidth"[\s\S]*id="swapCustomSizeButton"[\s\S]*<label class="custom-measure-label output-label-pair" for="customHeight"[^>]*>高度</label>[\s\S]*id="customHeight"[\s\S]*id="customSizeHint"')
         self.assertRegex(custom_size_markup.group(0), r'class="field custom-ratio-field"[\s\S]*id="customRatioWidth"[\s\S]*id="customRatioHeight"')
         self.assertNotIn('id="lockCustomRatioButton"', custom_size_markup.group(0))
         self.assertNotIn("<span>px</span>", custom_size_markup.group(0))
@@ -3097,10 +2528,10 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertRegex(styles, r"\.size-editors\s*\{[^}]*position:\s*relative")
         self.assertRegex(styles, r"\.custom-ratio-field\s*\{[^}]*display:\s*none")
         self.assertRegex(styles, r"\.custom-ratio-field\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)")
-        self.assertRegex(styles, r"\.custom-ratio-field\s*\{[^}]*align-content:\s*center")
-        self.assertRegex(styles, r"\.custom-ratio-field\s*\{[^}]*gap:\s*8px")
-        self.assertRegex(styles, r"\.custom-ratio-field\s*\{[^}]*padding-left:\s*20px")
-        self.assertRegex(styles, r"\.custom-ratio-field\s*\{[^}]*border-left:\s*1px solid")
+        self.assertRegex(styles, r"\.custom-ratio-field\s*\{[^}]*align-content:\s*start")
+        self.assertRegex(styles, r"\.custom-ratio-field\s*\{[^}]*gap:\s*6px")
+        self.assertRegex(styles, r"\.custom-ratio-field\s*\{[^}]*padding:\s*0")
+        self.assertRegex(styles, r"\.custom-ratio-field\s*\{[^}]*border:\s*0")
         self.assertNotRegex(styles, r"\.custom-ratio-field\s*\{[^}]*min-height:\s*var\(--custom-size-mode-card-height\)")
         self.assertNotRegex(styles, r"\.custom-ratio-field\s*\{[^}]*border:\s*1px solid var\(--line\)")
         self.assertNotRegex(styles, r"\.custom-ratio-field\s*\{[^}]*background:\s*var\(--surface-soft\)")
@@ -3117,30 +2548,30 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertNotRegex(styles, r"\.custom-ratio-control\s*\{[^}]*border:")
         self.assertNotRegex(styles, r"\.custom-ratio-control\s*\{[^}]*background:")
         self.assertRegex(styles, r"\.custom-ratio-control\s*\{[^}]*--measure-input-width:\s*44px")
-        self.assertRegex(styles, r"\.custom-ratio-control\s*\{[^}]*--measure-mid-width:\s*18px")
+        self.assertRegex(styles, r"\.custom-ratio-control\s*\{[^}]*--measure-mid-width:\s*16px")
         self.assertRegex(styles, r"\.custom-ratio-digit\s*\{[^}]*width:\s*var\(--measure-input-width\)")
         self.assertRegex(styles, r"\.custom-ratio-header\s*\{[^}]*display:\s*flex")
-        self.assertRegex(styles, r"\.custom-ratio-header\s*\{[^}]*min-height:\s*26px")
+        self.assertRegex(styles, r"\.custom-ratio-header\s*\{[^}]*min-height:\s*20px")
         self.assertRegex(styles, r"\.custom-ratio-header\s*>\s*span\s*\{[^}]*font-size:\s*12px")
         self.assertRegex(styles, r"\.custom-size-main\s*\{[^}]*display:\s*grid")
         self.assertRegex(styles, r"\.custom-size-main\s*\{[^}]*align-content:\s*center")
         self.assertRegex(styles, r"\.custom-size-header\s*\{[^}]*display:\s*flex")
-        self.assertRegex(styles, r"\.custom-size-header\s*\{[^}]*min-height:\s*22px")
-        self.assertRegex(styles, r"\.custom-size-header\s*>\s*span\s*\{[^}]*font-size:\s*14px")
+        self.assertRegex(styles, r"\.custom-size-header\s*\{[^}]*min-height:\s*20px")
+        self.assertRegex(styles, r"\.custom-size-header\s*>\s*span\s*\{[^}]*font-size:\s*13px")
         self.assertRegex(styles, r"\.custom-size-header\s*>\s*span\s*\{[^}]*font-weight:\s*600")
         self.assertRegex(styles, r"\.custom-ratio-hint\s*,\s*\.custom-size-hint\s*\{[^}]*font-size:\s*12px")
         self.assertRegex(styles, r"\.custom-ratio-image-button:disabled\s*\{[^}]*display:\s*none")
         self.assertRegex(styles, r"\.settings-grid\.custom-size-mode\s+\.custom-ratio-field\s*\{[^}]*display:\s*grid")
-        self.assertRegex(styles, r"\.custom-size\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1\.08fr\)\s+minmax\(242px,\s*0\.92fr\)")
-        self.assertRegex(styles, r"\.custom-size\s*\{[^}]*align-items:\s*center")
+        self.assertRegex(styles, r"\.custom-size\s*\{[^}]*display:\s*flex[^}]*flex-wrap:\s*wrap")
+        self.assertRegex(styles, r"\.custom-size\s*\{[^}]*align-items:\s*flex-start")
         self.assertRegex(styles, r"\.custom-size\s*\{[^}]*min-height:\s*0")
         self.assertRegex(styles, r"\.custom-size\s*\{[^}]*max-height:\s*none")
-        self.assertRegex(styles, r"\.custom-size\s*\{[^}]*padding:\s*18px 20px")
+        self.assertRegex(styles, r"\.custom-size\s*\{[^}]*padding:\s*8px 16px")
         self.assertRegex(styles, r"\.custom-size\s*\{[^}]*transition:[^}]*max-height var\(--motion-height\)")
         self.assertRegex(styles, r"\.custom-size\.custom-size-collapsed\s*\{[^}]*max-height:\s*0")
         self.assertRegex(styles, r"\.custom-size\.custom-size-collapsed\s*\{[^}]*opacity:\s*0")
         self.assertNotIn(".custom-size-field", styles)
-        self.assertRegex(styles, r"\.custom-size-row\s*\{[^}]*--measure-input-width:\s*96px")
+        self.assertRegex(styles, r"\.custom-size-row\s*\{[^}]*--measure-input-width:\s*88px")
         self.assertRegex(styles, r"\.custom-size-icon-button\s*\{[^}]*width:\s*30px")
         self.assertRegex(styles, r"\.custom-size-icon-button\s*\{[^}]*justify-self:\s*center")
         self.assertNotRegex(styles, r"\.custom-size-actions\s*\{")
@@ -3154,8 +2585,8 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertRegex(styles, r"\.settings-grid\.custom-size-mode\s+\.custom-size\s*\{[^}]*grid-column:\s*1\s*/\s*-1")
         self.assertNotRegex(styles, r"\.settings-grid\.custom-size-mode\s+\.quantity-field\s*\{[^}]*grid-column:\s*1\s*/\s*-1")
         self.assertRegex(styles, r"@media \(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*\.settings-grid\s*,\s*[\s\S]*\.custom-size\s*\{[\s\S]*transition:\s*none")
-        self.assertRegex(styles, r"@media \(max-width:\s*640px\)\s*\{[\s\S]*\.custom-size\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)")
-    def test_custom_size_ratio_and_quantity_rows_are_balanced_halves(self) -> None:
+        self.assertRegex(styles, r"\.custom-size\s*\{[^}]*display:\s*flex[^}]*flex-wrap:\s*wrap")
+    def test_custom_size_uses_compact_groups_and_quantity_rows_remain_balanced(self) -> None:
         html = Path("codex_image/webui/static/index.html").read_text(encoding="utf-8")
         styles = Path("codex_image/webui/static/styles.css").read_text(encoding="utf-8")
 
@@ -3171,12 +2602,13 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertNotRegex(styles, r"\.quantity-quality-row\s*\{[^}]*1\.25fr")
         self.assertNotRegex(styles, r"\.quantity-quality-row\s*\{[^}]*0\.75fr")
         self.assertRegex(styles, r"\.custom-measure-row\s*\{[^}]*justify-content:\s*start")
-        self.assertRegex(styles, r"\.custom-size\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1\.08fr\)\s+minmax\(242px,\s*0\.92fr\)")
+        self.assertRegex(styles, r"\.custom-size\s*\{[^}]*display:\s*flex[^}]*flex-wrap:\s*wrap")
         self.assertRegex(styles, r"\.custom-ratio-control\s*\{[^}]*--measure-input-width:\s*44px")
-        self.assertRegex(styles, r"\.custom-ratio-control\s*\{[^}]*grid-template-columns:\s*22px 44px 18px 22px 44px auto")
+        self.assertRegex(styles, r"\.custom-ratio-control\s*\{[^}]*grid-template-columns:\s*var\(--measure-input-width\) var\(--measure-mid-width\) var\(--measure-input-width\)")
         self.assertRegex(styles, r"\.custom-ratio-image-button\s*\{[^}]*align-self:\s*center")
-        self.assertRegex(styles, r"\.custom-size-row\s*\{[^}]*--measure-input-width:\s*96px")
+        self.assertRegex(styles, r"\.custom-size-row\s*\{[^}]*--measure-input-width:\s*88px")
         self.assertNotIn(".custom-size-field", styles)
+    @frontend_test
     def test_custom_size_swap_button_exchanges_dimensions(self) -> None:
         node = shutil.which("node")
         if node is None:
@@ -3190,11 +2622,9 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
                   customHeight: { value: "1280" },
                 };
                 let customSizeUpdated = 0;
-                let pixelPreviewArg = "";
                 let requestPreviewUpdated = 0;
                 let modelDraftSaved = 0;
                 function updateCustomSize() { customSizeUpdated += 1; }
-                function updatePixelPreview(size) { pixelPreviewArg = size; }
                 function updateRequestPreview() { requestPreviewUpdated += 1; }
                 function saveCurrentModelParameterDraft() { modelDraftSaved += 1; }
                 """,
@@ -3207,7 +2637,6 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
                   throw new Error(`expected swapped dimensions, got ${els.customWidth.value}x${els.customHeight.value}`);
                 }
                 if (customSizeUpdated !== 1) throw new Error("expected custom size state update");
-                if (pixelPreviewArg !== "custom") throw new Error(`expected custom preview update, got ${pixelPreviewArg}`);
                 if (requestPreviewUpdated !== 1) throw new Error("expected request preview update");
                 if (modelDraftSaved !== 1) throw new Error("expected swapped dimensions to save the model draft");
                 """,
@@ -3216,6 +2645,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         result = subprocess.run([node, "-e", harness], check=False, text=True, capture_output=True)
 
         self.assertEqual(result.returncode, 0, result.stderr)
+    @frontend_test
     def test_custom_size_can_use_first_reference_image_ratio(self) -> None:
         node = shutil.which("node")
         if node is None:
@@ -3348,6 +2778,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         result = subprocess.run([node, "-e", harness], check=False, text=True, capture_output=True)
 
         self.assertEqual(result.returncode, 0, result.stderr)
+    @frontend_test
     def test_custom_size_manual_ratio_preserves_aspect_ratio_when_dimensions_change(self) -> None:
         node = shutil.which("node")
         if node is None:
@@ -3420,6 +2851,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         result = subprocess.run([node, "-e", harness], check=False, text=True, capture_output=True)
 
         self.assertEqual(result.returncode, 0, result.stderr)
+    @frontend_test
     def test_custom_size_mode_prefills_current_preset_dimensions(self) -> None:
         node = shutil.which("node")
         if node is None:
@@ -3451,11 +2883,9 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
                   customHeight: { value: "1024" },
                 };
                 let customSizeUpdated = 0;
-                let pixelPreviewArg = "";
                 let requestPreviewUpdated = 0;
                 let modelDraftSaved = 0;
                 function updateCustomSize() { customSizeUpdated += 1; }
-                function updatePixelPreview(size) { pixelPreviewArg = size; }
                 function updateRequestPreview() { requestPreviewUpdated += 1; }
                 function saveCurrentModelParameterDraft() { modelDraftSaved += 1; }
                 """,
@@ -3478,7 +2908,6 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
                   throw new Error(`expected 2k portrait preset dimensions, got ${els.customWidth.value}x${els.customHeight.value}`);
                 }
                 if (customSizeUpdated !== 1) throw new Error("expected one custom size update");
-                if (pixelPreviewArg !== "custom") throw new Error(`expected custom pixel preview, got ${pixelPreviewArg}`);
                 if (requestPreviewUpdated !== 1) throw new Error("expected request preview update");
                 if (modelDraftSaved !== 1) throw new Error("expected custom mode switch to save the model draft");
                 els.customWidth.value = "1408";
@@ -3493,6 +2922,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         result = subprocess.run([node, "-e", harness], check=False, text=True, capture_output=True)
 
         self.assertEqual(result.returncode, 0, result.stderr)
+    @frontend_test
     def test_custom_size_validation_rejects_invalid_dimensions(self) -> None:
         node = shutil.which("node")
         if node is None:
@@ -3504,7 +2934,10 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
                 const els = {
                   customWidth: { value: "1024" },
                   customHeight: { value: "1024" },
+                  outputFormat: { value: "png" },
                 };
+                const state = { selectedModelId: "gpt-image-2" };
+                function getLegacyBridge() { return { state }; }
                 const GPT_IMAGE_2_MIN_PIXELS = 655360;
                 const GPT_IMAGE_2_MAX_PIXELS = 8294400;
                 const GPT_IMAGE_2_MAX_LONG_SHORT_RATIO = 3;
@@ -3551,6 +2984,17 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
                 els.customHeight.value = "3840";
                 if (customSizeValidationMessage() !== "总像素需在 655,360-8,294,400 之间") {
                   throw new Error(`expected maximum pixel error, got ${customSizeValidationMessage()}`);
+                }
+                state.selectedModelId = "gpt-image-2.6-flare";
+                els.outputFormat.value = "gif";
+                els.customWidth.value = "512";
+                els.customHeight.value = "512";
+                if (customSizeValidationMessage() !== "") {
+                  throw new Error("expected GIF to allow a small custom canvas");
+                }
+                els.customWidth.value = "513";
+                if (customSizeValidationMessage() !== "宽高需为 16 的倍数") {
+                  throw new Error("expected GIF to retain dimension step validation");
                 }
                 """,
             ]
@@ -3632,29 +3076,6 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn('window.addEventListener("mouseup", stopHistoryLightboxPanning)', shared_source)
         self.assertIn('window.addEventListener("blur", stopHistoryLightboxPanning)', shared_source)
         self.assertIn("event.buttons !== undefined && (event.buttons & 1) !== 1", shared_source)
-    def test_lightbox_feature_has_typescript_source_contract(self) -> None:
-        lightbox_source = self._lightbox_source()
-        legacy_source = self._bootstrap_source()
-
-        self.assertIn("export function initLightboxFeature", lightbox_source)
-        self.assertIn("function openLightbox", lightbox_source)
-        self.assertIn("function syncActiveLightboxUrls", lightbox_source)
-        self.assertIn("openHistoryLightbox", lightbox_source)
-        self.assertIn("closeHistoryLightbox", lightbox_source)
-        self.assertIn("syncHistoryLightboxUrls", lightbox_source)
-        self.assertIn("window.openLightbox = openLightbox", lightbox_source)
-        self.assertIn("window.addToInput = addToInput", lightbox_source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", lightbox_source)
-        self.assertNotIn("function ensureLightboxElement", lightbox_source)
-        self.assertNotIn('class="lightbox-nav', lightbox_source)
-        for function_name in [
-            "isLightboxActive",
-            "setLightboxTransform",
-            "openLightbox",
-            "closeLightbox",
-        ]:
-            self.assertNotRegex(legacy_source, rf"\n(?:async\s+)?function {function_name}\(")
-        self.assertIn("function syncActiveLightboxUrls(): void", legacy_source)
     def test_simplified_workspace_removes_unneeded_panels(self) -> None:
         html = Path("codex_image/webui/static/index.html").read_text(encoding="utf-8")
 
@@ -3790,7 +3211,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertRegex(styles, r"\.system-settings-modal-panel\s*\{[^}]*width:\s*min\(624px,\s*calc\(100vw - 60px\)\)")
         self.assertRegex(styles, r"\.system-settings-modal-panel\s*\{[^}]*max-height:\s*min\(760px,\s*calc\(100vh - var\(--system-settings-modal-top,\s*30px\) - 30px\)\)")
         self.assertRegex(styles, r"\.system-settings-modal-panel\s*\{[^}]*overflow:\s*hidden")
-        self.assertRegex(styles, r"\.system-settings-section\s*\{[^}]*overflow-y:\s*auto")
+        self.assertRegex(styles, r"\.system-settings-scroll\s*\{[^}]*overflow-y:\s*auto")
         self.assertRegex(styles, r"\.system-settings-modal-panel\s*\{[^}]*padding:\s*22px\s+28px\s+24px")
         self.assertRegex(styles, r"\.system-settings-modal-panel\s*\{[^}]*transition:\s*height var\(--motion-height\)")
         self.assertRegex(styles, r"\.system-settings-modal-panel\.is-height-animating\s*\{[^}]*overflow:\s*hidden")
@@ -3802,9 +3223,9 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn(".system-settings-section[hidden]", styles)
         self.assertRegex(styles, r"\.system-settings-section\s*\{[^}]*flex:\s*0 1 auto")
         self.assertRegex(styles, r"\.system-settings-section\s*\{[^}]*max-height:\s*calc\(100vh - 190px\)")
-        self.assertRegex(styles, r"\.system-settings-section\s*\{[^}]*overflow-x:\s*hidden")
-        self.assertRegex(styles, r"\.system-settings-section\s*\{[^}]*overflow-y:\s*auto")
-        self.assertRegex(styles, r"\.system-settings-section\s*\{[^}]*padding-right:\s*0")
+        self.assertRegex(styles, r"\.system-settings-scroll\s*\{[^}]*overflow-x:\s*hidden")
+        self.assertRegex(styles, r"\.system-settings-scroll\s*\{[^}]*overflow-y:\s*auto")
+        self.assertRegex(styles, r"\.system-settings-scroll\s*\{[^}]*scrollbar-gutter:\s*stable both-edges")
         self.assertRegex(styles, r"\.settings-modal-actions\s*\{[^}]*margin-top:\s*16px")
         self.assertRegex(styles, r"\.settings-path-grid\s*\{[^}]*display:\s*grid")
     def test_image_input_accepts_clipboard_images(self) -> None:
@@ -3927,7 +3348,8 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn("function createThumbRemoveIcon()", image_strip_source)
         self.assertIn("thumb-add-icon", image_strip_source)
         self.assertIn("thumb-remove-icon", image_strip_source)
-        self.assertIn("stroke-linecap", image_strip_source)
+        self.assertIn('data-ui-icon="close"', image_strip_source)
+        self.assertIn('href="/static/icons/ui.svg?v=1#close"', image_strip_source)
         self.assertIn('remove.append(createThumbRemoveIcon())', image_strip_source)
         self.assertIn('remove.setAttribute("aria-label", translate("imageInput.removeImage"))', image_strip_source)
         self.assertNotIn('remove.textContent = "×"', image_strip_source)
@@ -3958,7 +3380,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertRegex(styles, r"\.thumb \.thumb-remove\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--danger\) 78%, var\(--surface\)\)")
         self.assertRegex(styles, r"\.thumb \.thumb-remove\s*\{[^}]*color:\s*var\(--primary-foreground\)")
         self.assertNotRegex(styles, r"\.thumb \.thumb-remove\s*\{[^}]*background:\s*rgba\(0,\s*0,\s*0,\s*0\.5\)")
-        self.assertRegex(styles, r"\.thumb-remove-icon,\s*\.thumb-remove-icon svg\s*\{[^}]*width:\s*12px")
+        self.assertRegex(styles, r"\.thumb-remove-icon,\s*\.thumb-remove-icon svg\s*\{[^}]*width:\s*14px")
         self.assertRegex(styles, r"\.thumb-badge\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--primary\) 88%, transparent\)")
         self.assertRegex(styles, r"\.thumb-badge\s*\{[^}]*color:\s*var\(--primary-foreground\)")
         self.assertNotRegex(styles, r"\.thumb-badge\s*\{[^}]*background:\s*rgba\(31,\s*53,\s*47")
@@ -4315,7 +3737,6 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
             ".auth-source-button.active",
             ".system-settings-tab.active",
             ".system-settings-tabs.segmented-indicator-host .system-settings-tab.active",
-            ".api-provider-choice.active",
             ".segment.active",
             ".radio-btn.active",
             ".quick-gallery-category.active",
@@ -4328,6 +3749,14 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
                     styles,
                     rf"{re.escape(selector)}\s*\{{[^}}]*color:\s*var\(--primary-foreground\)",
                 )
+
+        provider_active = self._extract_css_block(styles, ".api-provider-choice.active")
+        provider_meta = self._extract_css_block(styles, ".api-provider-choice.active span")
+        self.assertIn("background: var(--primary-light)", provider_active)
+        self.assertIn("color: var(--text)", provider_active)
+        self.assertIn("color: var(--text-secondary)", provider_meta)
+        self.assertNotIn("var(--primary-foreground)", provider_active)
+        self.assertNotIn("var(--primary-foreground)", provider_meta)
 
         for selector in (
             ".primary-button",

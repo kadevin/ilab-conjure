@@ -10,6 +10,9 @@ from urllib.parse import quote, unquote, urlsplit
 from fastapi import HTTPException
 
 from codex_image.client import ImageResult
+from codex_image.generation.errors import GenerationOutcomeUnknownError, GenerationProviderError, GenerationTimeoutError
+from codex_image.http_connection import exception_chain
+from codex_image.providers.result_assets import asset_load_failure
 
 from .storage import TaskStorage, utc_now
 from .task_enrichment import _input_sources, _input_urls
@@ -20,6 +23,18 @@ from .thumbnails import (
     inspect_image_transparency,
     thumbnail_needs_refresh,
 )
+
+
+class OutputSaveError(RuntimeError):
+    """Image bytes already exist; a failed local write must not regenerate them."""
+
+
+def _save_generated_output(storage: TaskStorage, task_id: str, result: ImageResult,
+                           output_format: str, *, index: int) -> Path:
+    try:
+        return storage.write_output(task_id, result.image_bytes, output_format, index=index)
+    except Exception as exc:
+        raise OutputSaveError("Generated image could not be saved locally") from exc
 
 
 @dataclass(frozen=True)
@@ -270,6 +285,12 @@ def _ordered_output_progress(
 
 
 def _is_non_retryable_error(exc: BaseException) -> bool:
+    if any(isinstance(item, (OutputSaveError, GenerationOutcomeUnknownError, GenerationTimeoutError))
+           or (isinstance(item, GenerationProviderError) and not item.detail.retryable)
+           for item in exception_chain(exc)):
+        return True
+    if asset_load_failure(exc) is not None:
+        return True
     if isinstance(exc, HTTPException):
         detail = str(exc.detail or "").lower()
         return exc.status_code in {400, 404} and "reference asset" in detail
@@ -331,6 +352,10 @@ def _output_url(storage: TaskStorage, path: Path) -> str:
 
 
 def _output_thumbnail_fields(storage: TaskStorage, task_id: str, output_index: int, output_path: Path) -> dict[str, Any]:
+    if output_path.suffix.lower() in {".svg", ".gif"}:
+        # Retain vectors and animation in previews; raster thumbnails flatten them.
+        return {"thumbnail_file": storage.output_file(output_path), "thumbnail_url": _output_url(storage, output_path),
+                "sidebar_thumbnail_file": storage.output_file(output_path), "sidebar_thumbnail_url": _output_url(storage, output_path)}
     has_transparency = inspect_image_transparency(output_path)
     thumbnail_path = storage.output_thumbnail_path(task_id, output_index)
     if has_transparency:
@@ -855,6 +880,7 @@ def _write_queued_metadata(
     params: dict[str, Any],
     input_files: list[str],
     mask_file: str | None,
+    markup_file: str | None = None,
     gallery_refs: list[dict[str, Any]],
     reference_assets: list[dict[str, Any]] | None = None,
     reference_files: list[dict[str, Any]] | None = None,
@@ -878,6 +904,7 @@ def _write_queued_metadata(
         "params": params,
         "input_files": input_files,
         "mask_file": mask_file,
+        "markup_file": markup_file,
         "input_urls": _input_urls(task_id, input_files),
         "gallery_refs": gallery_refs,
         "reference_assets": reference_assets or [],
@@ -914,6 +941,15 @@ def _write_queued_metadata(
 
 
 def _write_progress_metadata(
+    storage: TaskStorage, task_id: str, **progress: Any,
+) -> dict[str, Any]:
+    # The provider checkpoint can be written by the generation worker thread.
+    # Hold one lock across the progress read/modify/write, not just the write.
+    with storage._task_write_lock(task_id):
+        return _write_progress_metadata_locked(storage, task_id, **progress)
+
+
+def _write_progress_metadata_locked(
     storage: TaskStorage,
     task_id: str,
     *,

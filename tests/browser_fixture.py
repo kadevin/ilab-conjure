@@ -1,4 +1,4 @@
-"""Isolated host for the three real-browser frontend acceptance suites.
+"""Isolated host for the real-browser frontend acceptance suites.
 
 Run: python -m tests.browser_fixture
 Open http://127.0.0.1:18792/qa in the in-app browser and choose a suite.
@@ -9,6 +9,7 @@ on normal shutdown. It never reads the user's task directories or settings.
 from __future__ import annotations
 
 import argparse
+import asyncio
 from datetime import datetime, timedelta, timezone
 import io
 import json
@@ -30,9 +31,20 @@ from tests.frontend_runner import frontend_tools
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "codex_image/webui/static"
 BROWSER_SUITES = {
+    "image26": "image26.browser",
     "history": "history_page.browser",
     "image-mentions": "image_mentions.browser",
     "prompt-paste": "prompt_paste.browser",
+    "workbench-layout": "workbench_layout.browser",
+    "api-settings": "api_settings.browser",
+    "api-provider-delete": "api_provider_delete.browser",
+    "workbench-feedback": "workbench_feedback.browser",
+    "task-context-delete": "task_context_delete.browser",
+    "recent-asset-refresh": "recent_asset_refresh.browser",
+    "ui-icons": "ui_icons.browser",
+    "output-controls": "output_controls.browser",
+    "main-model": "main_model.browser",
+    "prompt-response": "prompt_response.browser",
 }
 
 
@@ -48,6 +60,22 @@ def acceptance_html(filename: str) -> str:
           report(event.message || "Resource failed: " + (target.src || target.href || target.tagName));
         }, true);
         addEventListener("unhandledrejection", event => report(String(event.reason)));
+        // Only the explicit transfer-boundary suite can delay requests before app startup.
+        if (new URL(location.href).searchParams.has("qa-transfer-boundaries")) {
+          const nativeFetch = window.fetch.bind(window);
+          window.fetch = (request, init) => parent.__qaTransferFetch(request, init, nativeFetch);
+        }
+        // Exercise layout setup with a deliberately late startup response.
+        if (new URL(location.href).searchParams.has("qa-delay-recent-assets")) {
+          const nativeFetch = window.fetch.bind(window);
+          window.fetch = async (request, init) => {
+            const response = await nativeFetch(request, init);
+            if (new URL(response.url).pathname === "/api/reference-assets/recent") {
+              await new Promise(resolve => setTimeout(resolve, 750));
+            }
+            return response;
+          };
+        }
         document.documentElement.dataset.qaErrorCapture = "ready";
       })();
     </script>"""
@@ -119,7 +147,7 @@ def main() -> None:
             def acceptance_page(suite: str):
                 if suite not in BROWSER_SUITES:
                     raise HTTPException(404)
-                script = "history_page.browser" if suite == "history" else "browser_harness"
+                script = "browser_harness" if suite in ("image-mentions", "prompt-paste") else BROWSER_SUITES[suite]
                 return HTMLResponse(
                     f'<!doctype html><html><body><h1>{suite} acceptance</h1>'
                     '<pre id="results">Running</pre>'
@@ -140,6 +168,12 @@ def main() -> None:
             @app.get("/qa-history")
             def history_page():
                 return HTMLResponse(acceptance_html("history.html"))
+
+            @app.get("/qa-reference-thumbnail/{asset_id}")
+            async def slow_reference_thumbnail(asset_id: str, stalled: bool = False):
+                await asyncio.sleep(7 if stalled else 0.75)
+                path = app.state.reference_asset_storage.thumbnail_path(asset_id)
+                return FileResponse(path, media_type="image/webp", headers={"Cache-Control": "no-store"})
 
             @app.get("/qa-unexpected-requests")
             def network_report():

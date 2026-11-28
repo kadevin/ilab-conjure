@@ -219,6 +219,7 @@ test("cross-family concrete model selection rebuilds the active family and its m
   let reconciledInspections = 0;
 
   (globalThis as any).document = {
+    getElementById: () => null,
     createElement: () => new FakeElement(),
     querySelectorAll: () => [],
   };
@@ -373,12 +374,10 @@ test("GPT-only controls stay hidden for Gemini even without an eligible provider
   const legacy = { catalogAvailable: false, modelId: null, protocolProfile: null };
   assert.deepEqual(resolveModeSettingsVisibility({ ...legacy, legacyDirectApi: false }), {
     showMainModel: true,
-    showApiDirectNotice: false,
     showPromptFidelity: true,
   });
   assert.deepEqual(resolveModeSettingsVisibility({ ...legacy, legacyDirectApi: true }), {
     showMainModel: false,
-    showApiDirectNotice: true,
     showPromptFidelity: true,
   });
 
@@ -391,7 +390,6 @@ test("GPT-only controls stay hidden for Gemini even without an eligible provider
         legacyDirectApi: false,
       }), {
         showMainModel: false,
-        showApiDirectNotice: false,
         showPromptFidelity: false,
       }, `${modelId} must not expose GPT-only controls for ${protocolProfile || "no binding"}`);
     }
@@ -404,7 +402,6 @@ test("GPT-only controls stay hidden for Gemini even without an eligible provider
     legacyDirectApi: false,
   }), {
     showMainModel: true,
-    showApiDirectNotice: false,
     showPromptFidelity: true,
   });
   assert.deepEqual(resolveModeSettingsVisibility({
@@ -414,9 +411,19 @@ test("GPT-only controls stay hidden for Gemini even without an eligible provider
     legacyDirectApi: true,
   }), {
     showMainModel: false,
-    showApiDirectNotice: true,
     showPromptFidelity: true,
   });
+});
+
+test("main model visibility follows the Responses protocol for Codex and relay bindings", () => {
+  for (const modelId of ["gpt-image-2", "gpt-image-2.5-flare", "gpt-image-2.5-sunburst"]) {
+    for (const protocolProfile of ["codex_responses", "openai_responses", "codex_images", "openai_images", null]) {
+      assert.deepEqual(resolveModeSettingsVisibility({catalogAvailable: true, modelId, protocolProfile, legacyDirectApi: false}), {
+        showMainModel: Boolean(protocolProfile?.endsWith("_responses")),
+        showPromptFidelity: true,
+      }, `${modelId} / ${protocolProfile}`);
+    }
+  }
 });
 
 test("initial selection ignores stale IDs and does not invent a provider", () => {
@@ -722,7 +729,7 @@ test("catalog refresh restores saved parameters before request preview, and hono
     restoreCurrentModelParameterDraft: () => order.push("restore"),
     updateRequestPreview: () => order.push("preview"),
   } } };
-  (globalThis as any).document = { querySelectorAll: () => [], createElement: () => new FakeElement() };
+  (globalThis as any).document = { getElementById: () => null, querySelectorAll: () => [], createElement: () => new FakeElement() };
   (globalThis as any).localStorage = { setItem: () => {} };
   globalThis.fetch = (async () => ({ ok: true, json: async () => catalog })) as any;
   try {
@@ -788,7 +795,7 @@ test("catalog refresh follows a changed selected binding instead of switching su
     globalThis.fetch = (async () => ({ ok: true, json: async () => after })) as any;
     return after;
   };
-  (globalThis as any).document = { querySelectorAll: () => [], createElement: () => new FakeElement() };
+  (globalThis as any).document = { getElementById: () => null, querySelectorAll: () => [], createElement: () => new FakeElement() };
   (globalThis as any).localStorage = { setItem() {} };
   try {
     for (const nextModel of ["gpt-image-2.5-flare", "gpt-image-2.5-sunburst"]) {
@@ -921,7 +928,7 @@ test("GPT versions share one parameter panel and are selected through provider b
   (globalThis as any).window = { __codexImageWebUI: { state, els, methods: {
     currentTaskParams: () => ({ quality: els.quality.value }), persistModelSelection() {},
   } } };
-  (globalThis as any).document = { querySelectorAll: () => [], createElement: () => new FakeElement() };
+  (globalThis as any).document = { getElementById: () => null, querySelectorAll: () => [], createElement: () => new FakeElement() };
   try {
     renderModelSelectors();
     renderProviderSelection();
