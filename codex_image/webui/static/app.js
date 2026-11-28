@@ -2959,7 +2959,18 @@
     "version.onboardingStandardData": "Die Standard-App speichert Daten im System-App-Ordner: macOS Application Support / Windows %APPDATA%.",
     "version.onboardingStatus": "Auf {version} aktualisiert. Sie k\xF6nnen die portable Version weiterverwenden oder zur Standard-App wechseln.",
     "version.onboardingTitle": "0.5.5 erg\xE4nzt Standard-App-Pakete",
-    "version.standardDownload": "Standard-App herunterladen"
+    "version.standardDownload": "Standard-App herunterladen",
+    "auth.healthCheckFailed": "Der lokale Dienst konnte nicht gepr\xFCft werden. Best\xE4tigen Sie, dass die App l\xE4uft, und laden Sie die Seite neu.",
+    "history.media.details": "Aufgabe f\xFCr Details \xF6ffnen",
+    "history.media.empty": "Keine Bilder generiert",
+    "history.media.failed": "Generierung fehlgeschlagen",
+    "history.media.loading": "Bild wird geladen",
+    "history.media.missing": "Originaldatei fehlt",
+    "history.media.unavailable": "Bild konnte nicht geladen werden",
+    "modelSelection.catalogLoadFailed": "Modelle und Anbieter konnten nicht geladen werden. Best\xE4tigen Sie, dass die App l\xE4uft, und versuchen Sie es erneut.",
+    "modelSelection.setupRequired": "F\xFCr das aktuelle Modell ist kein Anbieter verf\xFCgbar. Konfigurieren Sie einen Anbieter oder w\xE4hlen Sie ein anderes Modell.",
+    "prompt.referenceHelp": "Prompt-Kurzbefehle",
+    "prompt.referenceHelpText": "Verwenden Sie @ f\xFCr aktuelle Referenzen oder Galeriebilder, # f\xFCr Farben und ~ oder \uFF5E f\xFCr Prompt-Schnipsel."
   };
 
   // codex_image/webui/frontend/src/i18n/es.ts
@@ -4378,7 +4389,18 @@
     "version.onboardingStandardData": "La app est\xE1ndar guarda los datos en el directorio de aplicaciones del sistema: macOS Application Support / Windows %APPDATA%.",
     "version.onboardingStatus": "Actualizaste a {version}. Puedes seguir con la versi\xF3n port\xE1til o cambiar a la app est\xE1ndar.",
     "version.onboardingTitle": "0.5.5 a\xF1ade paquetes est\xE1ndar",
-    "version.standardDownload": "Descargar app est\xE1ndar"
+    "version.standardDownload": "Descargar app est\xE1ndar",
+    "auth.healthCheckFailed": "No se pudo comprobar el servicio local. Confirme que la aplicaci\xF3n est\xE1 en ejecuci\xF3n y actualice la p\xE1gina.",
+    "history.media.details": "Abrir tarea para ver detalles",
+    "history.media.empty": "No se generaron im\xE1genes",
+    "history.media.failed": "Error en la generaci\xF3n",
+    "history.media.loading": "Cargando imagen",
+    "history.media.missing": "Falta el archivo original",
+    "history.media.unavailable": "No se pudo cargar la imagen",
+    "modelSelection.catalogLoadFailed": "No se pudieron cargar los modelos y proveedores. Confirme que la aplicaci\xF3n est\xE1 en ejecuci\xF3n e intente actualizar.",
+    "modelSelection.setupRequired": "No hay ning\xFAn proveedor disponible para el modelo actual. Configure un proveedor o seleccione otro modelo.",
+    "prompt.referenceHelp": "Atajos de prompt",
+    "prompt.referenceHelpText": "Use @ para referencias actuales o im\xE1genes de la galer\xEDa, # para colores y ~ o \uFF5E para fragmentos de prompt."
   };
 
   // codex_image/webui/frontend/src/i18n/fr.ts
@@ -5797,7 +5819,18 @@
     "version.onboardingStandardData": "L\u2019app standard stocke les donn\xE9es dans le dossier syst\xE8me des applications : macOS Application Support / Windows %APPDATA%.",
     "version.onboardingStatus": "Mise \xE0 niveau vers {version} effectu\xE9e. Continuez avec la version portable ou passez \xE0 l\u2019app standard.",
     "version.onboardingTitle": "0.5.5 ajoute les paquets standard",
-    "version.standardDownload": "T\xE9l\xE9charger l\u2019app standard"
+    "version.standardDownload": "T\xE9l\xE9charger l\u2019app standard",
+    "auth.healthCheckFailed": "Impossible de v\xE9rifier le service local. Confirmez que l\u2019application est en cours d\u2019ex\xE9cution, puis actualisez la page.",
+    "history.media.details": "Ouvrir la t\xE2che pour les d\xE9tails",
+    "history.media.empty": "Aucune image g\xE9n\xE9r\xE9e",
+    "history.media.failed": "\xC9chec de la g\xE9n\xE9ration",
+    "history.media.loading": "Chargement de l\u2019image",
+    "history.media.missing": "Fichier original manquant",
+    "history.media.unavailable": "Impossible de charger l\u2019image",
+    "modelSelection.catalogLoadFailed": "Impossible de charger les mod\xE8les et fournisseurs. Confirmez que l\u2019application est en cours d\u2019ex\xE9cution, puis r\xE9essayez.",
+    "modelSelection.setupRequired": "Aucun fournisseur disponible pour le mod\xE8le actuel. Configurez un fournisseur ou s\xE9lectionnez un autre mod\xE8le.",
+    "prompt.referenceHelp": "Raccourcis de prompt",
+    "prompt.referenceHelpText": "Utilisez @ pour les r\xE9f\xE9rences actuelles ou les images de la galerie, # pour les couleurs et ~ ou \uFF5E pour les extraits de prompt."
   };
 
   // codex_image/webui/frontend/src/i18n/ja.ts
@@ -7216,7 +7249,18 @@
     "version.onboardingStandardData": "\u6A19\u6E96\u30A2\u30D7\u30EA\u306F\u30B7\u30B9\u30C6\u30E0\u306E\u30A2\u30D7\u30EA\u30C7\u30FC\u30BF\u9818\u57DF\uFF08macOS Application Support / Windows %APPDATA%\uFF09\u306B\u30C7\u30FC\u30BF\u3092\u4FDD\u5B58\u3057\u307E\u3059\u3002",
     "version.onboardingStatus": "{version} \u306B\u66F4\u65B0\u3057\u307E\u3057\u305F\u3002\u30DD\u30FC\u30BF\u30D6\u30EB\u7248\u3092\u7D9A\u3051\u308B\u304B\u3001\u6A19\u6E96\u30A2\u30D7\u30EA\u3078\u5207\u308A\u66FF\u3048\u3089\u308C\u307E\u3059\u3002",
     "version.onboardingTitle": "0.5.5 \u3067\u6A19\u6E96\u30A2\u30D7\u30EA\u3092\u8FFD\u52A0",
-    "version.standardDownload": "\u6A19\u6E96\u30A2\u30D7\u30EA\u3092\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9"
+    "version.standardDownload": "\u6A19\u6E96\u30A2\u30D7\u30EA\u3092\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9",
+    "auth.healthCheckFailed": "\u30ED\u30FC\u30AB\u30EB\u30B5\u30FC\u30D3\u30B9\u3092\u78BA\u8A8D\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30A2\u30D7\u30EA\u304C\u5B9F\u884C\u4E2D\u3067\u3042\u308B\u3053\u3068\u3092\u78BA\u8A8D\u3057\u3066\u304B\u3089\u30DA\u30FC\u30B8\u3092\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+    "history.media.details": "\u30BF\u30B9\u30AF\u3092\u958B\u3044\u3066\u8A73\u7D30\u3092\u8868\u793A",
+    "history.media.empty": "\u753B\u50CF\u306F\u751F\u6210\u3055\u308C\u3066\u3044\u307E\u305B\u3093",
+    "history.media.failed": "\u751F\u6210\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
+    "history.media.loading": "\u753B\u50CF\u3092\u8AAD\u307F\u8FBC\u307F\u4E2D",
+    "history.media.missing": "\u5143\u306E\u30D5\u30A1\u30A4\u30EB\u304C\u3042\u308A\u307E\u305B\u3093",
+    "history.media.unavailable": "\u753B\u50CF\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F",
+    "modelSelection.catalogLoadFailed": "\u30E2\u30C7\u30EB\u3068\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30A2\u30D7\u30EA\u304C\u5B9F\u884C\u4E2D\u3067\u3042\u308B\u3053\u3068\u3092\u78BA\u8A8D\u3057\u3066\u304B\u3089\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+    "modelSelection.setupRequired": "\u73FE\u5728\u306E\u30E2\u30C7\u30EB\u306B\u5229\u7528\u53EF\u80FD\u306A\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3092\u8A2D\u5B9A\u3059\u308B\u304B\u3001\u5225\u306E\u30E2\u30C7\u30EB\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+    "prompt.referenceHelp": "\u30D7\u30ED\u30F3\u30D7\u30C8\u306E\u30B7\u30E7\u30FC\u30C8\u30AB\u30C3\u30C8",
+    "prompt.referenceHelpText": "@ \u3067\u73FE\u5728\u306E\u53C2\u7167\u753B\u50CF\u3084\u30AE\u30E3\u30E9\u30EA\u30FC\u753B\u50CF\u3001# \u3067\u8272\u3001~ \u307E\u305F\u306F \uFF5E \u3067\u30D7\u30ED\u30F3\u30D7\u30C8\u30B9\u30CB\u30DA\u30C3\u30C8\u3092\u633F\u5165\u3067\u304D\u307E\u3059\u3002"
   };
 
   // codex_image/webui/frontend/src/i18n/ko.ts
@@ -8635,7 +8679,18 @@
     "version.onboardingStandardData": "\uD45C\uC900 \uC571\uC740 \uC2DC\uC2A4\uD15C \uC571 \uB370\uC774\uD130 \uD3F4\uB354(macOS Application Support / Windows %APPDATA%)\uC5D0 \uB370\uC774\uD130\uB97C \uC800\uC7A5\uD569\uB2C8\uB2E4.",
     "version.onboardingStatus": "{version}\uC73C\uB85C \uC5C5\uB370\uC774\uD2B8\uD588\uC2B5\uB2C8\uB2E4. \uD3EC\uD130\uBE14\uC744 \uACC4\uC18D \uC0AC\uC6A9\uD558\uAC70\uB098 \uD45C\uC900 \uC571\uC73C\uB85C \uC804\uD658\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
     "version.onboardingTitle": "0.5.5 \uD45C\uC900 \uC571 \uD328\uD0A4\uC9C0 \uCD94\uAC00",
-    "version.standardDownload": "\uD45C\uC900 \uC571 \uB2E4\uC6B4\uB85C\uB4DC"
+    "version.standardDownload": "\uD45C\uC900 \uC571 \uB2E4\uC6B4\uB85C\uB4DC",
+    "auth.healthCheckFailed": "\uB85C\uCEEC \uC11C\uBE44\uC2A4\uB97C \uD655\uC778\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uC571\uC774 \uC2E4\uD589 \uC911\uC778\uC9C0 \uD655\uC778\uD55C \uD6C4 \uD398\uC774\uC9C0\uB97C \uC0C8\uB85C \uACE0\uCE58\uC138\uC694.",
+    "history.media.details": "\uC138\uBD80 \uC815\uBCF4\uB97C \uBCF4\uB824\uBA74 \uC791\uC5C5 \uC5F4\uAE30",
+    "history.media.empty": "\uC0DD\uC131\uB41C \uC774\uBBF8\uC9C0 \uC5C6\uC74C",
+    "history.media.failed": "\uC0DD\uC131 \uC2E4\uD328",
+    "history.media.loading": "\uC774\uBBF8\uC9C0 \uB85C\uB4DC \uC911",
+    "history.media.missing": "\uC6D0\uBCF8 \uD30C\uC77C \uB204\uB77D",
+    "history.media.unavailable": "\uC774\uBBF8\uC9C0\uB97C \uB85C\uB4DC\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+    "modelSelection.catalogLoadFailed": "\uBAA8\uB378\uACFC \uACF5\uAE09\uC790\uB97C \uBD88\uB7EC\uC62C \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uC571\uC774 \uC2E4\uD589 \uC911\uC778\uC9C0 \uD655\uC778\uD55C \uD6C4 \uC0C8\uB85C \uACE0\uCE68\uD574 \uBCF4\uC138\uC694.",
+    "modelSelection.setupRequired": "\uD604\uC7AC \uBAA8\uB378\uC5D0 \uC0AC\uC6A9 \uAC00\uB2A5\uD55C \uACF5\uAE09\uC790\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4. \uACF5\uAE09\uC790\uB97C \uAD6C\uC131\uD558\uAC70\uB098 \uB2E4\uB978 \uBAA8\uB378\uC744 \uC120\uD0DD\uD558\uC138\uC694.",
+    "prompt.referenceHelp": "\uD504\uB86C\uD504\uD2B8 \uB2E8\uCD95\uD0A4",
+    "prompt.referenceHelpText": "\uD604\uC7AC \uCC38\uC870 \uB610\uB294 \uAC24\uB7EC\uB9AC \uC774\uBBF8\uC9C0\uC5D0\uB294 @\uB97C, \uC0C9\uC0C1\uC5D0\uB294 #\uC744, \uD504\uB86C\uD504\uD2B8 \uC2A4\uB2C8\uD3AB\uC5D0\uB294 ~ \uB610\uB294 \uFF5E\uB97C \uC785\uB825\uD558\uC138\uC694."
   };
 
   // codex_image/webui/frontend/src/i18n/pt.ts
@@ -10054,7 +10109,18 @@
     "version.onboardingStandardData": "O app padr\xE3o armazena os dados na pasta de apps do sistema: macOS Application Support / Windows %APPDATA%.",
     "version.onboardingStatus": "Atualizado para {version}. Voc\xEA pode continuar com a vers\xE3o port\xE1til ou mudar para o app padr\xE3o.",
     "version.onboardingTitle": "0.5.5 adiciona pacotes padr\xE3o",
-    "version.standardDownload": "Baixar app padr\xE3o"
+    "version.standardDownload": "Baixar app padr\xE3o",
+    "auth.healthCheckFailed": "N\xE3o foi poss\xEDvel verificar o servi\xE7o local. Confirme que o aplicativo est\xE1 em execu\xE7\xE3o e atualize a p\xE1gina.",
+    "history.media.details": "Abrir tarefa para detalhes",
+    "history.media.empty": "Nenhuma imagem gerada",
+    "history.media.failed": "Falha na gera\xE7\xE3o",
+    "history.media.loading": "Carregando imagem",
+    "history.media.missing": "Arquivo original ausente",
+    "history.media.unavailable": "N\xE3o foi poss\xEDvel carregar a imagem",
+    "modelSelection.catalogLoadFailed": "N\xE3o foi poss\xEDvel carregar modelos e provedores. Confirme que o aplicativo est\xE1 em execu\xE7\xE3o e tente atualizar.",
+    "modelSelection.setupRequired": "Nenhum provedor dispon\xEDvel para o modelo atual. Configure um provedor ou selecione outro modelo.",
+    "prompt.referenceHelp": "Atalhos de prompt",
+    "prompt.referenceHelpText": "Use @ para refer\xEAncias atuais ou imagens da galeria, # para cores e ~ ou \uFF5E para trechos de prompt."
   };
 
   // codex_image/webui/frontend/src/i18n/ru.ts
@@ -11473,7 +11539,18 @@
     "version.onboardingStandardData": "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u043E\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0445\u0440\u0430\u043D\u0438\u0442 \u0434\u0430\u043D\u043D\u044B\u0435 \u0432 \u0441\u0438\u0441\u0442\u0435\u043C\u043D\u043E\u0439 \u043F\u0430\u043F\u043A\u0435: macOS Application Support / Windows %APPDATA%.",
     "version.onboardingStatus": "\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u043E \u0434\u043E {version}. \u041C\u043E\u0436\u043D\u043E \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C \u0441 \u043F\u043E\u0440\u0442\u0430\u0442\u0438\u0432\u043D\u043E\u0439 \u0432\u0435\u0440\u0441\u0438\u0435\u0439 \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u0439\u0442\u0438 \u043D\u0430 \u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u0443\u044E.",
     "version.onboardingTitle": "\u0412 0.5.5 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u044B \u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u0435 \u043F\u0430\u043A\u0435\u0442\u044B",
-    "version.standardDownload": "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u043E\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435"
+    "version.standardDownload": "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u043E\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435",
+    "auth.healthCheckFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0439 \u0441\u0435\u0440\u0432\u0438\u0441. \u0423\u0431\u0435\u0434\u0438\u0442\u0435\u0441\u044C, \u0447\u0442\u043E \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0437\u0430\u043F\u0443\u0449\u0435\u043D\u043E, \u0438 \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443.",
+    "history.media.details": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0437\u0430\u0434\u0430\u0447\u0443 \u0434\u043B\u044F \u0434\u0435\u0442\u0430\u043B\u0435\u0439",
+    "history.media.empty": "\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u043D\u0435 \u0441\u043E\u0437\u0434\u0430\u043D\u044B",
+    "history.media.failed": "\u041E\u0448\u0438\u0431\u043A\u0430 \u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u0438",
+    "history.media.loading": "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F",
+    "history.media.missing": "\u0418\u0441\u0445\u043E\u0434\u043D\u044B\u0439 \u0444\u0430\u0439\u043B \u043E\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442",
+    "history.media.unavailable": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435",
+    "modelSelection.catalogLoadFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043C\u043E\u0434\u0435\u043B\u0438 \u0438 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u043E\u0432. \u0423\u0431\u0435\u0434\u0438\u0442\u0435\u0441\u044C, \u0447\u0442\u043E \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0437\u0430\u043F\u0443\u0449\u0435\u043D\u043E, \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u044C.",
+    "modelSelection.setupRequired": "\u0414\u043B\u044F \u0442\u0435\u043A\u0443\u0449\u0435\u0439 \u043C\u043E\u0434\u0435\u043B\u0438 \u043D\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0433\u043E \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430. \u041D\u0430\u0441\u0442\u0440\u043E\u0439\u0442\u0435 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 \u0438\u043B\u0438 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u0440\u0443\u0433\u0443\u044E \u043C\u043E\u0434\u0435\u043B\u044C.",
+    "prompt.referenceHelp": "\u0413\u043E\u0440\u044F\u0447\u0438\u0435 \u043A\u043B\u0430\u0432\u0438\u0448\u0438 \u043F\u0440\u043E\u043C\u043F\u0442\u0430",
+    "prompt.referenceHelpText": "\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 @ \u0434\u043B\u044F \u0442\u0435\u043A\u0443\u0449\u0438\u0445 \u0440\u0435\u0444\u0435\u0440\u0435\u043D\u0441\u043E\u0432 \u0438\u043B\u0438 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0439 \u0433\u0430\u043B\u0435\u0440\u0435\u0438, # \u0434\u043B\u044F \u0446\u0432\u0435\u0442\u043E\u0432 \u0438 ~ \u0438\u043B\u0438 \uFF5E \u0434\u043B\u044F \u0444\u0440\u0430\u0433\u043C\u0435\u043D\u0442\u043E\u0432 \u043F\u0440\u043E\u043C\u043F\u0442\u0430."
   };
 
   // codex_image/webui/frontend/src/i18n/it.ts
@@ -12892,7 +12969,18 @@
     "version.onboardingStandardData": "L'app standard salva i dati nella cartella di sistema delle app: macOS Application Support / Windows %APPDATA%.",
     "version.onboardingStatus": "Aggiornamento a {version} completato. Puoi continuare con la versione portatile o passare all'app standard.",
     "version.onboardingTitle": "0.5.5 aggiunge i pacchetti standard",
-    "version.standardDownload": "Scarica l'app standard"
+    "version.standardDownload": "Scarica l'app standard",
+    "auth.healthCheckFailed": "Impossibile controllare il servizio locale. Conferma che l\u2019app \xE8 in esecuzione, quindi aggiorna la pagina.",
+    "history.media.details": "Apri attivit\xE0 per i dettagli",
+    "history.media.empty": "Nessuna immagine generata",
+    "history.media.failed": "Generazione non riuscita",
+    "history.media.loading": "Caricamento immagine",
+    "history.media.missing": "File originale mancante",
+    "history.media.unavailable": "Impossibile caricare l\u2019immagine",
+    "modelSelection.catalogLoadFailed": "Impossibile caricare modelli e provider. Conferma che l\u2019app \xE8 in esecuzione, quindi prova ad aggiornare.",
+    "modelSelection.setupRequired": "Nessun provider disponibile per il modello corrente. Configura un provider o seleziona un altro modello.",
+    "prompt.referenceHelp": "Scorciatoie del prompt",
+    "prompt.referenceHelpText": "Usa @ per riferimenti attuali o immagini della galleria, # per i colori e ~ o \uFF5E per i frammenti di prompt."
   };
 
   // codex_image/webui/frontend/src/i18n/hi.ts
@@ -14311,7 +14399,18 @@
     "version.onboardingStandardData": "\u092E\u093E\u0928\u0915 \u0910\u092A \u0921\u0947\u091F\u093E \u0915\u094B \u0938\u093F\u0938\u094D\u091F\u092E \u0910\u092A \u092B\u093C\u094B\u0932\u094D\u0921\u0930 \u092E\u0947\u0902 \u0930\u0916\u0924\u093E \u0939\u0948: macOS Application Support / Windows %APPDATA%\u0964",
     "version.onboardingStatus": "{version} \u092A\u0930 \u0905\u092A\u0921\u0947\u091F \u0939\u094B \u0917\u092F\u093E\u0964 \u092A\u094B\u0930\u094D\u091F\u0947\u092C\u0932 \u091C\u093E\u0930\u0940 \u0930\u0916 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902 \u092F\u093E \u092E\u093E\u0928\u0915 \u0910\u092A \u092A\u0930 \u091C\u093E \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964",
     "version.onboardingTitle": "0.5.5 \u092E\u0947\u0902 \u092E\u093E\u0928\u0915 \u0910\u092A \u092A\u0948\u0915\u0947\u091C \u091C\u094B\u0921\u093C\u0947 \u0917\u090F",
-    "version.standardDownload": "\u092E\u093E\u0928\u0915 \u0910\u092A \u0921\u093E\u0909\u0928\u0932\u094B\u0921 \u0915\u0930\u0947\u0902"
+    "version.standardDownload": "\u092E\u093E\u0928\u0915 \u0910\u092A \u0921\u093E\u0909\u0928\u0932\u094B\u0921 \u0915\u0930\u0947\u0902",
+    "auth.healthCheckFailed": "\u0938\u094D\u0925\u093E\u0928\u0940\u092F \u0938\u0947\u0935\u093E \u0915\u0940 \u091C\u093E\u0901\u091A \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u0940\u0964 \u092A\u0941\u0937\u094D\u091F\u093F \u0915\u0930\u0947\u0902 \u0915\u093F \u0910\u092A \u091A\u0932 \u0930\u0939\u093E \u0939\u0948, \u092B\u093F\u0930 \u092A\u0943\u0937\u094D\u0920 \u0924\u093E\u091C\u093C\u093E \u0915\u0930\u0947\u0902\u0964",
+    "history.media.details": "\u0935\u093F\u0935\u0930\u0923 \u0915\u0947 \u0932\u093F\u090F \u0915\u093E\u0930\u094D\u092F \u0916\u094B\u0932\u0947\u0902",
+    "history.media.empty": "\u0915\u094B\u0908 \u091B\u0935\u093F \u0909\u0924\u094D\u092A\u0928\u094D\u0928 \u0928\u0939\u0940\u0902 \u0939\u0941\u0908",
+    "history.media.failed": "\u0909\u0924\u094D\u092A\u0928\u094D\u0928 \u0915\u0930\u0928\u093E \u0935\u093F\u092B\u0932",
+    "history.media.loading": "\u091B\u0935\u093F \u0932\u094B\u0921 \u0939\u094B \u0930\u0939\u0940 \u0939\u0948",
+    "history.media.missing": "\u092E\u0942\u0932 \u092B\u093C\u093E\u0907\u0932 \u0917\u093E\u092F\u092C",
+    "history.media.unavailable": "\u091B\u0935\u093F \u0932\u094B\u0921 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u0940",
+    "modelSelection.catalogLoadFailed": "\u092E\u0949\u0921\u0932 \u0914\u0930 \u092A\u094D\u0930\u0926\u093E\u0924\u093E \u0932\u094B\u0921 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u0947\u0964 \u092A\u0941\u0937\u094D\u091F\u093F \u0915\u0930\u0947\u0902 \u0915\u093F \u0910\u092A \u091A\u0932 \u0930\u0939\u093E \u0939\u0948, \u092B\u093F\u0930 \u0924\u093E\u091C\u093C\u093E \u0915\u0930\u0928\u0947 \u0915\u093E \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902\u0964",
+    "modelSelection.setupRequired": "\u0935\u0930\u094D\u0924\u092E\u093E\u0928 \u092E\u0949\u0921\u0932 \u0915\u0947 \u0932\u093F\u090F \u0915\u094B\u0908 \u092A\u094D\u0930\u0926\u093E\u0924\u093E \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964 \u092A\u094D\u0930\u0926\u093E\u0924\u093E \u0915\u0949\u0928\u094D\u092B\u093C\u093F\u0917\u0930 \u0915\u0930\u0947\u0902 \u092F\u093E \u0915\u094B\u0908 \u0905\u0928\u094D\u092F \u092E\u0949\u0921\u0932 \u091A\u0941\u0928\u0947\u0902\u0964",
+    "prompt.referenceHelp": "\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0936\u0949\u0930\u094D\u091F\u0915\u091F",
+    "prompt.referenceHelpText": "\u0935\u0930\u094D\u0924\u092E\u093E\u0928 \u0938\u0902\u0926\u0930\u094D\u092D\u094B\u0902 \u092F\u093E \u0917\u0948\u0932\u0930\u0940 \u091B\u0935\u093F\u092F\u094B\u0902 \u0915\u0947 \u0932\u093F\u090F @, \u0930\u0902\u0917\u094B\u0902 \u0915\u0947 \u0932\u093F\u090F #, \u0914\u0930 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0938\u094D\u0928\u093F\u092A\u0947\u091F \u0915\u0947 \u0932\u093F\u090F ~ \u092F\u093E \uFF5E \u0915\u093E \u0909\u092A\u092F\u094B\u0917 \u0915\u0930\u0947\u0902\u0964"
   };
 
   // codex_image/webui/frontend/src/i18n/vi.ts
@@ -18590,7 +18689,18 @@
     "ux.restoreDraft": "\u9084\u539F\u8F38\u5165",
     "ux.restoreInputsHint": "\u50C5\u9084\u539F\u63D0\u793A\u8A5E\u548C\u53C3\u8003\u8F38\u5165\uFF0C\u751F\u6210\u53C3\u6578\u7DAD\u6301\u76EE\u524D\u9078\u64C7\u3002",
     "ux.tasks": "\u4EFB\u52D9",
-    "ux.useSize": "\u63A1\u7528 {width} \xD7 {height}"
+    "ux.useSize": "\u63A1\u7528 {width} \xD7 {height}",
+    "auth.healthCheckFailed": "\u7121\u6CD5\u6AA2\u67E5\u672C\u5730\u670D\u52D9\u3002\u8ACB\u78BA\u8A8D\u7A0B\u5F0F\u6B63\u5728\u904B\u884C\u5F8C\u91CD\u65B0\u6574\u7406\u9801\u9762\u3002",
+    "history.media.details": "\u958B\u555F\u4EFB\u52D9\u67E5\u770B\u8A73\u60C5",
+    "history.media.empty": "\u672A\u751F\u6210\u5716\u7247",
+    "history.media.failed": "\u751F\u6210\u5931\u6557",
+    "history.media.loading": "\u6B63\u5728\u8F09\u5165\u5716\u7247",
+    "history.media.missing": "\u539F\u5716\u7F3A\u5931",
+    "history.media.unavailable": "\u5716\u7247\u8F09\u5165\u5931\u6557",
+    "modelSelection.catalogLoadFailed": "\u578B\u865F\u8207\u4F9B\u61C9\u5546\u8F09\u5165\u5931\u6557\uFF0C\u8ACB\u78BA\u8A8D\u7A0B\u5F0F\u6B63\u5728\u904B\u884C\u3002",
+    "modelSelection.setupRequired": "\u76EE\u524D\u578B\u865F\u7121\u53EF\u7528\u4F9B\u61C9\u5546\uFF0C\u8ACB\u914D\u7F6E\u6216\u9078\u64C7\u5176\u4ED6\u578B\u865F\u3002",
+    "prompt.referenceHelp": "\u63D0\u793A\u8A5E\u5FEB\u6377\u5F15\u7528",
+    "prompt.referenceHelpText": "\u8F38\u5165 @ \u53EF\u5F15\u7528\u76EE\u524D\u53C3\u8003\u5716\u6216\u5716\u5EAB\u5716\u7247\uFF1B\u8F38\u5165 # \u53EF\u63D2\u5165\u984F\u8272\u78BC\uFF1B\u8F38\u5165 ~ \u6216 \uFF5E \u53EF\u8ABF\u7528\u63D0\u793A\u8A5E\u7247\u6BB5\u3002"
   };
 
   // codex_image/webui/frontend/src/i18n/zh-tw.ts
@@ -20009,7 +20119,18 @@
     "ux.restoreDraft": "\u9084\u539F\u8F38\u5165",
     "ux.restoreInputsHint": "\u50C5\u9084\u539F\u63D0\u793A\u8A5E\u548C\u53C3\u8003\u8F38\u5165\uFF0C\u751F\u6210\u53C3\u6578\u7DAD\u6301\u76EE\u524D\u9078\u64C7\u3002",
     "ux.tasks": "\u4EFB\u52D9",
-    "ux.useSize": "\u63A1\u7528 {width} \xD7 {height}"
+    "ux.useSize": "\u63A1\u7528 {width} \xD7 {height}",
+    "auth.healthCheckFailed": "\u7121\u6CD5\u6AA2\u67E5\u672C\u6A5F\u670D\u52D9\u3002\u8ACB\u78BA\u8A8D\u7A0B\u5F0F\u6B63\u5728\u57F7\u884C\u5F8C\u91CD\u65B0\u6574\u7406\u9801\u9762\u3002",
+    "history.media.details": "\u958B\u555F\u4EFB\u52D9\u67E5\u770B\u8A73\u60C5",
+    "history.media.empty": "\u672A\u7522\u751F\u5716\u7247",
+    "history.media.failed": "\u7522\u751F\u5931\u6557",
+    "history.media.loading": "\u6B63\u5728\u8F09\u5165\u5716\u7247",
+    "history.media.missing": "\u539F\u5716\u7F3A\u5931",
+    "history.media.unavailable": "\u5716\u7247\u8F09\u5165\u5931\u6557",
+    "modelSelection.catalogLoadFailed": "\u578B\u865F\u8207\u4F9B\u61C9\u5546\u8F09\u5165\u5931\u6557\uFF0C\u8ACB\u78BA\u8A8D\u7A0B\u5F0F\u6B63\u5728\u57F7\u884C\u3002",
+    "modelSelection.setupRequired": "\u76EE\u524D\u578B\u865F\u7121\u53EF\u7528\u4F9B\u61C9\u5546\uFF0C\u8ACB\u8A2D\u5B9A\u6216\u9078\u64C7\u5176\u4ED6\u578B\u865F\u3002",
+    "prompt.referenceHelp": "\u63D0\u793A\u8A5E\u5FEB\u6377\u5F15\u7528",
+    "prompt.referenceHelpText": "\u8F38\u5165 @ \u53EF\u5F15\u7528\u76EE\u524D\u53C3\u8003\u5716\u6216\u5716\u5EAB\u5716\u7247\uFF1B\u8F38\u5165 # \u53EF\u63D2\u5165\u8272\u78BC\uFF1B\u8F38\u5165 ~ \u6216 \uFF5E \u53EF\u547C\u53EB\u63D0\u793A\u8A5E\u7247\u6BB5\u3002"
   };
 
   // codex_image/webui/frontend/src/i18n/dictionaries.ts
