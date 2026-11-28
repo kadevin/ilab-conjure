@@ -283,7 +283,7 @@ class WebUIStorageTests(unittest.TestCase):
         self.assertNotIn("cancelled_at", stored)
 
     def test_atomic_write_failure_preserves_existing_file_and_removes_temporary_file(self) -> None:
-        from codex_image.webui.atomic_files import atomic_write_text
+        from codex_image.atomic_files import atomic_write_text
 
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "task.metadata.json"

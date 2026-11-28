@@ -74,11 +74,11 @@ Every entry: what is duplicated, evidence (file:line), who really uses it, can i
 
 **Can it be deleted**: no, it's product content. Governance angle: generate locale files from one schema, or add a build-time key-parity check; not a deletion candidate.
 
-## D9. `webui/atomic_files.py` compat re-export
+## D9. `webui/atomic_files.py` compat re-export — RESOLVED (B1.1)
 
-**What**: 4-line re-export shim of `codex_image/atomic_files.py` with docstring "Compatibility imports".
-
-**Who uses it**: `settings_store.py:8` and others import `.atomic_files` — since they live in the same package, the shim is how they reach the parent. **Not** dead, but the indirection is gratuitous: callers can import `codex_image.atomic_files` directly. Deletable by migrating ~10 import sites.
+Deleted. All 15 webui import sites plus 3 test references now import
+`codex_image.atomic_files` directly; the shim module is gone. Regression guard:
+`test_no_module_adds_new_reexports` in `tests/test_webui_refactor_contract.py`.
 
 ## D10. Orphaned helpers in `app.py`
 

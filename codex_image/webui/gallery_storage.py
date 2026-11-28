@@ -13,7 +13,7 @@ from typing import Any
 
 from .schemas import DEFAULT_WEBUI_GALLERY_ROOT
 from .storage_utils import _guess_mime_type, _safe_filename, utc_now
-from .atomic_files import _fsync_parent, atomic_write_bytes, atomic_write_text
+from codex_image.atomic_files import _fsync_parent, atomic_write_bytes, atomic_write_text
 from .image_uploads import InvalidRasterImage, validate_raster_image
 from .store_locks import StoreLockMixin
 

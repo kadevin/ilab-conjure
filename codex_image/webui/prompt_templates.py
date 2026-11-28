@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from codex_image.client import DEFAULT_IMAGE_MODEL
 from codex_image.generation.catalog import list_model_manifests
 
-from .atomic_files import atomic_write_text
+from codex_image.atomic_files import atomic_write_text
 from .store_locks import StoreLockMixin, store_locked
 from .storage_utils import utc_now
 

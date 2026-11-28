@@ -6,7 +6,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from .atomic_files import atomic_write_text
+from codex_image.atomic_files import atomic_write_text
 from .store_locks import StoreLockMixin, store_locked
 
 

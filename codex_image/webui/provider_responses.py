@@ -12,7 +12,7 @@ import stat
 from typing import Any
 from urllib.parse import urlsplit
 
-from .atomic_files import atomic_write_text
+from codex_image.atomic_files import atomic_write_text
 from .storage_utils import utc_now
 
 SUFFIX = "provider-responses.json"

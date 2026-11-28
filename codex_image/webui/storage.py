@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any
 from collections.abc import Callable
 
-from .atomic_files import _fsync_parent, atomic_write_bytes, atomic_write_text
+from codex_image.atomic_files import _fsync_parent, atomic_write_bytes, atomic_write_text
 from .schemas import (
     CreatedTask,
     DEFAULT_WEBUI_OUTPUT_ROOT,

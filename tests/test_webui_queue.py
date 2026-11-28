@@ -2443,7 +2443,8 @@ raise SystemExit(1)
         self.assertNotIn("orphaned_running", queued)
     def test_queue_snapshot_prunes_running_tasks_from_inactive_response_channels(self) -> None:
         from codex_image.webui.app import create_app
-        from codex_image.webui.settings_store import ApiSettings, AuthSettings
+        from codex_image.webui.settings_store import AuthSettings
+        from codex_image.webui.provider_settings import ApiSettings
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -2510,7 +2511,8 @@ raise SystemExit(1)
         self.assertEqual(metadata["error"], "Service restarted before this task completed.")
     def test_queue_snapshot_keeps_active_task_on_inactive_channel(self) -> None:
         from codex_image.webui.app import create_app
-        from codex_image.webui.settings_store import ApiSettings, AuthSettings
+        from codex_image.webui.settings_store import AuthSettings
+        from codex_image.webui.provider_settings import ApiSettings
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -43,7 +43,7 @@ import unicodedata
 from uuid import uuid4
 import zipfile
 
-from .atomic_files import atomic_write_bytes, atomic_write_text
+from codex_image.atomic_files import atomic_write_bytes, atomic_write_text
 from ..file_permissions import restrict_directory, restrict_file_descriptor
 from .color_settings import _normalize_color_palette_payload
 from .image_uploads import InvalidRasterImage, validate_raster_image

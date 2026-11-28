@@ -16,7 +16,7 @@ from typing import Callable, Literal
 from uuid import uuid4
 import zipfile
 
-from .atomic_files import atomic_write_text
+from codex_image.atomic_files import atomic_write_text
 from .resource_limits import (
     MAX_USER_CONFIG_BACKUP_MANIFEST_BYTES,
     USER_CONFIG_BACKUP_FREE_RATIO,

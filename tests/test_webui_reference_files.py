@@ -1338,7 +1338,8 @@ class ReferenceFileSubmissionTests(unittest.TestCase):
 class ReferenceFileExecutionTests(unittest.TestCase):
     def test_codex_file_task_is_not_silently_claimed_by_api(self) -> None:
         from codex_image.webui.queue import QueueChannel
-        from codex_image.webui.settings_store import ApiSettings, AuthSettings
+        from codex_image.webui.settings_store import AuthSettings
+        from codex_image.webui.provider_settings import ApiSettings
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -1973,7 +1974,8 @@ class ReferenceFileCapabilityTests(unittest.TestCase):
             self.assertEqual(fake.reference_file_snapshots[0][0].filename, "brief.md")
 
     def test_api_provider_endpoint_or_main_model_change_uses_a_new_key(self) -> None:
-        from codex_image.webui.settings_store import ApiSettings, AuthSettings
+        from codex_image.webui.settings_store import AuthSettings
+        from codex_image.webui.provider_settings import ApiSettings
 
         actual = ("openai_responses", "provider-b", "https://b.example.com/v1/responses", DEFAULT_MAIN_MODEL)
         cached_variants = (
@@ -2026,7 +2028,8 @@ class ReferenceFileCapabilityTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
 
     def test_inflight_api_rejection_uses_immutable_provider_contract_snapshot(self) -> None:
-        from codex_image.webui.settings_store import ApiSettings, AuthSettings
+        from codex_image.webui.settings_store import AuthSettings
+        from codex_image.webui.provider_settings import ApiSettings
 
         scenarios = (
             (
@@ -2200,7 +2203,8 @@ class ReferenceFileCapabilityTests(unittest.TestCase):
                 self.assertEqual(next_response.status_code, 200)
 
     def test_deleted_pinned_provider_does_not_fallback_or_cache_capability(self) -> None:
-        from codex_image.webui.settings_store import ApiSettings, AuthSettings
+        from codex_image.webui.settings_store import AuthSettings
+        from codex_image.webui.provider_settings import ApiSettings
 
         class RejectingApiClient(RejectingResponsesClient):
             def __init__(self, *, api_key: str, base_url: str, image_model: str, **_: Any) -> None:
@@ -2353,7 +2357,8 @@ class ReferenceFileCapabilityTests(unittest.TestCase):
 
     def test_api_concurrent_partial_success_does_not_swallow_schema_rejection(self) -> None:
         from codex_image.client import ImageResult
-        from codex_image.webui.settings_store import ApiSettings, AuthSettings
+        from codex_image.webui.settings_store import AuthSettings
+        from codex_image.webui.provider_settings import ApiSettings
 
         class PartialSchemaRejectingApiClient(CapturingResponsesClient):
             instances: list[Any] = []

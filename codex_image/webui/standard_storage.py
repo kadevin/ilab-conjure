@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .atomic_files import atomic_write_text
+from codex_image.atomic_files import atomic_write_text
 from .settings_store import _settings_path, _validate_webui_paths
 
 

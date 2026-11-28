@@ -9,7 +9,7 @@ from codex_image.client import CodexImageClient, CodexImagesImageClient, OpenAII
 from . import executor as _executor
 from .queue import QueueChannel
 from .schemas import DEFAULT_WEBUI_API_SETTINGS_PATH
-from .settings_store import ApiSettings
+from .provider_settings import ApiSettings
 from .startup_auth import AUTH_SOURCES, detect_startup_auth_source
 from .storage import TaskStorage
 from .task_metadata import _apply_api_images_concurrency_metadata

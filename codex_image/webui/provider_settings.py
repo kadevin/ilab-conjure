@@ -13,7 +13,7 @@ from codex_image.client_types import (
 )
 from codex_image.providers import ProviderConnection, ProviderModelBinding
 
-from .atomic_files import atomic_write_text
+from codex_image.atomic_files import atomic_write_text
 from .provider_validation import (
     normalize_provider_icon_emoji as _normalize_provider_icon_emoji,
     normalize_remote_model_id as _normalize_remote_model_id,

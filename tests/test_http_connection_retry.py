@@ -315,7 +315,8 @@ class HTTPConnectionRetryTests(unittest.TestCase):
     def test_system_dns_and_invalid_assets_never_requeue_a_completed_generation(self):
         from fastapi.testclient import TestClient
         from codex_image.webui.app import create_app
-        from codex_image.webui.settings_store import ApiSettings, AuthSettings
+        from codex_image.webui.settings_store import AuthSettings
+        from codex_image.webui.provider_settings import ApiSettings
 
         png = BytesIO()
         Image.new("RGB", (2, 2), "blue").save(png, format="PNG")

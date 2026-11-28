@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from .atomic_files import atomic_write_bytes
+from codex_image.atomic_files import atomic_write_bytes
 from .cancellation import finalize_task_cancellation
 from .storage import QueueStorage, TaskStorage, utc_now
 from .task_enrichment import _dedupe_preserve_order, _input_sources, _input_urls

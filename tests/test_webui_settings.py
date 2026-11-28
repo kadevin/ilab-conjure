@@ -119,7 +119,7 @@ class WebUISettingsTests(unittest.TestCase):
 
     def test_api_responses_provider_concurrency_uses_multiple_queue_task_channels(self) -> None:
         from codex_image.webui.auth_routing import _queue_channels_for_source
-        from codex_image.webui.settings_store import ApiSettings
+        from codex_image.webui.provider_settings import ApiSettings
 
         with tempfile.TemporaryDirectory() as tmp:
             settings = ApiSettings(Path(tmp) / "api-settings.json")
@@ -140,7 +140,7 @@ class WebUISettingsTests(unittest.TestCase):
 
     def test_api_images_provider_concurrency_still_uses_multiple_queue_task_channels(self) -> None:
         from codex_image.webui.auth_routing import _queue_channels_for_source
-        from codex_image.webui.settings_store import ApiSettings
+        from codex_image.webui.provider_settings import ApiSettings
 
         with tempfile.TemporaryDirectory() as tmp:
             settings = ApiSettings(Path(tmp) / "api-settings.json")
@@ -3311,15 +3311,15 @@ class WebUISettingsTests(unittest.TestCase):
             )
             self.assertEqual(external_model.status_code, 400)
             self.assertIn("Unsupported prompt template model hint", external_model.json()["detail"])
-    def test_settings_store_exports_webui_settings_classes(self) -> None:
+    def test_settings_owner_modules_export_settings_classes(self) -> None:
         from codex_image.webui.settings_store import (
-            ApiSettings,
             AuthSettings,
-            ColorPaletteSettings,
-            PromptSnippetSettings,
-            PromptTemplateSettings,
             WebUISettings,
         )
+        from codex_image.webui.color_settings import ColorPaletteSettings
+        from codex_image.webui.prompt_snippets import PromptSnippetSettings
+        from codex_image.webui.prompt_templates import PromptTemplateSettings
+        from codex_image.webui.provider_settings import ApiSettings
 
         self.assertTrue(callable(WebUISettings))
         self.assertTrue(callable(AuthSettings))

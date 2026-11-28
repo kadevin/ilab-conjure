@@ -5,82 +5,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from .atomic_files import atomic_write_text
-from .color_settings import (
-    DEFAULT_COLOR_FAVORITES,
-    DEFAULT_COLOR_RECENT_LIMIT,
-    MAX_COLOR_FAVORITES,
-    MAX_COLOR_IMPORT_BYTES,
-    MAX_COLOR_IMPORT_RECORDS,
-    MAX_COLOR_RECENT_LIMIT,
-    ColorPaletteSettings,
-    _aco_color_to_hex,
-    _color_name_from_slug,
-    _color_palette_css,
-    _css_color_slug,
-    _normalize_color_favorites,
-    _normalize_color_list,
-    _normalize_color_name,
-    _normalize_color_palette_payload,
-    _normalize_color_recent_limit,
-    _normalize_hex_color,
-    _parse_aco_color_palette,
-    _parse_aco_color_records,
-    _parse_color_palette_import,
-    _parse_text_color_palette,
-    _read_aco_unicode_string,
-)
-from .prompt_snippets import (
-    MAX_PROMPT_SNIPPETS,
-    MAX_PROMPT_SNIPPET_CATEGORY_LENGTH,
-    MAX_PROMPT_SNIPPET_CONTENT_LENGTH,
-    MAX_PROMPT_SNIPPET_TAG_LENGTH,
-    MAX_PROMPT_SNIPPET_TITLE_LENGTH,
-    PromptSnippetSettings,
-    _clean_prompt_snippet_category,
-    _clean_prompt_snippet_content,
-    _clean_prompt_snippet_id,
-    _clean_prompt_snippet_order,
-    _clean_prompt_snippet_tag,
-    _clean_prompt_snippet_title,
-    _ensure_unique_prompt_snippet_tag,
-    _normalize_prompt_snippet_payload,
-    _normalize_prompt_snippets_payload,
-)
-from .prompt_templates import (
-    MAX_PROMPT_TEMPLATE_CATEGORY_LENGTH,
-    MAX_PROMPT_TEMPLATE_CONTENT_LENGTH,
-    MAX_PROMPT_TEMPLATE_IMPORT_BYTES,
-    MAX_PROMPT_TEMPLATE_NOTES_LENGTH,
-    MAX_PROMPT_TEMPLATE_SHORT_TITLE_LENGTH,
-    MAX_PROMPT_TEMPLATE_TAGS,
-    MAX_PROMPT_TEMPLATE_TAG_LENGTH,
-    MAX_PROMPT_TEMPLATE_THUMBNAIL_URL_LENGTH,
-    MAX_PROMPT_TEMPLATE_TITLE_LENGTH,
-    MAX_PROMPT_TEMPLATES,
-    PROMPT_TEMPLATE_MODES,
-    SUPPORTED_PROMPT_TEMPLATE_MODEL_HINTS,
-    PromptTemplateSettings,
-    _clean_prompt_template_category,
-    _clean_prompt_template_category_order,
-    _clean_prompt_template_content,
-    _clean_prompt_template_id,
-    _clean_prompt_template_mode,
-    _clean_prompt_template_model_hint,
-    _clean_prompt_template_notes,
-    _clean_prompt_template_short_title,
-    _clean_prompt_template_tags,
-    _clean_prompt_template_thumbnail_url,
-    _clean_prompt_template_title,
-    _clean_prompt_template_usage_count,
-    _extract_prompt_template_variables,
-    _normalize_prompt_template_category_payload,
-    _normalize_prompt_template_categories_payload,
-    _normalize_prompt_template_payload,
-    _normalize_prompt_templates_payload,
-    _parse_prompt_template_import,
-)
-from .provider_settings import ProviderSettings
+from codex_image.atomic_files import atomic_write_text
 from .schemas import (
     DEFAULT_WEBUI_GALLERY_ROOT,
     DEFAULT_WEBUI_INPUT_ROOT,
@@ -304,5 +229,3 @@ class AuthSettings(StoreLockMixin):
             present = source in AUTH_SOURCES
         return {"source": self.read_source(), "present": present}
 
-
-ApiSettings = ProviderSettings

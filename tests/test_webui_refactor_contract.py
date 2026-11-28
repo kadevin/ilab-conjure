@@ -37,12 +37,6 @@ class WebUIRefactorContractTests(unittest.TestCase):
         self.assertTrue(callable(default_registry))
         self.assertTrue(Path("scripts/run-webui-provider-fixture.py").is_file())
 
-    def test_provider_settings_keeps_legacy_import_identity(self) -> None:
-        from codex_image.webui.provider_settings import ProviderSettings
-        from codex_image.webui.settings_store import ApiSettings, ProviderSettings as LegacyProviderSettings
-
-        self.assertIs(ApiSettings, ProviderSettings)
-        self.assertIs(LegacyProviderSettings, ProviderSettings)
 
     def test_auth_routing_backend_contract(self) -> None:
         from codex_image.webui import auth_routing
@@ -98,60 +92,35 @@ class WebUIRefactorContractTests(unittest.TestCase):
         self.assertTrue(callable(utc_now))
         self.assertTrue(callable(_guess_mime_type))
 
-    def test_color_settings_module_contract_and_legacy_imports(self) -> None:
+    def test_color_settings_module_contract(self) -> None:
         from codex_image.webui import color_settings
-        from codex_image.webui.settings_store import (
-            ColorPaletteSettings as LegacyColorPaletteSettings,
-            DEFAULT_COLOR_FAVORITES as LegacyDefaultColorFavorites,
-            MAX_COLOR_IMPORT_BYTES as LegacyMaxColorImportBytes,
-            _color_palette_css as legacy_color_palette_css,
-            _normalize_hex_color as legacy_normalize_hex_color,
-            _parse_color_palette_import as legacy_parse_color_palette_import,
-        )
 
-        self.assertIs(color_settings.ColorPaletteSettings, LegacyColorPaletteSettings)
-        self.assertIs(color_settings.DEFAULT_COLOR_FAVORITES, LegacyDefaultColorFavorites)
-        self.assertEqual(color_settings.MAX_COLOR_IMPORT_BYTES, LegacyMaxColorImportBytes)
-        self.assertIs(color_settings._color_palette_css, legacy_color_palette_css)
-        self.assertIs(color_settings._normalize_hex_color, legacy_normalize_hex_color)
-        self.assertIs(color_settings._parse_color_palette_import, legacy_parse_color_palette_import)
+        self.assertTrue(callable(color_settings.ColorPaletteSettings))
+        self.assertTrue(color_settings.DEFAULT_COLOR_FAVORITES)
+        self.assertGreater(color_settings.MAX_COLOR_IMPORT_BYTES, 0)
+        for name in ("_color_palette_css", "_normalize_hex_color", "_parse_color_palette_import"):
+            self.assertTrue(callable(getattr(color_settings, name)))
         self.assertEqual("#AABBCC", color_settings._normalize_hex_color("abc"))
         self.assertEqual("brand green", color_settings._color_name_from_slug("brand-green"))
         self.assertGreater(len(color_settings.ColorPaletteSettings.default_settings()["favorites"]), 0)
 
-    def test_prompt_snippets_module_contract_and_legacy_imports(self) -> None:
+    def test_prompt_snippets_module_contract(self) -> None:
         from codex_image.webui import prompt_snippets
-        from codex_image.webui.settings_store import (
-            MAX_PROMPT_SNIPPETS as LegacyMaxPromptSnippets,
-            PromptSnippetSettings as LegacyPromptSnippetSettings,
-            _clean_prompt_snippet_tag as legacy_clean_prompt_snippet_tag,
-            _normalize_prompt_snippet_payload as legacy_normalize_prompt_snippet_payload,
-            _normalize_prompt_snippets_payload as legacy_normalize_prompt_snippets_payload,
-        )
 
-        self.assertIs(prompt_snippets.PromptSnippetSettings, LegacyPromptSnippetSettings)
-        self.assertEqual(prompt_snippets.MAX_PROMPT_SNIPPETS, LegacyMaxPromptSnippets)
-        self.assertIs(prompt_snippets._clean_prompt_snippet_tag, legacy_clean_prompt_snippet_tag)
-        self.assertIs(prompt_snippets._normalize_prompt_snippet_payload, legacy_normalize_prompt_snippet_payload)
-        self.assertIs(prompt_snippets._normalize_prompt_snippets_payload, legacy_normalize_prompt_snippets_payload)
+        self.assertTrue(callable(prompt_snippets.PromptSnippetSettings))
+        self.assertGreater(prompt_snippets.MAX_PROMPT_SNIPPETS, 0)
+        for name in ("_clean_prompt_snippet_tag", "_normalize_prompt_snippet_payload", "_normalize_prompt_snippets_payload"):
+            self.assertTrue(callable(getattr(prompt_snippets, name)))
         self.assertEqual("style", prompt_snippets._clean_prompt_snippet_tag("~style"))
         self.assertEqual({"version": 1, "snippets": []}, prompt_snippets.PromptSnippetSettings.default_settings())
 
-    def test_prompt_templates_module_contract_and_legacy_imports(self) -> None:
+    def test_prompt_templates_module_contract(self) -> None:
         from codex_image.webui import prompt_templates
-        from codex_image.webui.settings_store import (
-            MAX_PROMPT_TEMPLATES as LegacyMaxPromptTemplates,
-            PromptTemplateSettings as LegacyPromptTemplateSettings,
-            _extract_prompt_template_variables as legacy_extract_prompt_template_variables,
-            _normalize_prompt_template_payload as legacy_normalize_prompt_template_payload,
-            _normalize_prompt_templates_payload as legacy_normalize_prompt_templates_payload,
-        )
 
-        self.assertIs(prompt_templates.PromptTemplateSettings, LegacyPromptTemplateSettings)
-        self.assertEqual(prompt_templates.MAX_PROMPT_TEMPLATES, LegacyMaxPromptTemplates)
-        self.assertIs(prompt_templates._extract_prompt_template_variables, legacy_extract_prompt_template_variables)
-        self.assertIs(prompt_templates._normalize_prompt_template_payload, legacy_normalize_prompt_template_payload)
-        self.assertIs(prompt_templates._normalize_prompt_templates_payload, legacy_normalize_prompt_templates_payload)
+        self.assertTrue(callable(prompt_templates.PromptTemplateSettings))
+        self.assertGreater(prompt_templates.MAX_PROMPT_TEMPLATES, 0)
+        for name in ("_extract_prompt_template_variables", "_normalize_prompt_template_payload", "_normalize_prompt_templates_payload"):
+            self.assertTrue(callable(getattr(prompt_templates, name)))
         self.assertEqual(["产品名"], prompt_templates._extract_prompt_template_variables("生成 {{产品名}} 主图"))
         defaults = prompt_templates.PromptTemplateSettings.default_settings()
         self.assertEqual(defaults["version"], 1)
@@ -351,6 +320,56 @@ class WebUIRefactorContractTests(unittest.TestCase):
             executor._restore_completed_output_progress,
             executor_progress._restore_completed_output_progress,
         )
+
+    def test_no_module_adds_new_reexports(self) -> None:
+        """Guard: no codex_image module may re-export names it does not define.
+
+        A re-export is an imported name never referenced in the module body —
+        it exists only to be re-imported elsewhere, hiding the real owner.
+        `client.py` and `providers/__init__.py` are intentional public
+        facades and are allowlisted. Other pre-existing re-export lattices
+        (app.py, executor.py, storage.py, task_metadata.py, …) are pinned at
+        their current membership: they may shrink but never grow.
+        """
+        import ast
+        import json
+        import re
+
+        allowlist = {"codex_image/client.py", "codex_image/providers/__init__.py"}
+        baseline_path = Path("tests/reexport_baseline.json")
+        baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+
+        violations = {}
+        for path in sorted(Path("codex_image").rglob("*.py")):
+            rel = path.as_posix()
+            if rel in allowlist:
+                continue
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            import_lines = set()
+            for node in ast.walk(tree):
+                if isinstance(node, (ast.Import, ast.ImportFrom)):
+                    for line in range(node.lineno, (node.end_lineno or node.lineno) + 1):
+                        import_lines.add(line)
+            imported = {}
+            for node in tree.body:
+                if isinstance(node, ast.ImportFrom):
+                    for alias in node.names:
+                        imported[alias.asname or alias.name] = node.module
+            body = "\n".join(
+                line
+                for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1)
+                if number not in import_lines
+            )
+            reexported = sorted(
+                name
+                for name in imported
+                if name not in ("annotations", "*")
+                and not re.search(r"\b" + re.escape(name) + r"\b", body)
+            )
+            extra = sorted(set(reexported) - set(baseline.get(rel, [])))
+            if extra:
+                violations[rel] = extra
+        self.assertEqual({}, violations)
 
     def test_create_app_keeps_public_route_surface(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

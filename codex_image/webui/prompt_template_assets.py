@@ -9,7 +9,7 @@ import threading
 from collections.abc import Iterator
 from urllib.parse import unquote, urlsplit
 
-from .atomic_files import atomic_write_bytes
+from codex_image.atomic_files import atomic_write_bytes
 from .image_uploads import InvalidRasterImage, validate_raster_image
 from .storage import TaskStorage
 from .task_metadata import (

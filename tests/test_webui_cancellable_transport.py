@@ -44,7 +44,8 @@ class WebUICancellableTransportTests(unittest.TestCase):
         from codex_image.httpx_transport import HttpxTransport
         from codex_image.webui.app import create_app
         from codex_image.webui.network_egress import NetworkEgressSettings
-        from codex_image.webui.settings_store import ApiSettings, AuthSettings
+        from codex_image.webui.settings_store import AuthSettings
+        from codex_image.webui.provider_settings import ApiSettings
 
         image_buffer = BytesIO()
         Image.new("RGB", (12, 8), (70, 120, 170)).save(image_buffer, format="PNG")

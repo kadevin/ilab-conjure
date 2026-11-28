@@ -70,7 +70,7 @@ class MacOSStandardStoragePathsTests(unittest.TestCase):
             self.assertEqual((target / ".migration/webui-settings-before-path-rebase.json").read_bytes(), original)
 
     def test_failed_settings_rewrite_keeps_original_config_and_allows_retry(self) -> None:
-        from codex_image.webui.atomic_files import atomic_write_text
+        from codex_image.atomic_files import atomic_write_text
 
         with tempfile.TemporaryDirectory() as directory:
             source, target = self.copy_portable_data(Path(directory).resolve())
@@ -99,7 +99,7 @@ class MacOSStandardStoragePathsTests(unittest.TestCase):
             self.assertFalse(source.exists())
 
     def test_failed_marker_write_retries_without_overwriting_the_original_backup(self) -> None:
-        from codex_image.webui.atomic_files import atomic_write_text
+        from codex_image.atomic_files import atomic_write_text
 
         with tempfile.TemporaryDirectory() as directory:
             source, target = self.copy_portable_data(Path(directory).resolve())

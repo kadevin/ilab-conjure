@@ -8,12 +8,12 @@ from fastapi.responses import Response
 
 from codex_image.webui.context import WebUIContext
 from codex_image.webui.app_version import app_version_payload, dismiss_post_update_onboarding, open_portable_updater
-from codex_image.webui.settings_store import (
+from codex_image.webui.color_settings import (
     MAX_COLOR_IMPORT_BYTES,
-    MAX_PROMPT_TEMPLATE_IMPORT_BYTES,
     _color_palette_css,
     _parse_color_palette_import,
 )
+from codex_image.webui.prompt_templates import MAX_PROMPT_TEMPLATE_IMPORT_BYTES
 from codex_image.webui.startup_auth import AUTH_SOURCES
 from codex_image.webui.standard_storage import previous_default_storage_paths
 from codex_image.webui.provider_model_discovery import ModelDiscoveryError, discover_provider_models

@@ -25,7 +25,13 @@ from .prompt_template_assets import (
 )
 from .queue import QueueManager
 from .reference_files import ReferenceFileStorage
-from .settings_store import AuthSettings, ColorPaletteSettings, PromptSnippetSettings, PromptTemplateSettings, WebUISettings
+from .settings_store import (
+    AuthSettings,
+    WebUISettings,
+)
+from .color_settings import ColorPaletteSettings
+from .prompt_snippets import PromptSnippetSettings
+from .prompt_templates import PromptTemplateSettings
 from .storage import GalleryStorage, QueueStorage, ReferenceAssetStorage, SQLiteQueueStorage, TaskStorage
 
 ClientFactory = Callable[[], Any]

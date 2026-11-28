@@ -14,7 +14,7 @@ from typing import Any, Callable, Mapping
 
 from .schemas import DEFAULT_WEBUI_INPUT_ROOT, DEFAULT_WEBUI_REFERENCE_ASSET_SUBDIR
 from .storage_utils import _guess_mime_type, _safe_filename, utc_now
-from .atomic_files import _fsync_parent, atomic_write_bytes, atomic_write_text
+from codex_image.atomic_files import _fsync_parent, atomic_write_bytes, atomic_write_text
 from .thumbnails import create_sidebar_thumbnail
 
 REFERENCE_ASSET_SUFFIXES = {".png", ".jpg", ".webp", ".gif"}

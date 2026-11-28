@@ -119,17 +119,19 @@ from .prompt_template_assets import (
 from .storage import GalleryStorage, QueueStorage, ReferenceAssetStorage, SQLiteQueueStorage, TaskStorage, _guess_mime_type, utc_now
 from .reference_files import ReferenceFileStorage
 from .settings_store import (
-    ApiSettings,
     AuthSettings,
+    WebUISettings,
+    _mask_api_key,
+)
+from .color_settings import (
     ColorPaletteSettings,
     MAX_COLOR_IMPORT_BYTES,
-    PromptSnippetSettings,
-    PromptTemplateSettings,
-    WebUISettings,
     _color_palette_css,
-    _mask_api_key,
     _parse_color_palette_import,
 )
+from .prompt_snippets import PromptSnippetSettings
+from .prompt_templates import PromptTemplateSettings
+from .provider_settings import ApiSettings
 from .security import LocalWebUISecurityMiddleware
 from .lan_access import LanAccessRuntime
 from .state_sync import StateSyncClock
