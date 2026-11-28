@@ -21,6 +21,16 @@ from codex_image.generation.partial_results import results_completed_before
 from codex_image.prompt_guard import build_guarded_prompt
 from codex_image.providers.result_assets import asset_load_failure
 
+from .api_transport_constants import (
+    DEFAULT_API_IMAGES_CONCURRENCY,
+    DEFAULT_API_MODE,
+    DEFAULT_PROMPT_FIDELITY,
+    MAX_API_IMAGES_CONCURRENCY,
+    MIN_API_IMAGES_CONCURRENCY,
+    PROMPT_FIDELITY_MODES,
+    _normalize_api_images_concurrency,
+    _normalize_api_mode,
+)
 from .network_egress import (
     DEFAULT_IMAGE_REQUEST_RETRY_COUNT,
     DEFAULT_IMAGE_REQUEST_TIMEOUT_SECONDS,
@@ -30,28 +40,10 @@ from .network_egress import (
 )
 from .storage import TaskStorage
 
-DEFAULT_API_MODE = "images"
-DEFAULT_API_IMAGES_CONCURRENCY = 4
-MIN_API_IMAGES_CONCURRENCY = 1
-MAX_API_IMAGES_CONCURRENCY = 32
+
 MAX_TRANSIENT_IMAGE_REQUEST_ATTEMPTS = DEFAULT_IMAGE_REQUEST_RETRY_COUNT + 1
 TRANSIENT_IMAGE_RETRY_BASE_DELAY_SECONDS = 0.5
 TRANSIENT_IMAGE_RETRY_MAX_DELAY_SECONDS = 2.0
-PROMPT_FIDELITY_MODES = {"strict", "original", "off"}
-DEFAULT_PROMPT_FIDELITY = "off"
-
-
-def _normalize_api_mode(value: Any) -> str:
-    mode = str(value or "").strip().lower()
-    return mode if mode in {"images", "responses"} else DEFAULT_API_MODE
-
-
-def _normalize_api_images_concurrency(value: Any) -> int:
-    try:
-        parsed = int(value)
-    except (TypeError, ValueError):
-        parsed = DEFAULT_API_IMAGES_CONCURRENCY
-    return min(MAX_API_IMAGES_CONCURRENCY, max(MIN_API_IMAGES_CONCURRENCY, parsed))
 
 
 def _image_request_timeout_seconds() -> float:

@@ -98,6 +98,64 @@ class WebUIRefactorContractTests(unittest.TestCase):
         self.assertTrue(callable(utc_now))
         self.assertTrue(callable(_guess_mime_type))
 
+    def test_shared_constants_defined_exactly_once(self) -> None:
+        import ast
+
+        watched = {
+            "DEFAULT_API_MODE",
+            "DEFAULT_API_IMAGES_CONCURRENCY",
+            "MIN_API_IMAGES_CONCURRENCY",
+            "MAX_API_IMAGES_CONCURRENCY",
+            "PROMPT_FIDELITY_MODES",
+            "DEFAULT_PROMPT_FIDELITY",
+        }
+        watched_functions = {
+            "_normalize_api_mode",
+            "_normalize_api_images_concurrency",
+            "utc_now",
+        }
+        webui_root = Path("codex_image/webui")
+        assignments: dict[str, list[str]] = {name: [] for name in watched | watched_functions}
+        for source_path in sorted(webui_root.rglob("*.py")):
+            tree = ast.parse(source_path.read_text(encoding="utf-8"), filename=str(source_path))
+            for node in tree.body:
+                if isinstance(node, ast.Assign):
+                    for target in node.targets:
+                        if isinstance(target, ast.Name) and target.id in assignments:
+                            assignments[target.id].append(str(source_path))
+                elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id in assignments:
+                    assignments[node.target.id].append(str(source_path))
+                elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in watched_functions:
+                    assignments[node.name].append(str(source_path))
+        for name in sorted(assignments):
+            locations = assignments[name]
+            self.assertEqual(
+                1,
+                len(locations),
+                f"{name} must be defined exactly once across codex_image/webui; found in {locations}",
+            )
+        # Authoritative locations: leaf module for transport constants, storage_utils for utc_now.
+        self.assertEqual(["codex_image/webui/api_transport_constants.py"], assignments["DEFAULT_API_MODE"])
+        self.assertEqual(["codex_image/webui/api_transport_constants.py"], assignments["_normalize_api_mode"])
+        self.assertEqual(["codex_image/webui/api_transport_constants.py"], assignments["_normalize_api_images_concurrency"])
+        self.assertEqual(["codex_image/webui/api_transport_constants.py"], assignments["PROMPT_FIDELITY_MODES"])
+        self.assertEqual(["codex_image/webui/api_transport_constants.py"], assignments["DEFAULT_PROMPT_FIDELITY"])
+        self.assertEqual(["codex_image/webui/storage_utils.py"], assignments["utc_now"])
+
+    def test_utc_now_imported_from_storage_utils_not_storage(self) -> None:
+        import ast
+
+        offenders: list[str] = []
+        for source_path in sorted(Path("codex_image/webui").rglob("*.py")):
+            if source_path.name == "storage.py":
+                continue
+            tree = ast.parse(source_path.read_text(encoding="utf-8"), filename=str(source_path))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.module and node.module.endswith("storage") and not node.module.endswith("storage_utils"):
+                    if any(alias.name == "utc_now" for alias in node.names):
+                        offenders.append(f"{source_path}:{node.lineno}")
+        self.assertEqual([], offenders, "utc_now must be imported from storage_utils, not re-exported storage")
+
     def test_color_settings_module_contract_and_legacy_imports(self) -> None:
         from codex_image.webui import color_settings
         from codex_image.webui.settings_store import (

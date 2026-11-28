@@ -8,7 +8,8 @@ from typing import Any
 
 from .atomic_files import atomic_write_bytes
 from .cancellation import finalize_task_cancellation
-from .storage import QueueStorage, TaskStorage, utc_now
+from .storage import QueueStorage, TaskStorage
+from .storage_utils import utc_now
 from .task_enrichment import _dedupe_preserve_order, _input_sources, _input_urls
 from .task_outputs import _output_url, _positive_int
 

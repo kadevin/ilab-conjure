@@ -116,7 +116,8 @@ from .prompt_template_assets import (
     PromptTemplateAssetStorage,
     PromptTemplateThumbnailResolver,
 )
-from .storage import GalleryStorage, QueueStorage, ReferenceAssetStorage, SQLiteQueueStorage, TaskStorage, _guess_mime_type, utc_now
+from .storage import GalleryStorage, QueueStorage, ReferenceAssetStorage, SQLiteQueueStorage, TaskStorage, _guess_mime_type
+from .storage_utils import utc_now
 from .reference_files import ReferenceFileStorage
 from .settings_store import (
     ApiSettings,
@@ -208,8 +209,6 @@ ClientFactory = Callable[[], Any]
 AuthChecker = Callable[[], bool]
 DEFAULT_IMAGE_REQUEST_TIMEOUT_SECONDS = 600.0
 EVENT_STREAM_CHECK_INTERVAL_SECONDS = 1.0
-PROMPT_FIDELITY_MODES = {"strict", "original", "off"}
-DEFAULT_PROMPT_FIDELITY = "off"
 
 
 class NoCacheStaticFiles(StaticFiles):

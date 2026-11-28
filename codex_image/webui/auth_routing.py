@@ -6,6 +6,15 @@ from typing import Any
 from codex_image.auth import load_auth_state
 from codex_image.client import CodexImageClient, CodexImagesImageClient, OpenAIImagesImageClient, OpenAIResponsesImageClient
 
+from .api_transport_constants import (
+    API_MODES,
+    DEFAULT_API_IMAGES_CONCURRENCY,
+    DEFAULT_API_MODE,
+    MAX_API_IMAGES_CONCURRENCY,
+    MIN_API_IMAGES_CONCURRENCY,
+    _normalize_api_images_concurrency,
+    _normalize_api_mode,
+)
 from . import executor as _executor
 from .queue import QueueChannel
 from .schemas import DEFAULT_WEBUI_API_SETTINGS_PATH
@@ -14,36 +23,17 @@ from .startup_auth import AUTH_SOURCES, detect_startup_auth_source
 from .storage import TaskStorage
 from .task_metadata import _apply_api_images_concurrency_metadata
 
-API_MODES = {"images", "responses"}
-DEFAULT_API_MODE = "images"
 CODEX_MODES = {"images", "responses"}
 DEFAULT_CODEX_MODE = "images"
 DEFAULT_API_PROVIDER_ID = "default"
-DEFAULT_API_IMAGES_CONCURRENCY = 4
-MIN_API_IMAGES_CONCURRENCY = 1
-MAX_API_IMAGES_CONCURRENCY = 32
 BACKEND_CODEX_IMAGES = "codex_images"
 BACKEND_CODEX_RESPONSES = "codex_responses"
 BACKEND_OPENAI_RESPONSES = "openai_responses"
 BACKEND_OPENAI_IMAGES = "openai_images"
 
-
-def _normalize_api_mode(value: Any) -> str:
-    mode = str(value or "").strip().lower()
-    return mode if mode in API_MODES else DEFAULT_API_MODE
-
-
 def _normalize_codex_mode(value: Any) -> str:
     mode = str(value or "").strip().lower()
     return mode if mode in CODEX_MODES else DEFAULT_CODEX_MODE
-
-
-def _normalize_api_images_concurrency(value: Any) -> int:
-    try:
-        parsed = int(value)
-    except (TypeError, ValueError):
-        parsed = DEFAULT_API_IMAGES_CONCURRENCY
-    return min(MAX_API_IMAGES_CONCURRENCY, max(MIN_API_IMAGES_CONCURRENCY, parsed))
 
 
 def _api_client_from_settings(

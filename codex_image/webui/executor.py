@@ -55,7 +55,8 @@ from .executor_transport import (
 from .prompt_ratio import append_ratio_prompt_instruction
 from .reference_file_capabilities import effective_reference_file_main_model, is_explicit_file_input_rejection
 from .reference_files import ReferenceFileStorage
-from .storage import GalleryStorage, ReferenceAssetStorage, TaskStorage, utc_now
+from .storage import GalleryStorage, ReferenceAssetStorage, TaskStorage
+from .storage_utils import utc_now
 from .task_metadata import (
     _append_output_record_state,
     _finalize_generated_task,

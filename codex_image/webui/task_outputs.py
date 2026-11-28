@@ -14,7 +14,8 @@ from codex_image.generation.errors import GenerationOutcomeUnknownError, Generat
 from codex_image.http_connection import exception_chain
 from codex_image.providers.result_assets import asset_load_failure
 
-from .storage import TaskStorage, utc_now
+from .storage import TaskStorage
+from .storage_utils import utc_now
 from .task_enrichment import _input_sources, _input_urls
 from .thumbnails import (
     SIDEBAR_THUMBNAIL_MAX_EDGE,

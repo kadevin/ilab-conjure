@@ -13,6 +13,7 @@ from codex_image.client_types import (
 )
 from codex_image.providers import ProviderConnection, ProviderModelBinding
 
+from .api_transport_constants import _normalize_api_images_concurrency, _normalize_api_mode
 from .atomic_files import atomic_write_text
 from .provider_validation import (
     normalize_provider_icon_emoji as _normalize_provider_icon_emoji,
@@ -39,19 +40,6 @@ def _normalize_codex_mode(value: Any) -> str:
     return mode if mode in _CODEX_MODES else "images"
 
 
-def _normalize_api_mode(value: Any) -> str:
-    mode = str(value or "").strip().lower()
-    return mode if mode in _CODEX_MODES else "images"
-
-
-def _normalize_legacy_concurrency(value: Any) -> int:
-    try:
-        parsed = int(value)
-    except (TypeError, ValueError):
-        parsed = 4
-    return min(32, max(1, parsed))
-
-
 def _normalize_legacy_base_url(value: Any) -> str:
     try:
         return normalize_openai_base_url(value)
@@ -67,7 +55,7 @@ def migrate_legacy_provider(raw: Mapping[str, Any]) -> dict[str, Any]:
         "name": str(raw.get("name") or provider_id).strip() or provider_id,
         "base_url": _normalize_legacy_base_url(raw.get("base_url")),
         "api_key": str(raw.get("api_key") or "").strip(),
-        "concurrency": _normalize_legacy_concurrency(raw.get("images_concurrency")),
+        "concurrency": _normalize_api_images_concurrency(raw.get("images_concurrency")),
         "bindings": [
             {
                 "id": f"{provider_id}-gpt-image-2",
@@ -346,7 +334,7 @@ class ProviderSettings(StoreLockMixin):
             if "api_key" in merged:
                 provider["api_key"] = str(merged.get("api_key") or "").strip()
             if "images_concurrency" in merged:
-                provider["concurrency"] = _normalize_legacy_concurrency(
+                provider["concurrency"] = _normalize_api_images_concurrency(
                     merged.get("images_concurrency")
                 )
             gpt_binding = next(
@@ -455,7 +443,7 @@ class ProviderSettings(StoreLockMixin):
             if "api_key" in payload:
                 provider["api_key"] = str(payload.get("api_key") or "").strip()
             if "images_concurrency" in payload:
-                provider["concurrency"] = _normalize_legacy_concurrency(
+                provider["concurrency"] = _normalize_api_images_concurrency(
                     payload.get("images_concurrency")
                 )
             if "image_model" in payload or "api_mode" in payload:

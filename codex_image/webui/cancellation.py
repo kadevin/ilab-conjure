@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from .storage import TaskStorage, utc_now
+from .storage import TaskStorage
+from .storage_utils import utc_now
 
 USER_CANCELLATION_ERROR = "Task cancelled by user."
 
