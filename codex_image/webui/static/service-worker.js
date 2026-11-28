@@ -1,12 +1,13 @@
-const CACHE_NAME = "ilab-conjure-shell-v338";
+const CACHE_NAME = "ilab-conjure-shell-v402";
 const APP_SHELL_URLS = [
   "/",
   "/history",
   "/manifest.webmanifest",
-  "/static/styles.css?v=runtime-869",
-  "/static/app.js?v=runtime-872",
-  "/static/history.js?v=history-170",
+  "/static/styles.css?v=runtime-923",
+  "/static/app.js?v=runtime-908",
+  "/static/history.js?v=history-191",
   "/static/pwa.js?v=pwa-1",
+  "/static/icons/ui.svg?v=1",
   "/static/image-editor-fill-worker.js?v=1",
   "/static/brand/favicon.svg",
   "/static/brand/pwa-icon-192.png",

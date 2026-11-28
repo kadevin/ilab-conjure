@@ -133,6 +133,8 @@ function promptFidelityLabel(value: OutputSettingsSnapshot["prompt_fidelity"]): 
 }
 
 function qualityLabel(value: string): string {
+  if (value === "xhigh") return translate("output.qualityXhigh");
+  if (value === "max") return translate("output.qualityMax");
   const key = value === "low"
     ? "output.qualityLow"
     : value === "medium"
@@ -174,6 +176,13 @@ export function buildOutputSettingsSummaryModel(
       { label: translate("output.lock.prompt"), value: promptFidelityLabel(snapshot.prompt_fidelity) },
       { label: translate("output.quality"), value: qualityLabel(snapshot.quality) },
     );
+    if (snapshot.parameters["gpt.complexity"]) {
+      details.push({ label: translate("output.complexity"), value: qualityLabel(String(snapshot.parameters["gpt.complexity"])) });
+    }
+    if (snapshot.output_format === "gif") {
+      details.push({ label: translate("output.frameCount"), value: String(snapshot.parameters["gpt.frame_count"] ?? 9) });
+      details.push({ label: translate("output.frameDuration"), value: `${snapshot.parameters["gpt.frame_duration_ms"] ?? 200} ms` });
+    }
     if (context.responses) {
       details.push({
         label: translate("output.lock.search"),
@@ -182,7 +191,11 @@ export function buildOutputSettingsSummaryModel(
     } else {
       details.push({ label: translate("output.lock.call"), value: context.callLabel });
     }
-    details.push({ label: translate("output.moderation"), value: snapshot.moderation });
+    details.push({
+      label: translate("output.moderation"),
+      value: snapshot.moderation === "auto" ? translate("ux.moderationAuto")
+        : snapshot.moderation === "low" ? translate("ux.moderationLow") : snapshot.moderation,
+    });
   } else {
     const safety = geminiSafetyLabel(snapshot.safety_settings, snapshot.has_safety_settings);
     if (safety) details.push({ label: translate("gemini.safetySettings"), value: safety });
@@ -437,7 +450,13 @@ function readPersistedLockState(): OutputSettingsSnapshot | null {
 }
 
 function applySnapshot(snapshot: OutputSettingsSnapshot): void {
-  legacyMethod("applyTaskOutputParams", { params: snapshot });
+  legacyMethod("applyTaskOutputParams", {
+    params: snapshot,
+    generation_snapshot: {
+      canonical_model_id: snapshot.canonical_model_id,
+      requested_parameters: snapshot.parameters,
+    },
+  });
 }
 
 export function isOutputSettingsLocked(): boolean {

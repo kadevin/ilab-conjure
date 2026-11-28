@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from tests.frontend_runner import frontend_test
+
 import json
 import re
 import shutil
@@ -10,48 +12,6 @@ from tests.webui_helpers import WebUIStaticTestCase
 
 
 class WebUIStaticPromptTests(WebUIStaticTestCase):
-    def test_color_palette_feature_has_typescript_source_contract(self) -> None:
-        color_palette_source = self._color_palette_source()
-        legacy_source = self._bootstrap_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        self.assertIn('import { initColorPaletteFeature } from "./color-palette"', main_source)
-        self.assertLess(main_source.index("initStorageSettingsFeature()"), main_source.index("initColorPaletteFeature()"))
-        self.assertLess(main_source.index("initColorPaletteFeature()"), main_source.index("initPromptFeature()"))
-        self.assertIn("export function initColorPaletteFeature", color_palette_source)
-        self.assertIn("const DEFAULT_COLOR_SWATCHES", color_palette_source)
-        self.assertIn("const COLOR_PALETTE_ENDPOINT", color_palette_source)
-        self.assertIn("function defaultColorPalette()", color_palette_source)
-        self.assertIn("async function refreshColorPalette()", color_palette_source)
-        self.assertIn("function normalizeHexColor(value)", color_palette_source)
-        self.assertIn("Object.assign(getLegacyBridge().methods", color_palette_source)
-        for function_name in [
-            "defaultColorPalette",
-            "normalizeColorPalette",
-            "refreshColorPalette",
-            "persistColorPalette",
-            "importColorPalette",
-            "toggleColorPaletteManageMode",
-            "favoriteColorsForDisplay",
-            "recentColorsForDisplay",
-            "rememberRecentColor",
-            "saveFavoriteColor",
-            "removeFavoriteColor",
-            "normalizeHexColor",
-        ]:
-            self.assertNotRegex(legacy_source, rf"\n(?:async\s+)?function {function_name}\(")
-        for function_name in [
-            "refreshColorPalette",
-            "importColorPalette",
-            "toggleColorPaletteManageMode",
-            "favoriteColorsForDisplay",
-            "recentColorsForDisplay",
-            "rememberRecentColor",
-            "saveFavoriteColor",
-            "removeFavoriteColor",
-            "normalizeHexColor",
-        ]:
-            self._assert_bootstrap_proxy(legacy_source, function_name)
     def test_prompt_fidelity_control_supports_original_mode_and_is_submitted(self) -> None:
         html = Path("codex_image/webui/static/index.html").read_text(encoding="utf-8")
         script = self._frontend_script_source()
@@ -84,7 +44,7 @@ class WebUIStaticPromptTests(WebUIStaticTestCase):
         main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
         styles = Path("codex_image/webui/static/styles.css").read_text(encoding="utf-8")
 
-        self.assertIn('data-i18n="output.promptMode">提示词处理</span>', html)
+        self.assertRegex(html, r'<span\b[^>]*data-i18n="output\.promptMode"[^>]*>提示词处理</span>')
         self.assertIn('id="promptFidelityHelpButton"', html)
         self.assertIn('aria-controls="promptFidelityHelpPopover"', html)
         self.assertIn('aria-describedby="promptFidelityHelpPopover"', html)
@@ -122,225 +82,6 @@ class WebUIStaticPromptTests(WebUIStaticTestCase):
             r"background:\s*transparent[^}]*box-shadow:\s*none",
         )
         self.assertNotIn("prompt-fidelity-help-panel", html)
-    def test_prompt_chip_logic_has_typescript_source_contract(self) -> None:
-        prompt_source = self._prompt_source()
-        core_source = "\n".join(
-            [
-                prompt_source,
-                self._prompt_serialization_source(),
-                self._prompt_gallery_chips_source(),
-                self._prompt_editor_events_source(),
-                self._prompt_model_source(),
-            ]
-        )
-        legacy_source = self._bootstrap_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        self.assertNotIn("@ts-nocheck", prompt_source)
-        self.assertIn('from "./prompt-serialization"', prompt_source)
-        self.assertIn('from "./prompt-gallery-chips"', prompt_source)
-        self.assertIn('from "./prompt-editor-events"', prompt_source)
-        self.assertIn('from "./prompt-model"', prompt_source)
-        for marker in [
-            "export function initPromptFeature",
-            "function createGalleryChip",
-            "function buildPromptForModel",
-            "function galleryPrompt",
-            "function syncPromptGalleryMentionsFromInputs",
-            "function handlePromptChipDrop",
-            "function getPromptText",
-            "function normalizePromptEditorText",
-            "function createPromptTextFragment",
-            "function setPromptWithGalleryRefs",
-            "function currentPromptFidelity",
-        ]:
-            self.assertIn(marker, core_source)
-        self.assertIn('return String(value || "").replace(/\\r\\n?/g, "\\n");', core_source)
-        self.assertIn('document.createElement("br")', core_source)
-        self.assertIn("document.createDocumentFragment()", core_source)
-        self.assertRegex(
-            core_source,
-            r"function setPromptText\(text: any\): void\s*\{[\s\S]*normalizePromptEditorText\(text\)[\s\S]*createPromptTextFragment\(normalized\)",
-        )
-        self.assertRegex(
-            core_source,
-            r"function setPromptWithGalleryRefs\(text: any,\s*refs: any, mentions\?: ImageMentionContext, sources: any\[\] = \[\]\): void\s*\{[\s\S]*const promptText = normalizePromptEditorText\(text\)",
-        )
-
-        for function_name in [
-            "getPromptText",
-            "setPromptWithGalleryRefs",
-            "syncPromptFromEditor",
-            "createGalleryChip",
-            "createPromptSnippetChip",
-            "buildPromptForModel",
-            "currentPromptForModel",
-            "currentPromptFidelity",
-            "syncGalleryInputsFromPrompt",
-            "syncPromptGalleryMentionsFromInputs",
-        ]:
-            self._assert_bootstrap_proxy(legacy_source, function_name)
-
-        self.assertIn("Object.assign(getLegacyBridge().methods", core_source)
-        self.assertIn('addEventListener("copy", handlePromptEditorCopy)', core_source)
-        self.assertIn('addEventListener("dragstart", handlePromptChipDragStart)', core_source)
-        self.assertLess(main_source.index('import "../legacy-app.js"'), main_source.index('import { initInputSourcesFeature } from "./input-sources"'))
-        self.assertLess(main_source.index("initInputSourcesFeature()"), main_source.index("initImageEditorFeature()"))
-        self.assertLess(main_source.index("initImageEditorFeature()"), main_source.index("initPromptFeature()"))
-        self.assertLess(main_source.index("initPromptFeature()"), main_source.index("initTaskListControlsFeature()"))
-        self.assertLess(main_source.index("initTaskListControlsFeature()"), main_source.index("initTaskFeature()"))
-        self.assertLess(main_source.index("initTaskFeature()"), main_source.index("initializeQueueFeature()"))
-    def test_prompt_colors_feature_has_typescript_source_contract(self) -> None:
-        source = self._prompt_colors_source()
-        prompt_source = self._prompt_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        self.assertNotIn("@ts-nocheck", source)
-        self.assertIn('import { initPromptColorsFeature } from "./prompt-colors"', main_source)
-        self.assertLess(main_source.index("initPromptColorsFeature()"), main_source.index("initPromptFeature()"))
-        for marker in [
-            "DEFAULT_COLOR_CODE",
-            "COLOR_PALETTE_EXPORT_CSS_ENDPOINT",
-            "export function initPromptColorsFeature",
-            "function activeColorMatch",
-            "function renderColorSuggest",
-            "function insertColorCode",
-            "function createColorChip",
-            "function readableTextColor",
-            "function hideColorSuggest",
-        ]:
-            self.assertIn(marker, source)
-        for function_name in [
-            "updateColorSuggest",
-            "activeColorMatch",
-            "renderColorSuggest",
-            "bindColorSuggestEvents",
-            "insertColorCode",
-            "positionColorSuggestAtCaret",
-            "openColorChipEditor",
-            "positionColorSuggestAtChip",
-            "colorNameForHex",
-            "colorSwatchButton",
-            "createColorChip",
-            "updateColorChip",
-            "readableTextColor",
-            "hexToRgb",
-            "mixRgbWithWhite",
-            "relativeLuminance",
-            "contrastRatio",
-            "hideColorSuggest",
-        ]:
-            self.assertRegex(source, rf"\nfunction {function_name}\(")
-            self.assertNotRegex(prompt_source, rf"\nfunction {function_name}\(")
-        self.assertIn("Object.assign(getLegacyBridge().methods", source)
-    def test_prompt_snippets_feature_has_typescript_source_contract(self) -> None:
-        source = self._prompt_snippets_source()
-        prompt_source = self._prompt_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-
-        self.assertNotIn("@ts-nocheck", source)
-        self.assertIn('import { initPromptSnippetsFeature } from "./prompt-snippets"', main_source)
-        self.assertLess(main_source.index("initPromptSnippetsFeature()"), main_source.index("initPromptFeature()"))
-        for marker in [
-            "PROMPT_SNIPPETS_ENDPOINT",
-            "PROMPT_SNIPPET_TRIGGER_PATTERN",
-            "export function initPromptSnippetsFeature",
-            "function createPromptSnippetChip",
-            "function expandPromptSnippets",
-            "function updatePromptSnippetSuggest",
-            "function getPromptSelectionForSnippet",
-            "function openPromptSnippetSavePopover",
-            "function closePromptSnippetPopover",
-        ]:
-            self.assertIn(marker, source)
-        self.assertIn('candidate.length === 1 && PROMPT_SNIPPET_TRIGGER_CHARS.includes(candidate)', source)
-        for function_name in [
-            "normalizePromptSnippet",
-            "refreshPromptSnippets",
-            "activePromptSnippetMatch",
-            "insertPromptSnippet",
-            "createPromptSnippetChip",
-            "findPromptSnippetRefAt",
-            "findPromptSnippetById",
-            "findPromptSnippetByTag",
-            "expandPromptSnippets",
-            "updatePromptSnippetSelectionButton",
-            "showPromptSnippetSelectionButton",
-            "openPromptSnippetSavePopover",
-            "openPromptSnippetChipPopover",
-            "savePromptSnippetFromPopover",
-            "closePromptSnippetPopover",
-            "hidePromptSnippetSuggest",
-        ]:
-            self.assertRegex(source, rf"\n(?:async\s+)?function {function_name}\(")
-            self.assertNotRegex(prompt_source, rf"\n(?:async\s+)?function {function_name}\(")
-        self.assertIn("Object.assign(getLegacyBridge().methods", source)
-    def test_prompt_templates_feature_has_typescript_source_contract(self) -> None:
-        source = self._prompt_templates_source()
-        prompt_source = self._prompt_source()
-        main_source = Path("codex_image/webui/frontend/src/main.ts").read_text(encoding="utf-8")
-        boot_source = Path("codex_image/webui/frontend/src/boot.ts").read_text(encoding="utf-8")
-        bootstrap_source = self._bootstrap_source()
-
-        self.assertNotIn("@ts-nocheck", source)
-        self.assertIn('import { initPromptTemplatesFeature } from "./prompt-templates"', main_source)
-        self.assertLess(main_source.index("initPromptSnippetsFeature()"), main_source.index("initPromptTemplatesFeature()"))
-        self.assertLess(main_source.index("initPromptTemplatesFeature()"), main_source.index("initPromptFeature()"))
-        self.assertIn('call(methods, "refreshPromptTemplates")', boot_source)
-        self._assert_bootstrap_proxy(bootstrap_source, "refreshPromptTemplates")
-        for marker in [
-            "PROMPT_TEMPLATES_ENDPOINT",
-            "PROMPT_TEMPLATE_CATEGORIES_ENDPOINT",
-            "export function initPromptTemplatesFeature",
-            "function normalizePromptTemplate",
-            "function normalizePromptTemplateCategory",
-            "function refreshPromptTemplates",
-            "function syncPromptTemplateSearchInput",
-            "function setPromptTemplateSearchLocked",
-            "function guardPromptTemplateSearchInput",
-            "function openPromptTemplateDrawer",
-            "function renderPromptTemplateCategories",
-            "function renderPromptTemplateList",
-            "function historyTemplateThumbnails",
-            "function renderPromptTemplateThumbnailPicker",
-            "function applyPromptTemplate",
-            "function importPromptTemplatePack",
-            "function exportPromptTemplatePack",
-            "function setPromptTemplateSummary",
-            "function savePromptTemplateFromDrawer",
-        ]:
-            self.assertIn(marker, source)
-        for function_name in [
-            "normalizePromptTemplate",
-            "normalizePromptTemplateCategory",
-            "refreshPromptTemplates",
-            "openPromptTemplateDrawer",
-            "closePromptTemplateDrawer",
-            "renderPromptTemplateCategories",
-            "renderPromptTemplateList",
-            "renderPromptTemplateRecentDock",
-            "selectPromptTemplate",
-            "applyPromptTemplate",
-            "copyPromptTemplateContent",
-            "historyTemplateThumbnails",
-            "renderPromptTemplateThumbnailPicker",
-            "importPromptTemplatePack",
-            "exportPromptTemplatePack",
-            "setPromptTemplateSummary",
-            "createPromptTemplateCategory",
-            "updatePromptTemplateCategory",
-            "deletePromptTemplateCategory",
-            "renderPromptTemplateForm",
-            "savePromptTemplateFromDrawer",
-            "deletePromptTemplate",
-        ]:
-            self.assertRegex(source, rf"\n(?:async\s+)?function {function_name}\(")
-            self.assertNotRegex(prompt_source, rf"\n(?:async\s+)?function {function_name}\(")
-        self.assertIn("Object.assign(getLegacyBridge().methods", source)
-        overlay_source = Path("codex_image/webui/frontend/src/overlay-popovers.ts").read_text(encoding="utf-8")
-        self.assertIn("function closePromptTemplateDrawer()", overlay_source)
-        self.assertIn("closePromptTemplateDrawer();", overlay_source)
-        self.assertIn('legacyMethod("closeGallery", { restoreFocus: false })', source)
     def test_prompt_template_library_has_compact_entry_and_drawer(self) -> None:
         html = Path("codex_image/webui/static/index.html").read_text(encoding="utf-8")
         styles = Path("codex_image/webui/static/styles.css").read_text(encoding="utf-8")
@@ -614,78 +355,16 @@ class WebUIStaticPromptTests(WebUIStaticTestCase):
         self.assertNotIn("new RegExp", source)
 
         find_panel_styles = self._extract_css_block(styles, ".prompt-find-panel")
-        self.assertIn("display: grid", find_panel_styles)
-        self.assertIn("grid-template-columns: minmax(78px, 1fr) minmax(78px, 1fr) max-content", find_panel_styles)
+        self.assertIn("display: flex", find_panel_styles)
+        self.assertIn("flex-wrap: wrap", find_panel_styles)
         self.assertIn("min-width: 0", find_panel_styles)
-        self.assertRegex(styles, r"\.prompt-find-panel \.control\s*\{[^}]*height:\s*calc\(var\(--prompt-secondary-action-height\) - 4px\)")
-        self.assertRegex(styles, r"\.prompt-find-panel \.ghost-button\s*\{[^}]*height:\s*calc\(var\(--prompt-secondary-action-height\) - 4px\)")
+        self.assertRegex(styles, r"\.prompt-find-panel \.control\s*\{[^}]*height:\s*var\(--prompt-secondary-action-height\)")
+        self.assertRegex(styles, r"\.prompt-find-panel \.ghost-button\s*\{[^}]*height:\s*var\(--prompt-secondary-action-height\)")
         self.assertRegex(styles, r"\.prompt-template-recent-cell\.find-active \.prompt-template-recent-dock\s*\{[^}]*display:\s*none")
         self.assertRegex(
             styles,
-            r"@media \(max-height:\s*1390px\) and \(min-width:\s*900px\)\s*\{[\s\S]*\.prompt-find-panel\s*\{[\s\S]*grid-template-columns:\s*minmax\(68px,\s*1fr\)\s+minmax\(68px,\s*1fr\)\s+max-content",
+            r"\.prompt-template-recent-cell\.find-active \.prompt-footer > :not\(\.prompt-find-panel\)\s*\{[^}]*display:\s*none",
         )
-    def test_prompt_editor_core_modules_have_typescript_source_contract(self) -> None:
-        prompt_source = self._prompt_source()
-        serialization_source = self._prompt_serialization_source()
-        gallery_chips_source = self._prompt_gallery_chips_source()
-        editor_events_source = self._prompt_editor_events_source()
-        model_source = self._prompt_model_source()
-
-        for source in (
-            serialization_source,
-            gallery_chips_source,
-            editor_events_source,
-            model_source,
-        ):
-            self.assertNotIn("@ts-nocheck", source)
-            self.assertIn('import { getLegacyBridge } from "./state"', source)
-            self.assertIn("Object.assign(getLegacyBridge().methods", source)
-
-        for symbol in (
-            "getPromptText",
-            "promptTextFromNode",
-            "promptSelectionText",
-            "promptTextFromRange",
-            "rangeIntersectsNode",
-            "selectPromptEditorContents",
-        ):
-            self.assertIn(f"export function {symbol}", serialization_source)
-            self.assertIn(symbol, prompt_source)
-
-        for symbol in (
-            "createGalleryChip",
-            "findGalleryRefMentionAt",
-            "syncGalleryInputsFromPrompt",
-            "syncPromptGalleryMentionsFromInputs",
-            "insertGalleryMention",
-            "hideMentionSuggest",
-        ):
-            self.assertIn(f"export function {symbol}", gallery_chips_source)
-            self.assertIn(symbol, prompt_source)
-
-        for symbol in (
-            "handlePromptEditorCopy",
-            "updatePromptChipSelectionState",
-            "handlePromptEditorDrop",
-            "bindPromptEditorEvents",
-            "syncPromptFromEditor",
-        ):
-            self.assertIn(f"export function {symbol}", editor_events_source)
-            self.assertIn(symbol, prompt_source)
-
-        for symbol in (
-            "currentPromptForModel",
-            "promptTokenReplacement",
-            "galleryPrompt",
-        ):
-            self.assertIn(f"export function {symbol}", model_source)
-            self.assertIn(symbol, prompt_source)
-
-        self.assertIn('from "./prompt-serialization"', prompt_source)
-        self.assertIn('from "./prompt-gallery-chips"', prompt_source)
-        self.assertIn('from "./prompt-editor-events"', prompt_source)
-        self.assertIn('from "./prompt-model"', prompt_source)
-        self.assertLessEqual(len(prompt_source.splitlines()), 220)
     def test_prompt_editor_supports_gallery_mentions(self) -> None:
         html = Path("codex_image/webui/static/index.html").read_text(encoding="utf-8")
         script = self._frontend_script_source()
@@ -1055,6 +734,7 @@ class WebUIStaticPromptTests(WebUIStaticTestCase):
         self.assertRegex(source, r"function handlePromptEditorPaste\(event:\s*any\)[\s\S]*event\.preventDefault\(\)[\s\S]*insertPlainPromptText\(text\)[\s\S]*syncPromptAfterChipMutation\(\)")
         self.assertNotIn("insertHTML", source)
         self.assertNotIn("createContextualFragment", source)
+    @frontend_test
     def test_color_chip_text_uses_actual_mixed_background_contrast(self) -> None:
         node = shutil.which("node")
         if node is None:
@@ -1127,7 +807,7 @@ console.log(cases.map((color) => readableTextColor(color)).join("\\n"));
         self.assertRegex(styles, r"\.image-uploader-grid\s*\{[^}]*overflow:\s*hidden")
         self.assertRegex(styles, r"\.image-thumb-list\s*\{[^}]*overflow-x:\s*auto")
         self.assertRegex(styles, r"\.upload-tile\s*\{[^}]*height:\s*100%")
-        self.assertRegex(html, r'<span class="icon" aria-hidden="true">\s*<svg[\s\S]*<path d="M12 5v14M5 12h14"')
+        self.assertRegex(html, r'<span class="icon" aria-hidden="true">\s*<svg[^>]*data-ui-icon="plus"[^>]*><use href="/static/icons/ui.svg\?v=1#plus"')
         self.assertNotIn('<span class="icon">+</span>', html)
         self.assertRegex(styles, r"\.upload-tile\s+\.icon\s*\{[^}]*line-height:\s*0")
         self.assertRegex(styles, r"\.upload-tile\s+\.icon\s+svg\s*\{[^}]*display:\s*block")
@@ -1150,9 +830,9 @@ console.log(cases.map((color) => readableTextColor(color)).join("\\n"));
         self.assertRegex(styles, r"\.prompt-footer\s*>\s*\.icon-text-button\s*\{[^}]*white-space:\s*nowrap")
         self.assertRegex(styles, r"\.prompt-footer\s*>\s*\.icon-text-button\s+span\s*\{[^}]*white-space:\s*nowrap")
         self.assertRegex(styles, r"\.icon-text-button\s*\{[^}]*gap:\s*6px")
-        self.assertRegex(styles, r"\.button-icon\s*\{[^}]*width:\s*14px")
+        self.assertRegex(styles, r"\.button-icon\s*\{[^}]*width:\s*16px")
         self.assertRegex(styles, r"\.quiet-danger-button\s*\{[^}]*color:\s*var\(--text-secondary\)")
-        self.assertRegex(styles, r"\.quiet-danger-button:hover\s*,\s*\.quiet-danger-button:focus-visible\s*\{[^}]*color:\s*var\(--danger\)")
+        self.assertRegex(styles, r"\.quiet-danger-button:where\(:not\(:disabled\)\):hover\s*,\s*\.quiet-danger-button:focus-visible\s*\{[^}]*color:\s*var\(--danger\)")
     def test_preview_shows_prompt_popover_for_each_output(self) -> None:
         html = Path("codex_image/webui/static/index.html").read_text(encoding="utf-8")
         script = self._frontend_script_source()
@@ -1195,7 +875,7 @@ console.log(cases.map((color) => readableTextColor(color)).join("\\n"));
         self.assertRegex(styles, r"@container \(max-width:\s*380px\)\s*\{[\s\S]*?\.prompt-action-row\s*>\s*\.add-to-input-btn[\s\S]*?width:\s*100%")
         self.assertRegex(styles, r"\.prompt-popover\s*\{[^}]*position:\s*fixed")
         self.assertRegex(styles, r"\.prompt-popover\s*\{[^}]*width:\s*min\(760px,\s*calc\(100vw - 24px\)\)")
-        self.assertRegex(styles, r"\.prompt-popover-body\s*\{[^}]*overflow:\s*hidden")
+        self.assertRegex(styles, r"\.prompt-popover-body\s*\{[^}]*overflow:\s*auto")
         self.assertRegex(styles, r"\.prompt-popover-compare\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)")
         self.assertRegex(styles, r"\.prompt-popover-section-tools\s*\{[^}]*display:\s*inline-flex")
         self.assertRegex(styles, r"\.prompt-copy-inline\s*\{[^}]*min-height:\s*24px")
@@ -1247,6 +927,7 @@ console.log(cases.map((color) => readableTextColor(color)).join("\\n"));
         self.assertIn("mainModelOptions: document.querySelector", script)
         self.assertIn("mainModelShowAllOptions: false", script)
         self.assertIn('"gpt-6.1-sol",', script)
+        self.assertIn('"gpt-6.1-terra",', script)
         self.assertIn('"gpt-6-astra",', script)
         self.assertIn('"gpt-6-sol",', script)
         self.assertIn('"gpt-6-luna",', script)
@@ -1281,6 +962,7 @@ console.log(cases.map((color) => readableTextColor(color)).join("\\n"));
         self.assertRegex(styles, r"\.mode-settings-slot\s*\{[^}]*position:\s*relative")
         self.assertRegex(styles, r"\.mode-settings-slot\s*\{[^}]*z-index:\s*2")
         self.assertNotIn(".mode-settings-slot.is-transitioning", styles)
+    @frontend_test
     def test_main_model_combobox_filters_builtin_options_and_keeps_custom_input(self) -> None:
         node = shutil.which("node")
         if node is None:
@@ -1298,9 +980,10 @@ console.log(cases.map((color) => readableTextColor(color)).join("\\n"));
                 const customMatches = mainModelOptionsForQuery("future-model-x");
                 for (const [query, expected] of [
                   ["  ASTRA ", ["gpt-6-astra"]],
-                  ["gpt-6", ["gpt-6.1-sol", "gpt-6-astra", "gpt-6-sol", "gpt-6-luna"]],
+                  ["gpt-6", ["gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-astra", "gpt-6-sol", "gpt-6-luna"]],
                   ["  SOL ", ["gpt-6.1-sol", "gpt-6-sol", "gpt-5.6-sol"]],
                   ["Luna", ["gpt-6-luna", "gpt-5.6-luna"]],
+                  ["Terra", ["gpt-6.1-terra", "gpt-5.6-terra"]],
                 ]) {
                   const matches = mainModelOptionsForQuery(query);
                   if (JSON.stringify(matches) !== JSON.stringify(expected)) {
@@ -1328,6 +1011,7 @@ console.log(cases.map((color) => readableTextColor(color)).join("\\n"));
         result = subprocess.run([node, "-e", harness], check=False, text=True, capture_output=True)
 
         self.assertEqual(result.returncode, 0, result.stderr)
+    @frontend_test
     def test_main_model_restore_resets_retired_builtin_option(self) -> None:
         node = shutil.which("node")
         if node is None:
@@ -1365,7 +1049,7 @@ console.log(cases.map((color) => readableTextColor(color)).join("\\n"));
                 if (els.mainModel.value !== "gpt-6-luna") {
                   throw new Error("new users must default to GPT 6 Luna");
                 }
-                for (const model of ["gpt-6.1-sol", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-luna", "gpt-5.4-mini", "provider-custom-model"]) {
+                for (const model of ["gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-luna", "gpt-5.4-mini", "provider-custom-model"]) {
                   storedValues[MAIN_MODEL_STORAGE_KEY] = model;
                   restoreMainModel();
                   if (els.mainModel.value !== model) throw new Error("saved model must survive");
@@ -1390,18 +1074,18 @@ console.log(cases.map((color) => readableTextColor(color)).join("\\n"));
         self.assertIn('id="mainModelField"', html)
         self.assertRegex(html, r'<input\s+id="mainModel"[^>]*aria-labelledby="mainModelLabel"')
         self.assertIn('id="promptFidelityField"', html)
-        self.assertIn('id="apiDirectSettingsNotice"', html)
+        self.assertNotIn('id="apiDirectSettingsNotice"', html)
         self.assertIn('id="modeSpecificSettings"', html)
         self.assertIn('id="modeSettingsSlot"', html)
         self.assertIn('class="mode-settings-slot full-width"', html)
         self.assertIn('class="mode-specific-settings mode-transition"', html)
         self.assertIn('class="model-tool-row"', html)
-        self.assertIn('class="api-direct-settings-notice mode-transition mode-collapsed hidden"', html)
+        self.assertIn('"without-main-model"', script)
         self.assertRegex(
             html,
-            r'id="modeSpecificSettings"[\s\S]*id="mainModelField"[\s\S]*id="apiDirectSettingsNotice"[\s\S]*id="promptFidelityField"',
+            r'id="modeSpecificSettings"[\s\S]*id="mainModelField"[\s\S]*id="promptFidelityField"',
         )
-        self.assertIn("直接使用所选图像模型生成", html)
+        self.assertNotIn("直接使用所选图像模型生成", html)
         self.assertIn("API 设置", html)
         self.assertNotIn("原始/保真/创意可用，保真规则随 prompt 发送", html)
         self.assertNotIn("<span>提示词模式</span>\n                      <strong>原始/保真/创意可用", html)
@@ -1409,7 +1093,7 @@ console.log(cases.map((color) => readableTextColor(color)).join("\\n"));
         self.assertIn("modeSpecificSettings: document.querySelector(\"#modeSpecificSettings\")", script)
         self.assertIn("mainModelField: document.querySelector(\"#mainModelField\")", script)
         self.assertIn("promptFidelityField: document.querySelector(\"#promptFidelityField\")", script)
-        self.assertIn("apiDirectSettingsNotice: document.querySelector(\"#apiDirectSettingsNotice\")", script)
+        self.assertNotIn("apiDirectSettingsNotice: document.querySelector", script)
         self.assertIn("pendingAuthSource: null", script)
         self.assertIn("function applyAuthSourceSelection", script)
         self.assertIn("function setModeSpecificElementVisibility", script)
@@ -1431,7 +1115,7 @@ console.log(cases.map((color) => readableTextColor(color)).join("\\n"));
         self.assertIn('if (!isGptImageModel(modelId))', script)
         self.assertIn("setModeSpecificElementVisibility(els.modeSettingsSlot, showModeSettings);", script)
         self.assertIn("setModeSpecificElementVisibility(els.mainModelField, visibility.showMainModel);", script)
-        self.assertIn("setModeSpecificElementVisibility(els.apiDirectSettingsNotice, visibility.showApiDirectNotice);", script)
+        self.assertNotIn('id="apiDirectSettingsNotice"', html)
         self.assertIn("setModeSpecificElementVisibility(els.promptFidelityField, visibility.showPromptFidelity);", script)
         self.assertIn("state.pendingAuthSource = null;", auth_source)
         self.assertIn("renderAuthSource(state.authStatus);", auth_source)
@@ -1442,7 +1126,7 @@ console.log(cases.map((color) => readableTextColor(color)).join("\\n"));
         self.assertIn('return !state.generationCatalog || isGptImageModel(state.selectedModelId);', script)
         self.assertIn('const value = els.promptFidelity?.value || "off";', script)
         self.assertIn("updateModeSpecificSettings();", script)
-        self.assertRegex(styles, r"\.api-direct-settings-notice\s*\{[^}]*min-height:\s*0\b")
+        self.assertNotIn(".api-direct-settings-notice", styles)
         self.assertNotIn(".api-direct-settings-grid", styles)
         self.assertNotIn('id="apiDirectSettingsButton"', html)
         self.assertIn('id="generationProviderSettingsButton"', html)

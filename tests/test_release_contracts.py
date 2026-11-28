@@ -25,13 +25,15 @@ PINNED_ACTIONS = {
 
 class ReleaseContractTests(unittest.TestCase):
     def test_public_repository_tracks_design_and_rejects_local_agent_rules(self) -> None:
-        manifest = json.loads(
-            (ROOT / ".public-export-manifest.json").read_text(encoding="utf-8")
-        )
-        self.assertIn("DESIGN.md", manifest["allowlist"])
-        self.assertNotIn("DESIGN.md", manifest["excluded_private_paths"])
-        self.assertIn("AGENT.md", manifest["excluded_private_paths"])
-        self.assertIn("AGENTS.md", manifest["excluded_private_paths"])
+        tracked = subprocess.run(
+            ["git", "ls-files", "-z"], cwd=ROOT, check=True, capture_output=True, text=True,
+        ).stdout.split("\0")
+        self.assertIn("DESIGN.md", tracked)
+        self.assertTrue((ROOT / "DESIGN.md").is_file())
+        self.assertFalse([
+            path for path in tracked
+            if path in {"AGENT.md", "AGENTS.md"} or path.startswith("docs/superpowers/")
+        ], "Private agent rules must not enter the public index")
 
         workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(
             encoding="utf-8"
@@ -101,7 +103,7 @@ class ReleaseContractTests(unittest.TestCase):
     def test_runtime_dependencies_are_exactly_pinned_and_hash_checked(self) -> None:
         pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         dependencies = pyproject["project"]["dependencies"]
-        self.assertEqual(len(dependencies), 5)
+        self.assertIn("certifi==2026.10.23", dependencies)
         for dependency in dependencies:
             self.assertRegex(dependency, r"^[A-Za-z0-9_.-]+(?:\[[A-Za-z0-9_.-]+\])?==[^=]+$")
 
@@ -136,6 +138,20 @@ class ReleaseContractTests(unittest.TestCase):
         ):
             text = (ROOT / relative).read_text(encoding="utf-8")
             self.assertIn("--require-hashes", text, relative)
+
+    def test_build_backend_is_in_the_hash_checked_audit_lock(self) -> None:
+        pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        build_input = (ROOT / "requirements-build.in").read_text(encoding="utf-8")
+        build_lock = (ROOT / "requirements-build.txt").read_text(encoding="utf-8")
+        self.assertIn("--require-hashes", build_lock)
+        for requirement in pyproject["build-system"]["requires"]:
+            self.assertIn(requirement, build_input)
+            self.assertIn(requirement + " \\", build_lock)
+        workflow = (ROOT / ".github/workflows/dependency-audit.yml").read_text(encoding="utf-8")
+        for lock in ("requirements-webui.txt", "requirements-build.txt", "launcher/Cargo.lock"):
+            self.assertIn(lock, workflow)
+        self.assertIn("npm audit --package-lock-only", workflow)
+        self.assertIn("schedule:", workflow)
 
     def test_launcher_rechecks_pinned_versions_before_reusing_environment(self) -> None:
         launcher = (ROOT / "launcher" / "src" / "lib.rs").read_text(encoding="utf-8")
