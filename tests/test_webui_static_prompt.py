@@ -35,7 +35,7 @@ class WebUIStaticPromptTests(WebUIStaticTestCase):
         self.assertIn('currentPromptFidelity() === "original") return null', script)
         self.assertIn('form.append("gallery_prompt", JSON.stringify(galleryContext))', script)
         self.assertIn("params.prompt_fidelity = currentPromptFidelity()", script)
-        self.assertIn('isGptImageModel(state.selectedModelId)', script)
+        self.assertIn('isGptImageModel(state.generationCatalog, state.selectedModelId)', script)
         self.assertIn('form.append("prompt_fidelity", currentPromptFidelity())', script)
 
     def test_prompt_fidelity_help_explains_each_transport_without_adding_a_layout_row(self) -> None:
@@ -952,7 +952,7 @@ console.log(cases.map((color) => readableTextColor(color)).join("\\n"));
         self.assertIn('localStorage.getItem(MAIN_MODEL_STORAGE_KEY)', script)
         self.assertIn('localStorage.setItem(MAIN_MODEL_STORAGE_KEY', script)
         self.assertIn("params.main_model = currentMainModel()", script)
-        self.assertIn('isGptImageModel(state.selectedModelId)', script)
+        self.assertIn('isGptImageModel(state.generationCatalog, state.selectedModelId)', script)
         self.assertIn('form.append("main_model", currentMainModel())', script)
         self.assertIn('params.main_model || request.main_model || (usesResponses ? request.model : "")', script)
         self.assertRegex(styles, r"\.model-combobox\s*\{[^}]*position:\s*relative")
@@ -1112,7 +1112,7 @@ console.log(cases.map((color) => readableTextColor(color)).join("\\n"));
             r"async function applyAuthSource\(source[^)]*\)[^{]*\{[\s\S]*state\.pendingAuthSource = source;[\s\S]*applyAuthSourceSelection\(source\);[\s\S]*const response = await fetch",
         )
         self.assertIn("function resolveModeSettingsVisibility", script)
-        self.assertIn('if (!isGptImageModel(modelId))', script)
+        self.assertIn('if (!isGptImageModel(null, modelId))', script)
         self.assertIn("setModeSpecificElementVisibility(els.modeSettingsSlot, showModeSettings);", script)
         self.assertIn("setModeSpecificElementVisibility(els.mainModelField, visibility.showMainModel);", script)
         self.assertNotIn('id="apiDirectSettingsNotice"', html)
@@ -1123,7 +1123,7 @@ console.log(cases.map((color) => readableTextColor(color)).join("\\n"));
         self.assertNotIn('els.apiDirectSettingsNotice?.classList.toggle("hidden", !isDirectApi)', script)
         self.assertNotIn('if (isDirectApiMode()) return "off";', script)
         self.assertNotIn("if (isDirectApiMode()) return buildPromptForModel();", script)
-        self.assertIn('return !state.generationCatalog || isGptImageModel(state.selectedModelId);', script)
+        self.assertIn('return isGptImageModel(state.generationCatalog, state.selectedModelId);', script)
         self.assertIn('const value = els.promptFidelity?.value || "off";', script)
         self.assertIn("updateModeSpecificSettings();", script)
         self.assertNotIn(".api-direct-settings-notice", styles)

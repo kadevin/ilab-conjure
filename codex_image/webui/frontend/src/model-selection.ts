@@ -1,11 +1,5 @@
 import type { CatalogModel, GenerationCatalog, ModelFamilyId } from "./types";
 import { getLegacyBridge } from "./state";
-import { renderProviderSelection } from "./provider-selection";
-import {
-  migratePortableModelDraft,
-  restoreCurrentModelParameterDraft,
-  saveCurrentModelParameterDraft,
-} from "./model-parameter-drafts";
 import { modelFamilyBrandMarkHtml } from "./model-family-icons";
 import { refreshSegmentedIndicators } from "./segmented-indicator";
 
@@ -37,14 +31,14 @@ export function selectModelFamily(familyId: ModelFamilyId): void {
   const remembered = state.lastModelByFamily[familyId];
   const model = models.find((item) => item.id === remembered) || models[0];
   if (!model) return;
-  saveCurrentModelParameterDraft();
+  getLegacyBridge().methods.saveCurrentModelParameterDraft?.();
   state.selectedFamilyId = familyId;
   state.selectedModelId = model.id;
   state.lastModelByFamily[familyId] = model.id;
   getLegacyBridge().methods.persistModelSelection?.();
   renderModelSelectors();
-  renderProviderSelection();
-  restoreCurrentModelParameterDraft();
+  getLegacyBridge().methods.renderProviderSelection?.();
+  getLegacyBridge().methods.restoreCurrentModelParameterDraft?.();
   getLegacyBridge().methods.reconcileTaskParameterInspection?.();
   getLegacyBridge().methods.updateModeSpecificSettings?.();
   getLegacyBridge().methods.refreshOutputSettingsLock?.();
@@ -58,9 +52,10 @@ export function selectConcreteModel(modelId: string): void {
   if (!model) return;
   const sourceModel = state.generationCatalog?.models.find((item) => item.id === state.selectedModelId);
   const familyChanged = sourceModel?.family_id !== model.family_id;
-  saveCurrentModelParameterDraft();
-  if (sourceModel?.family_id === model.family_id) {
-    state.parameterDraftsByModel[model.id] = migratePortableModelDraft(
+  const methods = getLegacyBridge().methods;
+  methods.saveCurrentModelParameterDraft?.();
+  if (sourceModel?.family_id === model.family_id && typeof methods.migratePortableModelDraft === "function") {
+    state.parameterDraftsByModel[model.id] = methods.migratePortableModelDraft(
       sourceModel,
       model,
       state.parameterDraftsByModel[sourceModel.id] || {},
@@ -73,8 +68,8 @@ export function selectConcreteModel(modelId: string): void {
   getLegacyBridge().methods.persistModelSelection?.();
   if (familyChanged) renderModelSelectors();
   else updateConcreteModelSelection(model.id);
-  renderProviderSelection();
-  restoreCurrentModelParameterDraft();
+  methods.renderProviderSelection?.();
+  methods.restoreCurrentModelParameterDraft?.();
   getLegacyBridge().methods.reconcileTaskParameterInspection?.();
   getLegacyBridge().methods.updateModeSpecificSettings?.();
   getLegacyBridge().methods.refreshOutputSettingsLock?.();

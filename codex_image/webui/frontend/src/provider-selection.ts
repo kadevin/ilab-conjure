@@ -8,7 +8,6 @@ import { getLegacyBridge } from "./state";
 import { translate } from "./i18n";
 import { syncThemedSelect } from "./themed-select";
 import { catalogGptImageModels, isGptImageModel } from "./gpt-image-family";
-import { selectConcreteModel } from "./model-selection";
 
 export interface EligibleProviderBinding {
   provider: CatalogProvider;
@@ -253,7 +252,7 @@ export function selectGenerationProvider(selectionOrProviderId: string): void {
   state.lastProviderByModel[modelId] = selected.provider.id;
   state.lastProviderSelectionByModel[modelId] = selected.selectionKey;
   if (modelId !== state.selectedModelId) {
-    selectConcreteModel(modelId);
+    getLegacyBridge().methods.selectConcreteModel?.(modelId);
     return;
   }
   state.selectedProviderId = selected.provider.id;

@@ -927,6 +927,13 @@ test("GPT versions share one parameter panel and are selected through provider b
   };
   (globalThis as any).window = { __codexImageWebUI: { state, els, methods: {
     currentTaskParams: () => ({ quality: els.quality.value }), persistModelSelection() {},
+    // selectGenerationProvider reaches selectConcreteModel through the bridge
+    // in production (the modules no longer import each other, B1.5).
+    selectConcreteModel,
+    renderProviderSelection,
+    restoreCurrentModelParameterDraft() {},
+    saveCurrentModelParameterDraft() {},
+    migratePortableModelDraft: (_a: unknown, _b: unknown, _c: unknown, target: unknown) => target,
   } } };
   (globalThis as any).document = { getElementById: () => null, querySelectorAll: () => [], createElement: () => new FakeElement() };
   try {

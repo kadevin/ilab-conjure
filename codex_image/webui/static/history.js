@@ -27596,1216 +27596,6 @@
     }
   }
 
-  // codex_image/webui/frontend/src/gpt-model-controls.ts
-  function syncGptModelControls(model) {
-    const { els: els11, state: state6 } = getLegacyBridge();
-    const quality = model.parameters.find((parameter) => parameter.id === "gpt.quality");
-    const format = model.parameters.find((parameter) => parameter.id === "output.format");
-    const extended = !!quality?.allowed_values.includes("max");
-    const complexity = model.parameters.some((parameter) => parameter.id === "gpt.complexity");
-    const root = document.getElementById("outputFileSettings");
-    if (!root) return;
-    root?.classList.toggle("extended-quality", extended);
-    root?.classList.toggle("image26-controls", complexity);
-    document.getElementById("complexityField")?.classList.toggle("hidden", !complexity);
-    if (els11.complexity) els11.complexity.disabled = !complexity;
-    document.querySelectorAll("#qualityGroup [data-val]").forEach((button) => {
-      const supported = quality?.allowed_values.includes(button.dataset.val) ?? true;
-      button.hidden = !supported;
-      button.classList.toggle("hidden", !supported);
-      button.disabled = !supported;
-    });
-    for (const option2 of Array.from(els11.quality?.options || [])) {
-      option2.disabled = !(quality?.allowed_values.includes(option2.value) ?? true);
-    }
-    const select = els11.outputFormat;
-    if (!select) return;
-    for (const option2 of Array.from(select.options)) {
-      const supported = format?.allowed_values.includes(option2.value) ?? ["png", "jpeg", "webp"].includes(option2.value);
-      option2.hidden = !supported;
-      option2.disabled = !supported || state6.mode === "edit" && ["svg", "gif"].includes(option2.value);
-    }
-    if (select.selectedOptions[0]?.disabled) select.value = "png";
-    if (complexity) mountThemedSelect(select);
-    select.closest(".themed-select")?.classList.toggle("hidden", !complexity);
-    els11.outputFormatGroup?.classList.toggle("hidden", complexity);
-    syncThemedSelect(select);
-  }
-
-  // codex_image/webui/frontend/src/background-controls.ts
-  var transparentPreference = false;
-  function setBackgroundControl(value) {
-    const { els: els11 } = getLegacyBridge();
-    const background = value === "transparent" || value === "opaque" ? value : "auto";
-    transparentPreference = background === "transparent";
-    if (els11.background) els11.background.value = background;
-    if (els11.transparentBackground) els11.transparentBackground.checked = background === "transparent";
-  }
-  function updateTransparencyControls() {
-    const { els: els11, state: state6 } = getLegacyBridge();
-    if (!els11.transparentBackground) return;
-    const supported = isGptImageModel(state6.generationCatalog, state6.selectedModelId);
-    const formatSupported = ["png", "webp", "svg"].includes(els11.outputFormat?.value || "png");
-    if (els11.background?.value === "transparent") transparentPreference = true;
-    const enabled = supported && formatSupported && transparentPreference;
-    if (supported && els11.background) {
-      if (enabled) els11.background.value = "transparent";
-      else if (els11.background.value === "transparent") els11.background.value = "auto";
-    }
-    els11.transparentBackground.checked = enabled;
-    els11.transparentBackground.disabled = !supported || !formatSupported;
-    els11.transparentBackgroundField?.classList.toggle("hidden", !supported || gptModelAtLeast26(state6.generationCatalog, state6.selectedModelId) && !formatSupported);
-    const label = document.getElementById("transparentBackgroundLabel");
-    const labelKey = formatSupported ? "output.transparentBackground" : "output.transparencyUnavailable";
-    if (label) {
-      label.dataset.i18n = labelKey;
-      label.textContent = translate(labelKey);
-      label.title = label.textContent;
-    }
-    if (els11.transparentBackgroundField) {
-      els11.transparentBackgroundField.title = formatSupported ? "" : translate("output.transparencyFormat");
-    }
-  }
-
-  // codex_image/webui/frontend/src/output-size-layout.ts
-  function setCustomSizeModeLayout(isCustom) {
-    const { els: els11, state: state6 } = getLegacyBridge();
-    const preset = document.getElementById("presetSizeFields");
-    if (preset) {
-      preset.inert = isCustom;
-      preset.setAttribute("aria-hidden", String(isCustom));
-    }
-    if (els11.customSize) {
-      els11.customSize.inert = !isCustom;
-      els11.customSize.setAttribute("aria-hidden", String(!isCustom));
-    }
-    els11.settingsGrid?.classList.toggle("custom-size-mode", isCustom);
-    state6.customSizeMode = isCustom;
-  }
-
-  // codex_image/webui/frontend/src/aspect-ratio-controls.ts
-  var PREFERRED_RATIO_SLOTS = [
-    ["1:1", "21:9"],
-    ["4:5", "5:4"],
-    ["3:4", "4:3"],
-    ["2:3", "3:2"],
-    ["9:16", "16:9"],
-    ["1:4", "4:1"],
-    ["1:8", "8:1"],
-    ["1:2", "2:1"],
-    ["9:19.5", "19.5:9"],
-    ["9:20", "20:9"]
-  ];
-  function parsedRatio(value) {
-    const match = value.trim().match(/^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/);
-    if (!match) return null;
-    const width = Number(match[1]);
-    const height = Number(match[2]);
-    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return null;
-    return { width, height };
-  }
-  function reciprocal(left, right) {
-    const a = parsedRatio(left);
-    const b = parsedRatio(right);
-    if (!a || !b) return false;
-    return Math.abs(a.width * b.width - a.height * b.height) < 1e-9;
-  }
-  function aspectRatioSlots(values) {
-    const available = new Set(values);
-    const used = /* @__PURE__ */ new Set();
-    const slots = [];
-    PREFERRED_RATIO_SLOTS.forEach((preferred, index) => {
-      const matched = preferred.filter((value) => available.has(value) && !used.has(value));
-      if (!matched.length) return;
-      if (index === 0 && matched.length === 1 && matched[0] === "1:1" && available.has("auto")) {
-        matched.push("auto");
-      }
-      matched.forEach((value) => used.add(value));
-      slots.push({ values: [...matched] });
-    });
-    values.forEach((value) => {
-      if (used.has(value)) return;
-      used.add(value);
-      const pair = values.find((candidate) => !used.has(candidate) && reciprocal(value, candidate));
-      if (pair) used.add(pair);
-      slots.push({ values: pair ? [value, pair] : [value] });
-    });
-    return slots;
-  }
-  function aspectRatioRect(value) {
-    const ratio = parsedRatio(value);
-    if (!ratio) return null;
-    const maximum = 16;
-    const minimum = 2;
-    let width = maximum;
-    let height = maximum;
-    if (ratio.width > ratio.height) height = Math.max(minimum, maximum * ratio.height / ratio.width);
-    else if (ratio.height > ratio.width) width = Math.max(minimum, maximum * ratio.width / ratio.height);
-    return {
-      x: (20 - width) / 2,
-      y: (20 - height) / 2,
-      width,
-      height
-    };
-  }
-  var SVG_NAMESPACE = "http://www.w3.org/2000/svg";
-  function createAspectRatioIcon(value) {
-    const geometry = aspectRatioRect(value);
-    if (!geometry) return null;
-    const svg = document.createElementNS(SVG_NAMESPACE, "svg");
-    svg.classList.add("aspect-ratio-icon");
-    svg.setAttribute("viewBox", "0 0 20 20");
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("focusable", "false");
-    const rect = document.createElementNS(SVG_NAMESPACE, "rect");
-    rect.setAttribute("x", String(geometry.x));
-    rect.setAttribute("y", String(geometry.y));
-    rect.setAttribute("width", String(geometry.width));
-    rect.setAttribute("height", String(geometry.height));
-    rect.setAttribute("rx", "1");
-    rect.setAttribute("fill", "currentColor");
-    rect.setAttribute("stroke", "none");
-    svg.append(rect);
-    return svg;
-  }
-
-  // codex_image/webui/frontend/src/segmented-indicator.ts
-  var HOST_SELECTORS = [
-    ".radio-group:not(.ratio-group):not(.model-parameter-segmented-multiline):not(.model-aspect-ratio-grid)",
-    "#authSourceGroup",
-    "#systemSettingsTabs",
-    ".network-egress-mode-selector",
-    ".history-view-toggle",
-    ".history-sort-toggle"
-  ];
-  var HOST_SELECTOR = HOST_SELECTORS.join(", ");
-  var BUTTON_SELECTOR = ".radio-btn, .auth-source-button, .system-settings-tab, .network-egress-mode-button, .history-view-button, .history-sort-button";
-  var INDICATOR_CLASS = "segmented-indicator";
-  var HOST_CLASS = "segmented-indicator-host";
-  var READY_CLASS = "segmented-indicator-ready";
-  var initializedHosts = /* @__PURE__ */ new WeakSet();
-  var scheduledFrames = /* @__PURE__ */ new WeakMap();
-  var segmentedIndicatorsInitialized = false;
-  var resizeObserver = null;
-  function activeSegment(host) {
-    return host.querySelector(".radio-btn.active, .auth-source-button.active, .system-settings-tab.active, .network-egress-mode-button.active, .history-view-button.active, .history-sort-button.active");
-  }
-  function ensureIndicator(host) {
-    const existing = Array.from(host.children).find((child) => child.classList.contains(INDICATOR_CLASS));
-    if (existing instanceof HTMLElement) return existing;
-    const indicator = document.createElement("span");
-    indicator.className = INDICATOR_CLASS;
-    indicator.setAttribute("aria-hidden", "true");
-    host.insertBefore(indicator, host.firstElementChild);
-    return indicator;
-  }
-  function updateIndicator(host) {
-    scheduledFrames.delete(host);
-    if (!host.isConnected) return false;
-    const indicator = ensureIndicator(host);
-    const active = activeSegment(host);
-    if (!active) {
-      host.classList.remove(READY_CLASS);
-      indicator.style.setProperty("--segmented-indicator-opacity", "0");
-      return false;
-    }
-    const hostRect = host.getBoundingClientRect();
-    const activeRect = active.getBoundingClientRect();
-    if (hostRect.width <= 0 || hostRect.height <= 0 || activeRect.width <= 0 || activeRect.height <= 0) {
-      host.classList.remove(READY_CLASS);
-      indicator.style.setProperty("--segmented-indicator-opacity", "0");
-      return false;
-    }
-    const hostStyle = window.getComputedStyle(host);
-    const borderLeft = Number.parseFloat(hostStyle.borderLeftWidth) || 0;
-    const borderTop = Number.parseFloat(hostStyle.borderTopWidth) || 0;
-    indicator.style.setProperty("--segmented-indicator-x", `${activeRect.left - hostRect.left - borderLeft}px`);
-    indicator.style.setProperty("--segmented-indicator-y", `${activeRect.top - hostRect.top - borderTop}px`);
-    indicator.style.setProperty("--segmented-indicator-width", `${activeRect.width}px`);
-    indicator.style.setProperty("--segmented-indicator-height", `${activeRect.height}px`);
-    indicator.style.setProperty("--segmented-indicator-opacity", "1");
-    return true;
-  }
-  function commitIndicatorUpdate(host) {
-    if (updateIndicator(host)) host.classList.add(READY_CLASS);
-  }
-  function scheduleIndicatorUpdate(host) {
-    if (scheduledFrames.has(host)) return;
-    scheduledFrames.set(host, window.requestAnimationFrame(() => commitIndicatorUpdate(host)));
-  }
-  function watchButtonClassChanges(host) {
-    const observer = new MutationObserver(() => scheduleIndicatorUpdate(host));
-    host.querySelectorAll(BUTTON_SELECTOR).forEach((button) => {
-      observer.observe(button, { attributes: true, attributeFilter: ["class"] });
-    });
-  }
-  function initHost(host) {
-    if (initializedHosts.has(host)) return false;
-    initializedHosts.add(host);
-    host.classList.add(HOST_CLASS);
-    ensureIndicator(host);
-    host.addEventListener("click", () => scheduleIndicatorUpdate(host));
-    watchButtonClassChanges(host);
-    if ("ResizeObserver" in window) {
-      resizeObserver || (resizeObserver = new ResizeObserver((entries) => {
-        entries.forEach((entry) => scheduleIndicatorUpdate(entry.target));
-      }));
-      resizeObserver.observe(host);
-    }
-    commitIndicatorUpdate(host);
-    return true;
-  }
-  function refreshSegmentedIndicators() {
-    document.querySelectorAll(HOST_SELECTOR).forEach((host) => {
-      if (!initHost(host)) scheduleIndicatorUpdate(host);
-    });
-  }
-  function initSegmentedIndicatorFeature() {
-    if (segmentedIndicatorsInitialized) return;
-    segmentedIndicatorsInitialized = true;
-    document.querySelectorAll(HOST_SELECTOR).forEach(initHost);
-    window.addEventListener("resize", refreshSegmentedIndicators, { passive: true });
-    document.fonts?.ready?.then(refreshSegmentedIndicators).catch(() => {
-    });
-  }
-
-  // codex_image/webui/frontend/src/model-parameters.ts
-  function cloneValue(value) {
-    if (Array.isArray(value)) return value.map(cloneValue);
-    if (value && typeof value === "object") {
-      return Object.fromEntries(Object.entries(value).map(([key2, item]) => [key2, cloneValue(item)]));
-    }
-    return value;
-  }
-  function gptSizeValid(value, animation = false) {
-    if (typeof value !== "string") return false;
-    const match = value.match(/^(\d+)x(\d+)$/i);
-    if (!match) return false;
-    const width = Number(match[1]);
-    const height = Number(match[2]);
-    if (!Number.isInteger(width) || !Number.isInteger(height)) return false;
-    if (width < 16 || width > 3840 || height < 16 || height > 3840) return false;
-    if (width % 16 !== 0 || height % 16 !== 0) return false;
-    if (animation) return true;
-    if (Math.max(width, height) / Math.min(width, height) > 3) return false;
-    const pixels = width * height;
-    return pixels >= 655360 && pixels <= 8294400;
-  }
-  function parameterValueValid(definition, value) {
-    if (definition.id === "canvas.size" && definition.allowed_values.length === 0) {
-      return gptSizeValid(value);
-    }
-    const typeValid = definition.value_type === "string" ? typeof value === "string" : definition.value_type === "integer" ? typeof value === "number" && Number.isInteger(value) : definition.value_type === "boolean" ? typeof value === "boolean" : definition.value_type === "object" ? Boolean(value) && typeof value === "object" && !Array.isArray(value) : false;
-    if (!typeValid) return false;
-    if (definition.object_choices?.length && value && typeof value === "object" && !Array.isArray(value)) {
-      const choices = new Map(definition.object_choices.map((row) => [row.key, row]));
-      for (const [key2, item] of Object.entries(value)) {
-        const row = choices.get(key2);
-        if (row && (typeof item !== "string" || !row.allowed_values.includes(item))) return false;
-      }
-    }
-    if (definition.allowed_values.length && !definition.allowed_values.includes(value)) return false;
-    if (typeof value === "number") {
-      if (definition.minimum !== null && value < definition.minimum) return false;
-      if (definition.maximum !== null && value > definition.maximum) return false;
-      if (definition.step !== null) {
-        const base = definition.minimum ?? 0;
-        const quotient = (value - base) / definition.step;
-        if (Math.abs(quotient - Math.round(quotient)) > 1e-9) return false;
-      }
-    }
-    return true;
-  }
-  function modelParameterValueValid(model, definition, value, values) {
-    const image26 = model.family_id === "gpt-image" && model.parameters.some((parameter) => parameter.id === "gpt.complexity");
-    if (definition.id === "canvas.size" && image26 && values["output.format"] === "gif") {
-      return gptSizeValid(value, true);
-    }
-    return parameterValueValid(definition, value);
-  }
-  function nextObjectChoiceValue(definition, value, key2, next) {
-    const row = definition.object_choices?.find((item) => item.key === key2);
-    if (!row || !row.allowed_values.includes(next)) return { ...value };
-    const updated = { ...value };
-    if (next === row.default) delete updated[key2];
-    else updated[key2] = next;
-    return updated;
-  }
-  function managedPresetKeys(definition) {
-    return new Set(definition.object_presets?.flatMap((preset) => Object.keys(preset.value)) || []);
-  }
-  function matchingObjectPreset(definition, value) {
-    const presets = definition.object_presets || [];
-    const managedKeys = managedPresetKeys(definition);
-    const presentManagedKeys = [...managedKeys].filter((key2) => key2 in value);
-    if (presentManagedKeys.length === 0) {
-      return presets.find((preset) => preset.matches_empty) || null;
-    }
-    return presets.find((preset) => [...managedKeys].every((key2) => key2 in value && key2 in preset.value && value[key2] === preset.value[key2])) || null;
-  }
-  function nextObjectPresetValue(definition, value, preset) {
-    if (!definition.object_presets?.some((item) => item.id === preset.id)) return { ...value };
-    const updated = { ...value };
-    managedPresetKeys(definition).forEach((key2) => delete updated[key2]);
-    Object.assign(updated, cloneValue(preset.value));
-    return updated;
-  }
-  function conditionMatches(condition, values) {
-    const actual = values[condition.parameter_id];
-    if (condition.operator === "equals") return actual === condition.value;
-    if (condition.operator === "not_equals") return actual !== condition.value;
-    return Array.isArray(condition.value) && condition.value.includes(actual);
-  }
-  function initializeParameterDraft(model, previous = {}) {
-    const values = {};
-    const defaulted = [];
-    const definitions = new Map(model.parameters.map((definition) => [definition.id, definition]));
-    for (const definition of model.parameters) {
-      if (!(definition.id in previous)) {
-        values[definition.id] = cloneValue(definition.default);
-        continue;
-      }
-      const prior = previous[definition.id];
-      if (modelParameterValueValid(model, definition, prior, previous)) {
-        values[definition.id] = cloneValue(prior);
-      } else {
-        const replacement = cloneValue(definition.default);
-        values[definition.id] = replacement;
-        defaulted.push({ id: definition.id, previous: cloneValue(prior), replacement: cloneValue(replacement) });
-      }
-    }
-    const dropped = Object.entries(previous).filter(([id]) => !definitions.has(id)).map(([id, prior]) => ({ id, previous: cloneValue(prior) }));
-    return { values, defaulted, dropped };
-  }
-  function parameterAffectsVisibility(model, parameterId) {
-    return model.parameters.some((definition) => definition.visible_when.some(
-      (condition) => condition.parameter_id === parameterId
-    ));
-  }
-  function fieldShell(definition) {
-    const field = document.createElement("div");
-    field.className = `field model-parameter-field${definition.full_width ? " full-width" : ""}`;
-    field.dataset.parameterId = definition.id;
-    const label = document.createElement("span");
-    label.className = "model-parameter-label";
-    label.textContent = translate(definition.label_key);
-    label.classList.toggle("output-label-pair", /^\p{Script=Han}{2}$/u.test(label.textContent));
-    field.append(label);
-    return field;
-  }
-  function setReadOnly(control, readOnly) {
-    if (!readOnly) return;
-    control.disabled = true;
-    control.tabIndex = -1;
-    control.setAttribute("aria-readonly", "true");
-  }
-  function interactiveModel(context) {
-    if (context.readOnly) return context.model;
-    const { state: state6 } = getLegacyBridge();
-    return state6.generationCatalog?.models.find((model) => model.id === state6.selectedModelId) || context.model;
-  }
-  function commitValue(context, definition, value, rerender = false) {
-    if (context.readOnly) return;
-    const model = interactiveModel(context);
-    const currentDefinition = model.parameters.find((item) => item.id === definition.id);
-    if (!currentDefinition) return;
-    setParameterValue(model.id, currentDefinition.id, value);
-    if (rerender) renderModelParameters(model, { readOnly: false });
-  }
-  function renderSelect(definition, value, context) {
-    const field = fieldShell(definition);
-    const select = document.createElement("select");
-    select.className = "control";
-    select.setAttribute("aria-label", translate(definition.label_key));
-    definition.allowed_values.forEach((allowed) => {
-      const option2 = document.createElement("option");
-      option2.value = String(allowed);
-      option2.textContent = String(allowed);
-      select.append(option2);
-    });
-    select.value = String(value);
-    setReadOnly(select, context.readOnly);
-    select.addEventListener("change", () => commitValue(
-      context,
-      definition,
-      select.value,
-      parameterAffectsVisibility(interactiveModel(context), definition.id)
-    ));
-    field.append(select);
-    return field;
-  }
-  function renderSegmented(definition, value, context) {
-    const field = fieldShell(definition);
-    if (definition.allowed_values.length === 1) {
-      const staticValue = document.createElement("div");
-      staticValue.className = "control model-parameter-static-value";
-      staticValue.textContent = String(definition.allowed_values[0]);
-      staticValue.setAttribute("aria-label", translate(definition.label_key));
-      field.append(staticValue);
-      return field;
-    }
-    const group = document.createElement("div");
-    const multiline = definition.allowed_values.length > 4;
-    group.className = `radio-group model-parameter-segmented${multiline ? " model-parameter-segmented-multiline" : ""}`;
-    group.setAttribute("role", "group");
-    group.setAttribute("aria-label", translate(definition.label_key));
-    definition.allowed_values.forEach((allowed) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = `radio-btn${allowed === value ? " active" : ""}`;
-      button.textContent = String(allowed);
-      button.disabled = context.readOnly;
-      button.tabIndex = context.readOnly ? -1 : 0;
-      button.setAttribute("aria-pressed", allowed === value ? "true" : "false");
-      button.addEventListener("click", () => {
-        if (context.readOnly || button.classList.contains("active")) return;
-        group.querySelectorAll(".radio-btn").forEach((item) => {
-          const active = item === button;
-          item.classList.toggle("active", active);
-          item.setAttribute("aria-pressed", active ? "true" : "false");
-        });
-        commitValue(
-          context,
-          definition,
-          allowed,
-          parameterAffectsVisibility(interactiveModel(context), definition.id)
-        );
-        refreshSegmentedIndicators();
-      });
-      group.append(button);
-    });
-    field.append(group);
-    return field;
-  }
-  function renderBooleanSegmented(definition, value, context) {
-    const field = fieldShell(definition);
-    const group = document.createElement("div");
-    group.className = "radio-group model-parameter-segmented model-parameter-boolean-segmented";
-    group.setAttribute("role", "group");
-    group.setAttribute("aria-label", translate(definition.label_key));
-    const choices = [
-      { value: false, label: translate("output.lock.disabled") },
-      { value: true, label: translate("output.lock.enabled") }
-    ];
-    choices.forEach((choice) => {
-      const button = document.createElement("button");
-      const active = choice.value === Boolean(value);
-      button.type = "button";
-      button.className = `radio-btn${active ? " active" : ""}`;
-      button.textContent = choice.label;
-      button.disabled = context.readOnly;
-      button.tabIndex = context.readOnly ? -1 : 0;
-      button.setAttribute("aria-pressed", active ? "true" : "false");
-      button.addEventListener("click", () => {
-        if (context.readOnly || button.classList.contains("active")) return;
-        group.querySelectorAll(".radio-btn").forEach((item) => {
-          const isActive = item === button;
-          item.classList.toggle("active", isActive);
-          item.setAttribute("aria-pressed", isActive ? "true" : "false");
-        });
-        commitValue(
-          context,
-          definition,
-          choice.value,
-          parameterAffectsVisibility(interactiveModel(context), definition.id)
-        );
-        refreshSegmentedIndicators();
-      });
-      group.append(button);
-    });
-    field.append(group);
-    return field;
-  }
-  function renderToggle(definition, value, context) {
-    const field = fieldShell(definition);
-    const label = document.createElement("label");
-    label.className = "web-search-toggle model-parameter-toggle";
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.checked = Boolean(value);
-    input.setAttribute("aria-label", translate(definition.label_key));
-    setReadOnly(input, context.readOnly);
-    const track = document.createElement("span");
-    track.className = "web-search-toggle-track";
-    track.setAttribute("aria-hidden", "true");
-    const text = document.createElement("span");
-    text.className = "web-search-toggle-text";
-    text.textContent = translate(input.checked ? "output.lock.enabled" : "output.lock.disabled");
-    input.addEventListener("change", () => {
-      text.textContent = translate(input.checked ? "output.lock.enabled" : "output.lock.disabled");
-      commitValue(
-        context,
-        definition,
-        input.checked,
-        parameterAffectsVisibility(interactiveModel(context), definition.id)
-      );
-    });
-    label.append(input, track, text);
-    field.append(label);
-    return field;
-  }
-  function renderNumeric(definition, value, context, slider) {
-    const field = fieldShell(definition);
-    const input = document.createElement("input");
-    input.className = slider ? "slider" : "control";
-    input.type = slider ? "range" : "number";
-    input.value = String(value);
-    input.setAttribute("aria-label", translate(definition.label_key));
-    if (definition.minimum !== null) input.min = String(definition.minimum);
-    if (definition.maximum !== null) input.max = String(definition.maximum);
-    if (definition.step !== null) input.step = String(definition.step);
-    setReadOnly(input, context.readOnly);
-    const output = document.createElement("output");
-    output.className = "model-parameter-number-value";
-    output.textContent = String(value);
-    const error = document.createElement("span");
-    error.className = "model-parameter-error hidden";
-    error.setAttribute("role", "alert");
-    input.addEventListener("input", () => {
-      const next = Number(input.value);
-      output.textContent = input.value;
-      const message = parameterValueValid(definition, next) ? "" : translate("modelParameters.invalidValue");
-      error.textContent = message;
-      error.classList.toggle("hidden", !message);
-      setValidationError(interactiveModel(context).id, definition.id, message);
-      if (!message) commitValue(context, definition, next);
-    });
-    if (slider) field.append(input, output, error);
-    else field.append(input, error);
-    return field;
-  }
-  function renderSlider(definition, value, context) {
-    return renderNumeric(definition, value, context, true);
-  }
-  function renderNumber(definition, value, context) {
-    return renderNumeric(definition, value, context, false);
-  }
-  function setValidationError(modelId, parameterId, message) {
-    const { state: state6, els: els11 } = getLegacyBridge();
-    const errors = state6.parameterValidationErrorsByModel[modelId] || {};
-    if (message) errors[parameterId] = message;
-    else delete errors[parameterId];
-    state6.parameterValidationErrorsByModel[modelId] = errors;
-    if (els11.runButton) els11.runButton.disabled = !state6.authAvailable || Object.keys(errors).length > 0;
-  }
-  function renderText(definition, value, context) {
-    const field = fieldShell(definition);
-    const input = definition.value_type === "object" ? document.createElement("textarea") : document.createElement("input");
-    input.className = "control model-parameter-text";
-    input.setAttribute("aria-label", translate(definition.label_key));
-    if (input instanceof HTMLTextAreaElement) {
-      input.rows = 4;
-      input.value = JSON.stringify(value, null, 2);
-    } else {
-      input.type = "text";
-      input.value = String(value);
-    }
-    setReadOnly(input, context.readOnly);
-    const error = document.createElement("span");
-    error.className = "model-parameter-error hidden";
-    error.setAttribute("role", "alert");
-    const handle = () => {
-      if (context.readOnly) return;
-      if (definition.value_type !== "object") {
-        const message2 = parameterValueValid(definition, input.value) ? "" : translate("modelParameters.invalidValue");
-        error.textContent = message2;
-        error.classList.toggle("hidden", !message2);
-        setValidationError(interactiveModel(context).id, definition.id, message2);
-        if (!message2) commitValue(context, definition, input.value);
-        return;
-      }
-      let parsed;
-      let message = "";
-      try {
-        parsed = JSON.parse(input.value);
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) message = translate("modelParameters.objectRequired");
-      } catch {
-        message = translate("modelParameters.invalidJson");
-      }
-      error.textContent = message;
-      error.classList.toggle("hidden", !message);
-      setValidationError(interactiveModel(context).id, definition.id, message);
-      if (!message) commitValue(context, definition, parsed);
-    };
-    input.addEventListener("input", handle);
-    input.addEventListener("blur", handle);
-    field.append(input, error);
-    return field;
-  }
-  function renderNotice(definition, value, _context) {
-    const notice = document.createElement("p");
-    notice.className = `model-parameter-notice${definition.full_width ? " full-width" : ""}`;
-    notice.dataset.parameterId = definition.id;
-    notice.textContent = String(value || translate(definition.label_key));
-    return notice;
-  }
-  function renderChoiceGrid(definition, value, context) {
-    const field = fieldShell(definition);
-    field.classList.add("model-parameter-choice-grid");
-    const current = value && typeof value === "object" && !Array.isArray(value) ? value : {};
-    definition.object_choices?.forEach((row) => {
-      const choiceRow = document.createElement("div");
-      choiceRow.className = "model-parameter-choice-row";
-      const label = document.createElement("span");
-      label.className = "model-parameter-choice-label";
-      label.textContent = translate(row.label_key);
-      const group = document.createElement("div");
-      group.className = "radio-group model-parameter-choice-options model-parameter-segmented-multiline";
-      group.setAttribute("role", "group");
-      group.setAttribute("aria-label", translate(row.label_key));
-      const selected = typeof current[row.key] === "string" ? String(current[row.key]) : row.default;
-      row.allowed_values.forEach((allowed, index) => {
-        const button = document.createElement("button");
-        const active = selected === allowed;
-        button.type = "button";
-        button.className = `radio-btn${active ? " active" : ""}`;
-        button.textContent = translate(row.label_keys[index] || row.label_key);
-        button.title = allowed;
-        button.disabled = context.readOnly;
-        button.tabIndex = context.readOnly ? -1 : 0;
-        button.setAttribute("aria-pressed", active ? "true" : "false");
-        button.addEventListener("click", () => {
-          if (context.readOnly || button.classList.contains("active")) return;
-          group.querySelectorAll(".radio-btn").forEach((item) => {
-            const isActive = item === button;
-            item.classList.toggle("active", isActive);
-            item.setAttribute("aria-pressed", isActive ? "true" : "false");
-          });
-          const nextValue = nextObjectChoiceValue(definition, current, row.key, allowed);
-          Object.keys(current).forEach((key2) => delete current[key2]);
-          Object.assign(current, nextValue);
-          commitValue(context, definition, nextValue);
-        });
-        group.append(button);
-      });
-      choiceRow.append(label, group);
-      field.append(choiceRow);
-    });
-    return field;
-  }
-  function renderObjectPresets(definition, value, context) {
-    const field = fieldShell(definition);
-    const group = document.createElement("div");
-    group.className = "radio-group model-parameter-object-presets";
-    group.setAttribute("role", "group");
-    group.setAttribute("aria-label", translate(definition.label_key));
-    let current = value && typeof value === "object" && !Array.isArray(value) ? { ...value } : {};
-    const selected = matchingObjectPreset(definition, current);
-    definition.object_presets?.forEach((preset) => {
-      const button = document.createElement("button");
-      const active = selected?.id === preset.id;
-      button.type = "button";
-      button.className = `radio-btn${active ? " active" : ""}`;
-      button.textContent = translate(preset.label_key);
-      button.disabled = context.readOnly;
-      button.tabIndex = context.readOnly ? -1 : 0;
-      button.setAttribute("aria-pressed", active ? "true" : "false");
-      button.addEventListener("click", () => {
-        if (context.readOnly || button.classList.contains("active")) return;
-        group.querySelectorAll(".radio-btn").forEach((item) => {
-          const isActive = item === button;
-          item.classList.toggle("active", isActive);
-          item.setAttribute("aria-pressed", isActive ? "true" : "false");
-        });
-        current = nextObjectPresetValue(definition, current, preset);
-        commitValue(context, definition, current);
-        refreshSegmentedIndicators();
-      });
-      group.append(button);
-    });
-    field.append(group);
-    return field;
-  }
-  function renderAspectRatioGrid(definition, value, context) {
-    const field = fieldShell(definition);
-    const group = document.createElement("div");
-    group.className = "radio-group model-aspect-ratio-grid";
-    group.setAttribute("role", "group");
-    group.setAttribute("aria-label", translate(definition.label_key));
-    aspectRatioSlots(definition.allowed_values.map(String)).forEach((ratioSlot) => {
-      const slot = document.createElement("div");
-      slot.className = "aspect-ratio-slot";
-      ratioSlot.values.forEach((allowed) => {
-        const button = document.createElement("button");
-        const active = allowed === value;
-        button.type = "button";
-        button.className = `radio-btn${active ? " active" : ""}`;
-        button.dataset.val = allowed;
-        button.disabled = context.readOnly;
-        button.tabIndex = context.readOnly ? -1 : 0;
-        button.setAttribute("aria-pressed", active ? "true" : "false");
-        const icon2 = createAspectRatioIcon(allowed);
-        const label = document.createElement("span");
-        label.className = "aspect-ratio-label";
-        label.textContent = allowed;
-        if (icon2) button.append(icon2, label);
-        else {
-          button.classList.add("aspect-ratio-no-icon");
-          button.append(label);
-        }
-        button.addEventListener("click", () => {
-          if (context.readOnly || button.classList.contains("active")) return;
-          group.querySelectorAll(".radio-btn").forEach((item) => {
-            const isActive = item === button;
-            item.classList.toggle("active", isActive);
-            item.setAttribute("aria-pressed", isActive ? "true" : "false");
-          });
-          commitValue(context, definition, allowed);
-        });
-        slot.append(button);
-      });
-      group.append(slot);
-    });
-    field.append(group);
-    return field;
-  }
-  var PARAMETER_RENDERERS = {
-    select: renderSelect,
-    segmented: renderSegmented,
-    boolean_segmented: renderBooleanSegmented,
-    toggle: renderToggle,
-    slider: renderSlider,
-    number: renderNumber,
-    text: renderText,
-    notice: renderNotice,
-    choice_grid: renderChoiceGrid,
-    object_presets: renderObjectPresets,
-    aspect_ratio_grid: renderAspectRatioGrid
-  };
-  function advancedParametersAreExpanded(_model, readOnly) {
-    return readOnly;
-  }
-  function legacyParameterVisibility(catalog, modelId, sizeMode) {
-    const legacyGpt = isGptImageModel(catalog, modelId);
-    return {
-      legacyGpt,
-      customSize: legacyGpt && sizeMode === "custom"
-    };
-  }
-  function parameterTranslations(definition) {
-    return [
-      translate(definition.label_key),
-      ...(definition.object_choices || []).flatMap((choice) => [
-        translate(choice.label_key),
-        ...choice.label_keys.map((key2) => translate(key2))
-      ]),
-      ...(definition.object_presets || []).map((preset) => translate(preset.label_key))
-    ];
-  }
-  function parameterRenderFingerprint(definition, value, readOnly) {
-    return JSON.stringify([definition, value, readOnly, parameterTranslations(definition)]);
-  }
-  function resolvedParameterValues(model, values) {
-    return Object.fromEntries(model.parameters.map((definition) => [
-      definition.id,
-      modelParameterValueValid(model, definition, values[definition.id], values) ? values[definition.id] : cloneValue(definition.default)
-    ]));
-  }
-  function visibleParameterDefinitions(model, values, operation) {
-    return model.parameters.filter((definition) => definition.operations.includes(operation)).filter((definition) => definition.visible_when.every((condition) => conditionMatches(condition, values)));
-  }
-  function renderParameterDefinitionsInto(root, model, values, options) {
-    const operation = options.operation || "generate";
-    const resolvedValues = resolvedParameterValues(model, values);
-    root.replaceChildren();
-    const context = { readOnly: options.readOnly, model, values: resolvedValues, root };
-    const visibleDefinitions = visibleParameterDefinitions(model, resolvedValues, operation);
-    visibleDefinitions.filter((definition) => definition.group !== "advanced").forEach((definition) => root.append(PARAMETER_RENDERERS[definition.control](definition, resolvedValues[definition.id], context)));
-    const advancedDefinitions = visibleDefinitions.filter((definition) => definition.group === "advanced");
-    if (advancedDefinitions.length) {
-      const content = document.createElement("div");
-      content.className = "model-parameter-advanced-grid";
-      advancedDefinitions.forEach((definition) => content.append(
-        PARAMETER_RENDERERS[definition.control](definition, resolvedValues[definition.id], context)
-      ));
-      if (advancedParametersAreExpanded(model, options.readOnly)) {
-        content.classList.add("model-parameter-advanced-grid-expanded", "full-width");
-        root.append(content);
-      } else {
-        const details2 = document.createElement("details");
-        details2.className = "model-parameter-advanced full-width";
-        const summary = document.createElement("summary");
-        summary.textContent = translate("apiSettings.advancedSettings");
-        details2.append(summary, content);
-        root.append(details2);
-      }
-    }
-    refreshSegmentedIndicators();
-  }
-  function renderInteractiveParameterDefinitionsInto(root, model, values, operation) {
-    const resolvedValues = resolvedParameterValues(model, values);
-    const visibleDefinitions = visibleParameterDefinitions(model, resolvedValues, operation);
-    if (visibleDefinitions.some((definition) => definition.group === "advanced")) {
-      const wasOpen = root.querySelector("details.model-parameter-advanced")?.open;
-      renderParameterDefinitionsInto(root, model, values, { readOnly: false, operation });
-      const disclosure = root.querySelector("details.model-parameter-advanced");
-      if (disclosure && wasOpen) disclosure.open = true;
-      return;
-    }
-    const context = { readOnly: false, model, values: resolvedValues, root };
-    const existingFields = new Map(Array.from(root.children).flatMap((child) => {
-      const parameterId = child.dataset.parameterId;
-      return parameterId ? [[parameterId, child]] : [];
-    }));
-    const fields = visibleDefinitions.map((definition) => {
-      const fingerprint = parameterRenderFingerprint(definition, resolvedValues[definition.id], false);
-      const existingField = existingFields.get(definition.id);
-      if (existingField?.dataset.renderFingerprint === fingerprint) return existingField;
-      const field = PARAMETER_RENDERERS[definition.control](definition, resolvedValues[definition.id], context);
-      field.dataset.renderFingerprint = fingerprint;
-      return field;
-    });
-    root.replaceChildren(...fields);
-    refreshSegmentedIndicators();
-  }
-  function ensureModelDraft(model) {
-    const { state: state6 } = getLegacyBridge();
-    const previous = state6.parameterDraftsByModel[model.id] || {};
-    const report = initializeParameterDraft(model, previous);
-    state6.parameterDraftsByModel[model.id] = report.values;
-    state6.parameterDraftVersionsByModel[model.id] = model.version;
-    return report;
-  }
-  function renderModelParameters(model, options = { readOnly: false }) {
-    const { state: state6, els: els11 } = getLegacyBridge();
-    const root = options.root || els11.modelParameterGrid;
-    if (!root) return;
-    if (options.readOnly) {
-      renderParameterDefinitionsInto(root, model, options.values || {}, { readOnly: true, operation: state6.mode });
-      return;
-    }
-    ensureModelDraft(model);
-    syncGptModelControls(model);
-    const visibility = legacyParameterVisibility(state6.generationCatalog, model.id, els11.size?.value);
-    const legacyGpt = visibility.legacyGpt;
-    state6.customSizeTransitionSeq += 1;
-    state6.customSizeMode = visibility.customSize;
-    const legacyElements = [
-      document.getElementById("outputSizeSettings"),
-      document.getElementById("outputFileSettings"),
-      els11.sizeModeGroup?.closest(".custom-size-control"),
-      els11.orientation?.closest(".orientation-field"),
-      els11.resolution?.closest(".resolution-field"),
-      els11.ratio?.closest(".ratio-field"),
-      els11.quality?.closest(".quantity-quality-row"),
-      els11.outputFormatField,
-      els11.moderation?.closest(".moderation-field")
-    ].filter(Boolean);
-    legacyElements.forEach((element) => {
-      element.classList.toggle("hidden", !legacyGpt);
-    });
-    setCustomSizeModeLayout(visibility.customSize);
-    els11.webSearchField?.classList.toggle("hidden", !legacyGpt);
-    els11.transparentBackgroundField?.classList.toggle("hidden", !legacyGpt);
-    root.classList.toggle("hidden", legacyGpt);
-    if (legacyGpt) root.replaceChildren();
-    else renderInteractiveParameterDefinitionsInto(
-      root,
-      model,
-      state6.parameterDraftsByModel[model.id] || {},
-      state6.mode
-    );
-  }
-  function setParameterValue(modelId, parameterId, value) {
-    const { state: state6 } = getLegacyBridge();
-    const model = state6.generationCatalog?.models.find((item) => item.id === modelId);
-    const definition = model?.parameters.find((item) => item.id === parameterId);
-    if (!model || !definition || !modelParameterValueValid(model, definition, value, state6.parameterDraftsByModel[modelId] || {})) return;
-    state6.parameterDraftsByModel[modelId] = {
-      ...state6.parameterDraftsByModel[modelId] || {},
-      [parameterId]: cloneValue(value)
-    };
-    if (definition.scope === "application") {
-      state6.generationCatalog?.models.forEach((item) => {
-        if (item.parameters.some((parameter) => parameter.id === parameterId)) {
-          state6.parameterDraftsByModel[item.id] = {
-            ...state6.parameterDraftsByModel[item.id] || {},
-            [parameterId]: cloneValue(value)
-          };
-        }
-      });
-    }
-    getLegacyBridge().methods.persistModelSelection?.();
-    getLegacyBridge().methods.updateRequestPreview?.();
-  }
-  function renderCurrentModelParameters() {
-    const { state: state6 } = getLegacyBridge();
-    const model = state6.generationCatalog?.models.find((item) => item.id === state6.selectedModelId);
-    if (model) renderModelParameters(model, { readOnly: false });
-  }
-
-  // codex_image/webui/frontend/src/model-parameter-drafts.ts
-  function cloneValue2(value) {
-    if (Array.isArray(value)) return value.map(cloneValue2);
-    if (value && typeof value === "object") {
-      return Object.fromEntries(Object.entries(value).map(([key2, item]) => [key2, cloneValue2(item)]));
-    }
-    return value;
-  }
-  function canonicalControlValues(taskParams, protocolProfile) {
-    const format = String(taskParams.output_format || "png");
-    const values = {
-      "canvas.size": taskParams.size,
-      "canvas.aspect_ratio": taskParams.ratio,
-      "canvas.resolution": taskParams.resolution,
-      "gpt.quality": taskParams.quality,
-      "gpt.complexity": taskParams.complexity,
-      "gpt.background": taskParams.background ?? "auto",
-      "output.format": format,
-      "gpt.moderation": taskParams.moderation,
-      "gpt.web_search": protocolProfile.endsWith("_responses") && Boolean(taskParams.web_search),
-      "output.count": taskParams.n
-    };
-    if (format === "gif") {
-      values["gpt.frame_count"] = taskParams.frame_count;
-      values["gpt.frame_duration_ms"] = taskParams.frame_duration_ms;
-    }
-    if (format === "jpeg" || format === "webp") {
-      values["gpt.output_compression"] = taskParams.output_compression;
-    }
-    return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== void 0 && value !== null));
-  }
-  function parameterValueValid2(parameter, value) {
-    const typeValid = parameter.value_type === "string" ? typeof value === "string" : parameter.value_type === "integer" ? typeof value === "number" && Number.isInteger(value) : parameter.value_type === "boolean" ? typeof value === "boolean" : parameter.value_type === "object" ? Boolean(value) && typeof value === "object" && !Array.isArray(value) : false;
-    if (!typeValid) return false;
-    if (parameter.allowed_values.length && !parameter.allowed_values.includes(value)) return false;
-    if (typeof value === "number") {
-      if (parameter.minimum !== null && value < parameter.minimum) return false;
-      if (parameter.maximum !== null && value > parameter.maximum) return false;
-      if (parameter.step !== null) {
-        const base = parameter.minimum ?? 0;
-        const quotient = (value - base) / parameter.step;
-        if (Math.abs(quotient - Math.round(quotient)) > 1e-9) return false;
-      }
-    }
-    return true;
-  }
-  function migratePortableModelDraft(sourceModel, targetModel, sourceDraft, targetDraft) {
-    const sourceIds = new Set(sourceModel.parameters.map((definition) => definition.id));
-    return Object.fromEntries(targetModel.parameters.map((definition) => {
-      if (sourceIds.has(definition.id)) {
-        const sourceValue = sourceDraft[definition.id];
-        return [definition.id, cloneValue2(
-          parameterValueValid2(definition, sourceValue) ? sourceValue : definition.default
-        )];
-      }
-      const targetValue = targetDraft[definition.id];
-      return [definition.id, cloneValue2(
-        parameterValueValid2(definition, targetValue) ? targetValue : definition.default
-      )];
-    }));
-  }
-  function saveCurrentModelParameterDraft() {
-    const { state: state6, methods } = getLegacyBridge();
-    const model = state6.generationCatalog?.models.find((item) => item.id === state6.selectedModelId);
-    if (!model || typeof methods.currentTaskParams !== "function") return;
-    if (!isGptImageModel(state6.generationCatalog, model.id)) {
-      methods.persistModelSelection?.();
-      return;
-    }
-    const values = canonicalControlValues(methods.currentTaskParams(), selectedProviderBinding()?.protocol_profile || "");
-    const allowed = new Set(model.parameters.map((parameter) => parameter.id));
-    state6.parameterDraftsByModel[model.id] = {
-      ...state6.parameterDraftsByModel[model.id] || {},
-      ...Object.fromEntries(Object.entries(values).filter(([id]) => allowed.has(id)))
-    };
-    methods.persistModelSelection?.();
-  }
-  function restoreCurrentModelParameterDraft() {
-    const { state: state6, els: els11, methods } = getLegacyBridge();
-    const modelId = state6.selectedModelId || "";
-    const model = state6.generationCatalog?.models.find((item) => item.id === modelId);
-    if (!model) return;
-    if (!isGptImageModel(state6.generationCatalog, model.id)) {
-      renderCurrentModelParameters();
-      return;
-    }
-    syncGptModelControls(model);
-    const draft = {
-      ...Object.fromEntries(model.parameters.map((parameter) => [parameter.id, parameter.default])),
-      ...state6.parameterDraftsByModel[modelId] || {}
-    };
-    if (typeof draft["canvas.resolution"] === "string" && els11.resolution) els11.resolution.value = draft["canvas.resolution"];
-    if (typeof draft["canvas.aspect_ratio"] === "string" && els11.ratio) els11.ratio.value = draft["canvas.aspect_ratio"];
-    if ((draft["canvas.resolution"] || draft["canvas.aspect_ratio"]) && typeof methods.updateSizeFromPreset === "function") {
-      methods.updateSizeFromPreset();
-    }
-    if (typeof draft["canvas.size"] === "string") methods.syncSizeControlsFromSize?.(draft["canvas.size"]);
-    if (typeof draft["gpt.quality"] === "string" && els11.quality) els11.quality.value = draft["gpt.quality"];
-    if (typeof draft["output.format"] === "string" && els11.outputFormat) els11.outputFormat.value = draft["output.format"];
-    if (els11.outputFormat?.selectedOptions?.[0]?.disabled) els11.outputFormat.value = "png";
-    if (els11.complexity) els11.complexity.value = String(draft["gpt.complexity"] || "high");
-    if (els11.frameCount) els11.frameCount.value = String(draft["gpt.frame_count"] ?? 9);
-    if (els11.frameDuration) els11.frameDuration.value = String(draft["gpt.frame_duration_ms"] ?? 200);
-    setBackgroundControl(draft["gpt.background"]);
-    if (typeof draft["gpt.moderation"] === "string" && els11.moderation) els11.moderation.value = draft["gpt.moderation"];
-    if (typeof draft["gpt.output_compression"] === "number" && els11.compression) els11.compression.value = String(draft["gpt.output_compression"]);
-    if (typeof draft["gpt.web_search"] === "boolean" && els11.webSearch) {
-      els11.webSearch.checked = draft["gpt.web_search"] && (selectedProviderBinding()?.protocol_profile || "").endsWith("_responses");
-    }
-    if (typeof draft["output.count"] === "number" && els11.nInput) els11.nInput.value = String(draft["output.count"]);
-    methods.syncRadioButtons?.(els11.complexity, els11.quality, els11.outputFormat, els11.moderation, els11.nInput);
-    methods.updateQuantity?.();
-    methods.updateCompression?.();
-    renderCurrentModelParameters();
-  }
-
-  // codex_image/webui/frontend/src/model-family-icons.ts
-  var BRAND_MARKS = {
-    "gpt-image": {
-      asset: "/static/brand/model-marks/openai.svg",
-      className: "openai"
-    },
-    "gemini-image": {
-      asset: "/static/brand/model-marks/gemini.svg",
-      className: "gemini"
-    }
-  };
-  function fallbackMarkHtml(className) {
-    return `
-    <svg class="${className} model-family-brand-mark-fallback" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="m12 4 8 8-8 8-8-8Z" />
-    </svg>`;
-  }
-  function modelFamilyBrandMarkHtml(familyId, className) {
-    const mark = BRAND_MARKS[familyId];
-    if (!mark) return fallbackMarkHtml(className);
-    return `<img class="${className} model-family-brand-mark-${mark.className}" src="${mark.asset}" alt="" aria-hidden="true" decoding="async" />`;
-  }
-
-  // codex_image/webui/frontend/src/model-selection.ts
-  function modelsForFamily(catalog, familyId) {
-    return catalog.models.filter((model) => model.family_id === familyId);
-  }
-  function usesExpandedConcreteModelOptions(models) {
-    return models.length > 1;
-  }
-  function selectConcreteModel(modelId) {
-    const { state: state6 } = getLegacyBridge();
-    const model = state6.generationCatalog?.models.find((item) => item.id === modelId);
-    if (!model) return;
-    const sourceModel = state6.generationCatalog?.models.find((item) => item.id === state6.selectedModelId);
-    const familyChanged = sourceModel?.family_id !== model.family_id;
-    saveCurrentModelParameterDraft();
-    if (sourceModel?.family_id === model.family_id) {
-      state6.parameterDraftsByModel[model.id] = migratePortableModelDraft(
-        sourceModel,
-        model,
-        state6.parameterDraftsByModel[sourceModel.id] || {},
-        state6.parameterDraftsByModel[model.id] || {}
-      );
-    }
-    state6.selectedModelId = model.id;
-    state6.selectedFamilyId = model.family_id;
-    state6.lastModelByFamily[model.family_id] = model.id;
-    getLegacyBridge().methods.persistModelSelection?.();
-    if (familyChanged) renderModelSelectors();
-    else updateConcreteModelSelection(model.id);
-    renderProviderSelection();
-    restoreCurrentModelParameterDraft();
-    getLegacyBridge().methods.reconcileTaskParameterInspection?.();
-    getLegacyBridge().methods.updateModeSpecificSettings?.();
-    getLegacyBridge().methods.refreshOutputSettingsLock?.();
-    getLegacyBridge().methods.updateRequestPreview?.();
-  }
-  function updateConcreteModelSelection(modelId) {
-    const { state: state6, els: els11 } = getLegacyBridge();
-    const modelSelect = els11.concreteModelSelect;
-    const modelOptions = els11.concreteModelOptions;
-    if (modelSelect) modelSelect.value = modelId;
-    modelOptions?.querySelectorAll("[data-model-id]").forEach((button) => {
-      const active = button.dataset.modelId === modelId;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-    const model = state6.generationCatalog?.models.find((item) => item.id === modelId);
-    if (modelSelect) modelSelect.title = model?.display_name || "";
-    refreshSegmentedIndicators();
-  }
-  function renderModelSelectors() {
-    const { state: state6, els: els11 } = getLegacyBridge();
-    const catalog = state6.generationCatalog;
-    const familyOptions = els11.modelFamilyOptions;
-    const modelSelect = els11.concreteModelSelect;
-    const modelOptions = els11.concreteModelOptions;
-    const modelField = modelSelect?.closest(".concrete-model-field");
-    if (!catalog) {
-      if (familyOptions) {
-        familyOptions.replaceChildren();
-        familyOptions.setAttribute("aria-disabled", "true");
-      }
-      if (modelSelect) modelSelect.disabled = true;
-      modelOptions?.replaceChildren();
-      modelOptions?.classList.add("hidden");
-      modelField?.classList.add("hidden");
-      return;
-    }
-    const selectedFamily = catalog.families.find((family) => family.id === state6.selectedFamilyId);
-    if (familyOptions) {
-      familyOptions.querySelectorAll("[data-family-id]").forEach((item) => item.remove());
-      familyOptions.removeAttribute("aria-disabled");
-      catalog.families.forEach((family) => {
-        const item = document.createElement("button");
-        item.type = "button";
-        item.role = "radio";
-        const active = family.id === state6.selectedFamilyId;
-        item.className = `model-family-segment radio-btn${active ? " active" : ""}`;
-        item.dataset.familyId = family.id;
-        item.title = family.display_name;
-        item.setAttribute("aria-label", family.display_name);
-        item.setAttribute("aria-checked", active ? "true" : "false");
-        const icon2 = document.createElement("span");
-        icon2.className = `model-family-segment-icon model-family-segment-icon-${family.id}`;
-        icon2.setAttribute("aria-hidden", "true");
-        icon2.innerHTML = modelFamilyBrandMarkHtml(family.id, "model-family-brand-mark");
-        const label = document.createElement("span");
-        label.className = "model-family-segment-label";
-        label.textContent = family.short_name || family.display_name;
-        item.append(icon2, label);
-        familyOptions.append(item);
-      });
-    }
-    if (modelSelect && selectedFamily) {
-      const familyModels = modelsForFamily(catalog, selectedFamily.id).filter((model) => selectedFamily.id !== "gpt-image" || model.id === "gpt-image-2" || model.id === state6.selectedModelId || catalog.providers.some((provider) => provider.bindings.some((binding) => binding.canonical_model_id === model.id && binding.operations.includes(state6.mode))));
-      const gptVersions = selectedFamily.id === "gpt-image";
-      const expanded = !gptVersions && usesExpandedConcreteModelOptions(familyModels);
-      modelField?.classList.toggle("hidden", gptVersions || !expanded);
-      modelSelect.replaceChildren();
-      familyModels.forEach((model) => {
-        const option2 = document.createElement("option");
-        option2.value = model.id;
-        option2.textContent = model.display_name;
-        option2.title = model.display_name;
-        modelSelect.append(option2);
-      });
-      modelSelect.value = state6.selectedModelId || "";
-      modelSelect.disabled = modelSelect.options.length === 0;
-      modelSelect.title = catalog.models.find((model) => model.id === state6.selectedModelId)?.display_name || "";
-      modelSelect.classList.toggle("hidden", expanded);
-      if (modelOptions) {
-        modelOptions.replaceChildren();
-        modelOptions.classList.toggle("hidden", !expanded);
-        if (expanded) {
-          familyModels.forEach((model) => {
-            const button = document.createElement("button");
-            const active = model.id === state6.selectedModelId;
-            button.type = "button";
-            button.className = `radio-btn${active ? " active" : ""}`;
-            button.dataset.modelId = model.id;
-            button.textContent = model.display_name;
-            button.title = model.display_name;
-            button.setAttribute("aria-pressed", active ? "true" : "false");
-            button.addEventListener("click", () => {
-              if (!button.classList.contains("active")) selectConcreteModel(model.id);
-            });
-            modelOptions.append(button);
-          });
-        }
-      }
-    }
-    refreshSegmentedIndicators();
-  }
-
   // codex_image/webui/frontend/src/provider-selection.ts
   function providerBindingSelectionKey(providerId, bindingId) {
     return `${providerId}::${bindingId}`;
@@ -28962,7 +27752,7 @@
     state6.lastProviderByModel[modelId] = selected.provider.id;
     state6.lastProviderSelectionByModel[modelId] = selected.selectionKey;
     if (modelId !== state6.selectedModelId) {
-      selectConcreteModel(modelId);
+      getLegacyBridge().methods.selectConcreteModel?.(modelId);
       return;
     }
     state6.selectedProviderId = selected.provider.id;
@@ -28984,6 +27774,219 @@
       selectGenerationProvider,
       syncCodexCatalogMode
     });
+  }
+
+  // codex_image/webui/frontend/src/background-controls.ts
+  var transparentPreference = false;
+  function setBackgroundControl(value) {
+    const { els: els11 } = getLegacyBridge();
+    const background = value === "transparent" || value === "opaque" ? value : "auto";
+    transparentPreference = background === "transparent";
+    if (els11.background) els11.background.value = background;
+    if (els11.transparentBackground) els11.transparentBackground.checked = background === "transparent";
+  }
+  function updateTransparencyControls() {
+    const { els: els11, state: state6 } = getLegacyBridge();
+    if (!els11.transparentBackground) return;
+    const supported = isGptImageModel(state6.generationCatalog, state6.selectedModelId);
+    const formatSupported = ["png", "webp", "svg"].includes(els11.outputFormat?.value || "png");
+    if (els11.background?.value === "transparent") transparentPreference = true;
+    const enabled = supported && formatSupported && transparentPreference;
+    if (supported && els11.background) {
+      if (enabled) els11.background.value = "transparent";
+      else if (els11.background.value === "transparent") els11.background.value = "auto";
+    }
+    els11.transparentBackground.checked = enabled;
+    els11.transparentBackground.disabled = !supported || !formatSupported;
+    els11.transparentBackgroundField?.classList.toggle("hidden", !supported || gptModelAtLeast26(state6.generationCatalog, state6.selectedModelId) && !formatSupported);
+    const label = document.getElementById("transparentBackgroundLabel");
+    const labelKey = formatSupported ? "output.transparentBackground" : "output.transparencyUnavailable";
+    if (label) {
+      label.dataset.i18n = labelKey;
+      label.textContent = translate(labelKey);
+      label.title = label.textContent;
+    }
+    if (els11.transparentBackgroundField) {
+      els11.transparentBackgroundField.title = formatSupported ? "" : translate("output.transparencyFormat");
+    }
+  }
+
+  // codex_image/webui/frontend/src/segmented-indicator.ts
+  var HOST_SELECTORS = [
+    ".radio-group:not(.ratio-group):not(.model-parameter-segmented-multiline):not(.model-aspect-ratio-grid)",
+    "#authSourceGroup",
+    "#systemSettingsTabs",
+    ".network-egress-mode-selector",
+    ".history-view-toggle",
+    ".history-sort-toggle"
+  ];
+  var HOST_SELECTOR = HOST_SELECTORS.join(", ");
+  var BUTTON_SELECTOR = ".radio-btn, .auth-source-button, .system-settings-tab, .network-egress-mode-button, .history-view-button, .history-sort-button";
+  var INDICATOR_CLASS = "segmented-indicator";
+  var HOST_CLASS = "segmented-indicator-host";
+  var READY_CLASS = "segmented-indicator-ready";
+  var initializedHosts = /* @__PURE__ */ new WeakSet();
+  var scheduledFrames = /* @__PURE__ */ new WeakMap();
+  var segmentedIndicatorsInitialized = false;
+  var resizeObserver = null;
+  function activeSegment(host) {
+    return host.querySelector(".radio-btn.active, .auth-source-button.active, .system-settings-tab.active, .network-egress-mode-button.active, .history-view-button.active, .history-sort-button.active");
+  }
+  function ensureIndicator(host) {
+    const existing = Array.from(host.children).find((child) => child.classList.contains(INDICATOR_CLASS));
+    if (existing instanceof HTMLElement) return existing;
+    const indicator = document.createElement("span");
+    indicator.className = INDICATOR_CLASS;
+    indicator.setAttribute("aria-hidden", "true");
+    host.insertBefore(indicator, host.firstElementChild);
+    return indicator;
+  }
+  function updateIndicator(host) {
+    scheduledFrames.delete(host);
+    if (!host.isConnected) return false;
+    const indicator = ensureIndicator(host);
+    const active = activeSegment(host);
+    if (!active) {
+      host.classList.remove(READY_CLASS);
+      indicator.style.setProperty("--segmented-indicator-opacity", "0");
+      return false;
+    }
+    const hostRect = host.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    if (hostRect.width <= 0 || hostRect.height <= 0 || activeRect.width <= 0 || activeRect.height <= 0) {
+      host.classList.remove(READY_CLASS);
+      indicator.style.setProperty("--segmented-indicator-opacity", "0");
+      return false;
+    }
+    const hostStyle = window.getComputedStyle(host);
+    const borderLeft = Number.parseFloat(hostStyle.borderLeftWidth) || 0;
+    const borderTop = Number.parseFloat(hostStyle.borderTopWidth) || 0;
+    indicator.style.setProperty("--segmented-indicator-x", `${activeRect.left - hostRect.left - borderLeft}px`);
+    indicator.style.setProperty("--segmented-indicator-y", `${activeRect.top - hostRect.top - borderTop}px`);
+    indicator.style.setProperty("--segmented-indicator-width", `${activeRect.width}px`);
+    indicator.style.setProperty("--segmented-indicator-height", `${activeRect.height}px`);
+    indicator.style.setProperty("--segmented-indicator-opacity", "1");
+    return true;
+  }
+  function commitIndicatorUpdate(host) {
+    if (updateIndicator(host)) host.classList.add(READY_CLASS);
+  }
+  function scheduleIndicatorUpdate(host) {
+    if (scheduledFrames.has(host)) return;
+    scheduledFrames.set(host, window.requestAnimationFrame(() => commitIndicatorUpdate(host)));
+  }
+  function watchButtonClassChanges(host) {
+    const observer = new MutationObserver(() => scheduleIndicatorUpdate(host));
+    host.querySelectorAll(BUTTON_SELECTOR).forEach((button) => {
+      observer.observe(button, { attributes: true, attributeFilter: ["class"] });
+    });
+  }
+  function initHost(host) {
+    if (initializedHosts.has(host)) return false;
+    initializedHosts.add(host);
+    host.classList.add(HOST_CLASS);
+    ensureIndicator(host);
+    host.addEventListener("click", () => scheduleIndicatorUpdate(host));
+    watchButtonClassChanges(host);
+    if ("ResizeObserver" in window) {
+      resizeObserver || (resizeObserver = new ResizeObserver((entries) => {
+        entries.forEach((entry) => scheduleIndicatorUpdate(entry.target));
+      }));
+      resizeObserver.observe(host);
+    }
+    commitIndicatorUpdate(host);
+    return true;
+  }
+  function refreshSegmentedIndicators() {
+    document.querySelectorAll(HOST_SELECTOR).forEach((host) => {
+      if (!initHost(host)) scheduleIndicatorUpdate(host);
+    });
+  }
+  function initSegmentedIndicatorFeature() {
+    if (segmentedIndicatorsInitialized) return;
+    segmentedIndicatorsInitialized = true;
+    document.querySelectorAll(HOST_SELECTOR).forEach(initHost);
+    window.addEventListener("resize", refreshSegmentedIndicators, { passive: true });
+    document.fonts?.ready?.then(refreshSegmentedIndicators).catch(() => {
+    });
+  }
+
+  // codex_image/webui/frontend/src/model-parameter-drafts.ts
+  function cloneValue(value) {
+    if (Array.isArray(value)) return value.map(cloneValue);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(Object.entries(value).map(([key2, item]) => [key2, cloneValue(item)]));
+    }
+    return value;
+  }
+  function canonicalControlValues(taskParams, protocolProfile) {
+    const format = String(taskParams.output_format || "png");
+    const values = {
+      "canvas.size": taskParams.size,
+      "canvas.aspect_ratio": taskParams.ratio,
+      "canvas.resolution": taskParams.resolution,
+      "gpt.quality": taskParams.quality,
+      "gpt.complexity": taskParams.complexity,
+      "gpt.background": taskParams.background ?? "auto",
+      "output.format": format,
+      "gpt.moderation": taskParams.moderation,
+      "gpt.web_search": protocolProfile.endsWith("_responses") && Boolean(taskParams.web_search),
+      "output.count": taskParams.n
+    };
+    if (format === "gif") {
+      values["gpt.frame_count"] = taskParams.frame_count;
+      values["gpt.frame_duration_ms"] = taskParams.frame_duration_ms;
+    }
+    if (format === "jpeg" || format === "webp") {
+      values["gpt.output_compression"] = taskParams.output_compression;
+    }
+    return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== void 0 && value !== null));
+  }
+  function parameterValueValid(parameter, value) {
+    const typeValid = parameter.value_type === "string" ? typeof value === "string" : parameter.value_type === "integer" ? typeof value === "number" && Number.isInteger(value) : parameter.value_type === "boolean" ? typeof value === "boolean" : parameter.value_type === "object" ? Boolean(value) && typeof value === "object" && !Array.isArray(value) : false;
+    if (!typeValid) return false;
+    if (parameter.allowed_values.length && !parameter.allowed_values.includes(value)) return false;
+    if (typeof value === "number") {
+      if (parameter.minimum !== null && value < parameter.minimum) return false;
+      if (parameter.maximum !== null && value > parameter.maximum) return false;
+      if (parameter.step !== null) {
+        const base = parameter.minimum ?? 0;
+        const quotient = (value - base) / parameter.step;
+        if (Math.abs(quotient - Math.round(quotient)) > 1e-9) return false;
+      }
+    }
+    return true;
+  }
+  function migratePortableModelDraft(sourceModel, targetModel, sourceDraft, targetDraft) {
+    const sourceIds = new Set(sourceModel.parameters.map((definition) => definition.id));
+    return Object.fromEntries(targetModel.parameters.map((definition) => {
+      if (sourceIds.has(definition.id)) {
+        const sourceValue = sourceDraft[definition.id];
+        return [definition.id, cloneValue(
+          parameterValueValid(definition, sourceValue) ? sourceValue : definition.default
+        )];
+      }
+      const targetValue = targetDraft[definition.id];
+      return [definition.id, cloneValue(
+        parameterValueValid(definition, targetValue) ? targetValue : definition.default
+      )];
+    }));
+  }
+  function saveCurrentModelParameterDraft() {
+    const { state: state6, methods } = getLegacyBridge();
+    const model = state6.generationCatalog?.models.find((item) => item.id === state6.selectedModelId);
+    if (!model || typeof methods.currentTaskParams !== "function") return;
+    if (!isGptImageModel(state6.generationCatalog, model.id)) {
+      methods.persistModelSelection?.();
+      return;
+    }
+    const values = canonicalControlValues(methods.currentTaskParams(), methods.selectedProviderBinding?.()?.protocol_profile || "");
+    const allowed = new Set(model.parameters.map((parameter) => parameter.id));
+    state6.parameterDraftsByModel[model.id] = {
+      ...state6.parameterDraftsByModel[model.id] || {},
+      ...Object.fromEntries(Object.entries(values).filter(([id]) => allowed.has(id)))
+    };
+    methods.persistModelSelection?.();
   }
 
   // codex_image/webui/frontend/src/output-controls.ts
@@ -30525,6 +29528,163 @@
     providerList = list2;
     list2.addEventListener("pointerdown", handlePointerDown);
     list2.addEventListener("keydown", handleSortKeydown);
+  }
+
+  // codex_image/webui/frontend/src/model-family-icons.ts
+  var BRAND_MARKS = {
+    "gpt-image": {
+      asset: "/static/brand/model-marks/openai.svg",
+      className: "openai"
+    },
+    "gemini-image": {
+      asset: "/static/brand/model-marks/gemini.svg",
+      className: "gemini"
+    }
+  };
+  function fallbackMarkHtml(className) {
+    return `
+    <svg class="${className} model-family-brand-mark-fallback" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="m12 4 8 8-8 8-8-8Z" />
+    </svg>`;
+  }
+  function modelFamilyBrandMarkHtml(familyId, className) {
+    const mark = BRAND_MARKS[familyId];
+    if (!mark) return fallbackMarkHtml(className);
+    return `<img class="${className} model-family-brand-mark-${mark.className}" src="${mark.asset}" alt="" aria-hidden="true" decoding="async" />`;
+  }
+
+  // codex_image/webui/frontend/src/model-selection.ts
+  function modelsForFamily(catalog, familyId) {
+    return catalog.models.filter((model) => model.family_id === familyId);
+  }
+  function usesExpandedConcreteModelOptions(models) {
+    return models.length > 1;
+  }
+  function selectConcreteModel(modelId) {
+    const { state: state6 } = getLegacyBridge();
+    const model = state6.generationCatalog?.models.find((item) => item.id === modelId);
+    if (!model) return;
+    const sourceModel = state6.generationCatalog?.models.find((item) => item.id === state6.selectedModelId);
+    const familyChanged = sourceModel?.family_id !== model.family_id;
+    const methods = getLegacyBridge().methods;
+    methods.saveCurrentModelParameterDraft?.();
+    if (sourceModel?.family_id === model.family_id && typeof methods.migratePortableModelDraft === "function") {
+      state6.parameterDraftsByModel[model.id] = methods.migratePortableModelDraft(
+        sourceModel,
+        model,
+        state6.parameterDraftsByModel[sourceModel.id] || {},
+        state6.parameterDraftsByModel[model.id] || {}
+      );
+    }
+    state6.selectedModelId = model.id;
+    state6.selectedFamilyId = model.family_id;
+    state6.lastModelByFamily[model.family_id] = model.id;
+    getLegacyBridge().methods.persistModelSelection?.();
+    if (familyChanged) renderModelSelectors();
+    else updateConcreteModelSelection(model.id);
+    methods.renderProviderSelection?.();
+    methods.restoreCurrentModelParameterDraft?.();
+    getLegacyBridge().methods.reconcileTaskParameterInspection?.();
+    getLegacyBridge().methods.updateModeSpecificSettings?.();
+    getLegacyBridge().methods.refreshOutputSettingsLock?.();
+    getLegacyBridge().methods.updateRequestPreview?.();
+  }
+  function updateConcreteModelSelection(modelId) {
+    const { state: state6, els: els11 } = getLegacyBridge();
+    const modelSelect = els11.concreteModelSelect;
+    const modelOptions = els11.concreteModelOptions;
+    if (modelSelect) modelSelect.value = modelId;
+    modelOptions?.querySelectorAll("[data-model-id]").forEach((button) => {
+      const active = button.dataset.modelId === modelId;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    const model = state6.generationCatalog?.models.find((item) => item.id === modelId);
+    if (modelSelect) modelSelect.title = model?.display_name || "";
+    refreshSegmentedIndicators();
+  }
+  function renderModelSelectors() {
+    const { state: state6, els: els11 } = getLegacyBridge();
+    const catalog = state6.generationCatalog;
+    const familyOptions = els11.modelFamilyOptions;
+    const modelSelect = els11.concreteModelSelect;
+    const modelOptions = els11.concreteModelOptions;
+    const modelField = modelSelect?.closest(".concrete-model-field");
+    if (!catalog) {
+      if (familyOptions) {
+        familyOptions.replaceChildren();
+        familyOptions.setAttribute("aria-disabled", "true");
+      }
+      if (modelSelect) modelSelect.disabled = true;
+      modelOptions?.replaceChildren();
+      modelOptions?.classList.add("hidden");
+      modelField?.classList.add("hidden");
+      return;
+    }
+    const selectedFamily = catalog.families.find((family) => family.id === state6.selectedFamilyId);
+    if (familyOptions) {
+      familyOptions.querySelectorAll("[data-family-id]").forEach((item) => item.remove());
+      familyOptions.removeAttribute("aria-disabled");
+      catalog.families.forEach((family) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.role = "radio";
+        const active = family.id === state6.selectedFamilyId;
+        item.className = `model-family-segment radio-btn${active ? " active" : ""}`;
+        item.dataset.familyId = family.id;
+        item.title = family.display_name;
+        item.setAttribute("aria-label", family.display_name);
+        item.setAttribute("aria-checked", active ? "true" : "false");
+        const icon2 = document.createElement("span");
+        icon2.className = `model-family-segment-icon model-family-segment-icon-${family.id}`;
+        icon2.setAttribute("aria-hidden", "true");
+        icon2.innerHTML = modelFamilyBrandMarkHtml(family.id, "model-family-brand-mark");
+        const label = document.createElement("span");
+        label.className = "model-family-segment-label";
+        label.textContent = family.short_name || family.display_name;
+        item.append(icon2, label);
+        familyOptions.append(item);
+      });
+    }
+    if (modelSelect && selectedFamily) {
+      const familyModels = modelsForFamily(catalog, selectedFamily.id).filter((model) => selectedFamily.id !== "gpt-image" || model.id === "gpt-image-2" || model.id === state6.selectedModelId || catalog.providers.some((provider) => provider.bindings.some((binding) => binding.canonical_model_id === model.id && binding.operations.includes(state6.mode))));
+      const gptVersions = selectedFamily.id === "gpt-image";
+      const expanded = !gptVersions && usesExpandedConcreteModelOptions(familyModels);
+      modelField?.classList.toggle("hidden", gptVersions || !expanded);
+      modelSelect.replaceChildren();
+      familyModels.forEach((model) => {
+        const option2 = document.createElement("option");
+        option2.value = model.id;
+        option2.textContent = model.display_name;
+        option2.title = model.display_name;
+        modelSelect.append(option2);
+      });
+      modelSelect.value = state6.selectedModelId || "";
+      modelSelect.disabled = modelSelect.options.length === 0;
+      modelSelect.title = catalog.models.find((model) => model.id === state6.selectedModelId)?.display_name || "";
+      modelSelect.classList.toggle("hidden", expanded);
+      if (modelOptions) {
+        modelOptions.replaceChildren();
+        modelOptions.classList.toggle("hidden", !expanded);
+        if (expanded) {
+          familyModels.forEach((model) => {
+            const button = document.createElement("button");
+            const active = model.id === state6.selectedModelId;
+            button.type = "button";
+            button.className = `radio-btn${active ? " active" : ""}`;
+            button.dataset.modelId = model.id;
+            button.textContent = model.display_name;
+            button.title = model.display_name;
+            button.setAttribute("aria-pressed", active ? "true" : "false");
+            button.addEventListener("click", () => {
+              if (!button.classList.contains("active")) selectConcreteModel(model.id);
+            });
+            modelOptions.append(button);
+          });
+        }
+      }
+    }
+    refreshSegmentedIndicators();
   }
 
   // codex_image/webui/frontend/src/model-catalog.ts
