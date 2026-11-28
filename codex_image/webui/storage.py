@@ -65,7 +65,8 @@ from .reference_files import (
 from .queue_storage import QueueStorage, SQLiteQueueStorage
 from .history_organizer import HistoryOrganization, HistoryOrganizer
 from .history_query import HistoryQueryService
-from .task_index import TERMINAL_TASK_STATUSES, SQLiteTaskIndex, project_task_generation_snapshot
+from .history_types import TERMINAL_TASK_STATUSES
+from .task_index import SQLiteTaskIndex, project_task_generation_snapshot
 from .storage_utils import (
     _guess_mime_type,
     _safe_extension,

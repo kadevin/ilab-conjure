@@ -22,7 +22,7 @@ from .history_query import HistoryFilter
 from .reference_assets import ReferenceAssetStorage
 from .reference_files import ReferenceFileStorage
 from .storage import TaskStorage
-from .task_index import TERMINAL_TASK_STATUSES
+from .history_types import TERMINAL_TASK_STATUSES
 
 
 _MAX_TASK_JSON_BYTES = 16 * 1024 * 1024

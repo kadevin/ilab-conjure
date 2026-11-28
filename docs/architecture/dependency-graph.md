@@ -34,17 +34,10 @@ Counts = number of cross-group import statements (AST edges).
 AST scan + Tarjan SCC over all 96 backend modules:
 
 ```
-SCCs with cycles: 1
-SIZE 2
-   codex_image.webui.history_query
-   codex_image.webui.task_index
+SCCs with cycles: 0
 ```
 
-Evidence:
-- `task_index.py:14` — `from .history_query import (HistoryFilter, HistoryQueryService, RATIO_OTHER_VALUE, encode_history_cursor ...)`
-- `history_query.py:13` — `from .task_index import SQLiteTaskIndex` (under `TYPE_CHECKING`) **but also runtime imports** at `history_query.py:356` and `:449` — `from .task_index import TERMINAL_TASK_STATUSES` inside function bodies.
-
-The cycle is real at runtime (not only typing). `TERMINAL_TASK_STATUSES` is defined in `task_index.py` and needed by `history_query`; `task_index` needs `HistoryQueryService` to answer queries (`task_index.py:710,736,745,752`). Correct fix: move `TERMINAL_TASK_STATUSES` (and the cursor codec) into a shared leaf module, or invert so `history_query` owns query construction and `task_index` owns only persistence.
+Resolved: the `history_query ↔ task_index` cycle documented in the original survey was broken in B1.3. `TERMINAL_TASK_STATUSES` and the history cursor codec (`encode_history_cursor`/`decode_history_cursor`) moved to the leaf module `codex_image/webui/history_types.py`, which imports nothing from `webui`. `history_query` now depends on `task_index` only under `TYPE_CHECKING`; `tests/test_webui_refactor_contract.py::test_webui_storage_modules_form_an_import_dag` prevents regression.
 
 ## 3. Frontend cycles
 

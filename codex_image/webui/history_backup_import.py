@@ -81,7 +81,7 @@ from .resource_limits import (
     MAX_HISTORY_BACKUP_MEMBER_BYTES,
     MAX_HISTORY_BACKUP_UPLOAD_BYTES,
 )
-from .task_index import TERMINAL_TASK_STATUSES
+from .history_types import TERMINAL_TASK_STATUSES
 
 
 _PREFIX = "history-backup-import-"

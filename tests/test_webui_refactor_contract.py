@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 import subprocess
 import sys
 import tempfile
@@ -26,6 +27,61 @@ class WebUIRefactorContractTests(unittest.TestCase):
         self.assertNotIn("proxy_map", source)
         self.assertNotIn("resolved.proxy_url", source)
         self.assertIn("textContent", source)
+
+    def test_webui_storage_modules_form_an_import_dag(self) -> None:
+        root = Path("codex_image/webui")
+        edges: dict[str, set[str]] = {}
+        for path in sorted(root.rglob("*.py")):
+            rel = path.relative_to("codex_image").with_suffix("")
+            module = "codex_image." + ".".join(rel.parts)
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            parents = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
+            deps: set[str] = set()
+            for node in ast.walk(tree):
+                if not isinstance(node, ast.ImportFrom) or not node.level:
+                    continue
+                in_type_checking = False
+                current: ast.AST = node
+                while current in parents:
+                    current = parents[current]
+                    if isinstance(current, ast.If):
+                        test = current.test
+                        if (isinstance(test, ast.Name) and test.id == "TYPE_CHECKING") or (
+                            isinstance(test, ast.Attribute) and test.attr == "TYPE_CHECKING"
+                        ):
+                            in_type_checking = True
+                            break
+                if in_type_checking:
+                    continue
+                package_parts = list(rel.parts[:-1])
+                if node.level > 1:
+                    package_parts = package_parts[: -(node.level - 1)]
+                target_parts = package_parts + (node.module.split(".") if node.module else [])
+                target = "codex_image." + ".".join(target_parts)
+                if target != module and target.startswith("codex_image.webui"):
+                    deps.add(target)
+            edges[module] = deps
+
+        visiting: list[str] = []
+        finished: set[str] = set()
+        cycles: list[list[str]] = []
+
+        def visit(module: str) -> None:
+            if module in visiting:
+                cycles.append(visiting[visiting.index(module):] + [module])
+                return
+            if module in finished or module not in edges:
+                return
+            visiting.append(module)
+            for dep in sorted(edges[module]):
+                visit(dep)
+            visiting.pop()
+            finished.add(module)
+
+        for module in sorted(edges):
+            visit(module)
+
+        self.assertEqual([], [" -> ".join(cycle) for cycle in cycles])
 
     def test_generation_and_provider_layers_have_dedicated_public_entries(self) -> None:
         from codex_image.generation.catalog import get_model_manifest

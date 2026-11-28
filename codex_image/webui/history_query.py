@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-import base64
 from contextlib import closing
 from dataclasses import dataclass
-import json
 import sqlite3
 from typing import Any, Iterator, Literal, TYPE_CHECKING
 
 from .history_organizer import HistoryOrganizer
+from .history_types import TERMINAL_TASK_STATUSES, decode_history_cursor, encode_history_cursor
 
 if TYPE_CHECKING:
     from .task_index import SQLiteTaskIndex
@@ -353,8 +352,6 @@ class HistoryQueryService:
         }
 
     def iter_task_ids(self, filters: HistoryFilter) -> Iterator[str]:
-        from .task_index import TERMINAL_TASK_STATUSES
-
         normalized = filters if isinstance(filters, HistoryFilter) else HistoryFilter()
         filter_values = {
             "cursor": None,
@@ -446,8 +443,6 @@ class HistoryQueryService:
         *,
         terminal_only: bool = False,
     ) -> int:
-        from .task_index import TERMINAL_TASK_STATUSES
-
         filter_values = {
             "cursor": None,
             **_history_filter_values(filters),
@@ -605,14 +600,6 @@ class HistoryQueryService:
         }
 
 
-def encode_history_cursor(created_at: str, task_id: str) -> str:
-    raw = json.dumps(
-        {"created_at": created_at, "task_id": task_id},
-        ensure_ascii=False,
-    ).encode("utf-8")
-    return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
-
-
 def _history_filter_values(filters: HistoryFilter) -> dict[str, Any]:
     return {
         "q": filters.q,
@@ -632,31 +619,6 @@ def _history_filter_values(filters: HistoryFilter) -> dict[str, Any]:
         "untagged": filters.untagged,
         "sort_order": filters.sort,
     }
-
-
-def _decode_history_cursor(
-    cursor: str | None,
-) -> tuple[str, str] | None:
-    if not cursor:
-        return None
-    try:
-        padded = cursor + "=" * (-len(cursor) % 4)
-        payload = json.loads(
-            base64.urlsafe_b64decode(
-                padded.encode("ascii")
-            ).decode("utf-8")
-        )
-    except (ValueError, json.JSONDecodeError):
-        return None
-    if not isinstance(payload, dict):
-        return None
-    created_at = str(payload.get("created_at") or "")
-    task_id = str(payload.get("task_id") or "")
-    return (
-        (created_at, task_id)
-        if created_at and task_id
-        else None
-    )
 
 
 def _fts_query(query: str) -> str:
@@ -848,7 +810,7 @@ def _history_where(
             """.strip()
         )
 
-    cursor_values = _decode_history_cursor(cursor)
+    cursor_values = decode_history_cursor(cursor)
     if cursor_values is not None:
         cursor_created_at, cursor_task_id = cursor_values
         if page_direction == "previous":

@@ -11,6 +11,7 @@ from typing import Any, Iterator
 from codex_image.generation.catalog import GPT_IMAGE_MODEL_IDS
 
 from .history_organizer import HistoryOrganizer
+from .history_types import TERMINAL_TASK_STATUSES
 from .history_query import (
     HistoryFilter,
     HistoryQueryService,
@@ -93,7 +94,6 @@ SUMMARY_KEYS = {
 }
 
 TASK_INDEX_SCHEMA_VERSION = 9
-TERMINAL_TASK_STATUSES = frozenset({"completed", "failed", "partial_failed"})
 TASK_CARD_PARAMETER_KEYS = ("canvas.aspect_ratio", "canvas.resolution")
 KNOWN_RATIO_ORIENTATIONS = {
     "1:1": "square",
