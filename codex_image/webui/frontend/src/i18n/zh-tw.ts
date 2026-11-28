@@ -1416,4 +1416,16 @@ export const ZH_TW_DICTIONARY: TranslationDictionary = {
     "ux.restoreInputsHint": "僅還原提示詞和參考輸入，生成參數維持目前選擇。",
     "ux.tasks": "任務",
     "ux.useSize": "採用 {width} × {height}",
+    "auth.healthCheckFailed": "無法檢查本機服務。請確認程式正在執行後重新整理頁面。",
+    "history.media.details": "開啟任務查看詳情",
+    "history.media.empty": "未產生圖片",
+    "history.media.failed": "產生失敗",
+    "history.media.loading": "正在載入圖片",
+    "history.media.missing": "原圖缺失",
+    "history.media.unavailable": "圖片載入失敗",
+    "modelSelection.catalogLoadFailed": "型號與供應商載入失敗，請確認程式正在執行。",
+    "modelSelection.setupRequired": "目前型號無可用供應商，請設定或選擇其他型號。",
+    "prompt.referenceHelp": "提示詞快捷引用",
+    "prompt.referenceHelpText": "輸入 @ 可引用目前參考圖或圖庫圖片；輸入 # 可插入色碼；輸入 ~ 或 ～ 可呼叫提示詞片段。",
+
 };

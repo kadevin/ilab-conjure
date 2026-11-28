@@ -2048,21 +2048,6 @@ input[type=range].slider:disabled::-moz-range-thumb {
 }
 .size-editors > .custom-size::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
 
-.pixel-preview {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 6px;
-  background: var(--surface-soft);
-  color: var(--text-secondary);
-  font-size: 12px;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 .output-advanced { min-width: 0; border-top: 1px solid var(--line); }
 .output-advanced > summary { padding-block: 12px; min-height: 44px; cursor: pointer; color: var(--text-secondary); font-size: 14px; }

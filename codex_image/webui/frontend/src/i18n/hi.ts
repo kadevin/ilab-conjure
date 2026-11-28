@@ -1416,4 +1416,16 @@ export const HI_DICTIONARY: TranslationDictionary = {
     "version.onboardingStatus": "{version} पर अपडेट हो गया। पोर्टेबल जारी रख सकते हैं या मानक ऐप पर जा सकते हैं।",
     "version.onboardingTitle": "0.5.5 में मानक ऐप पैकेज जोड़े गए",
     "version.standardDownload": "मानक ऐप डाउनलोड करें",
+    "auth.healthCheckFailed": "स्थानीय सेवा की जाँच नहीं हो सकी। पुष्टि करें कि ऐप चल रहा है, फिर पृष्ठ ताज़ा करें।",
+    "history.media.details": "विवरण के लिए कार्य खोलें",
+    "history.media.empty": "कोई छवि उत्पन्न नहीं हुई",
+    "history.media.failed": "उत्पन्न करना विफल",
+    "history.media.loading": "छवि लोड हो रही है",
+    "history.media.missing": "मूल फ़ाइल गायब",
+    "history.media.unavailable": "छवि लोड नहीं हो सकी",
+    "modelSelection.catalogLoadFailed": "मॉडल और प्रदाता लोड नहीं हो सके। पुष्टि करें कि ऐप चल रहा है, फिर ताज़ा करने का प्रयास करें।",
+    "modelSelection.setupRequired": "वर्तमान मॉडल के लिए कोई प्रदाता उपलब्ध नहीं है। प्रदाता कॉन्फ़िगर करें या कोई अन्य मॉडल चुनें।",
+    "prompt.referenceHelp": "प्रॉम्प्ट शॉर्टकट",
+    "prompt.referenceHelpText": "वर्तमान संदर्भों या गैलरी छवियों के लिए @, रंगों के लिए #, और प्रॉम्प्ट स्निपेट के लिए ~ या ～ का उपयोग करें।",
+
 };

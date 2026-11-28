@@ -1416,4 +1416,16 @@ export const FR_DICTIONARY: TranslationDictionary = {
     "version.onboardingStatus": "Mise à niveau vers {version} effectuée. Continuez avec la version portable ou passez à l’app standard.",
     "version.onboardingTitle": "0.5.5 ajoute les paquets standard",
     "version.standardDownload": "Télécharger l’app standard",
+    "auth.healthCheckFailed": "Impossible de vérifier le service local. Confirmez que l’application est en cours d’exécution, puis actualisez la page.",
+    "history.media.details": "Ouvrir la tâche pour les détails",
+    "history.media.empty": "Aucune image générée",
+    "history.media.failed": "Échec de la génération",
+    "history.media.loading": "Chargement de l’image",
+    "history.media.missing": "Fichier original manquant",
+    "history.media.unavailable": "Impossible de charger l’image",
+    "modelSelection.catalogLoadFailed": "Impossible de charger les modèles et fournisseurs. Confirmez que l’application est en cours d’exécution, puis réessayez.",
+    "modelSelection.setupRequired": "Aucun fournisseur disponible pour le modèle actuel. Configurez un fournisseur ou sélectionnez un autre modèle.",
+    "prompt.referenceHelp": "Raccourcis de prompt",
+    "prompt.referenceHelpText": "Utilisez @ pour les références actuelles ou les images de la galerie, # pour les couleurs et ~ ou ～ pour les extraits de prompt.",
+
 };

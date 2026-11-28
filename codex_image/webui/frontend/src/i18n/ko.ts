@@ -1416,4 +1416,16 @@ export const KO_DICTIONARY: TranslationDictionary = {
     "version.onboardingStatus": "{version}으로 업데이트했습니다. 포터블을 계속 사용하거나 표준 앱으로 전환할 수 있습니다.",
     "version.onboardingTitle": "0.5.5 표준 앱 패키지 추가",
     "version.standardDownload": "표준 앱 다운로드",
+    "auth.healthCheckFailed": "로컬 서비스를 확인할 수 없습니다. 앱이 실행 중인지 확인한 후 페이지를 새로 고치세요.",
+    "history.media.details": "세부 정보를 보려면 작업 열기",
+    "history.media.empty": "생성된 이미지 없음",
+    "history.media.failed": "생성 실패",
+    "history.media.loading": "이미지 로드 중",
+    "history.media.missing": "원본 파일 누락",
+    "history.media.unavailable": "이미지를 로드할 수 없습니다",
+    "modelSelection.catalogLoadFailed": "모델과 공급자를 불러올 수 없습니다. 앱이 실행 중인지 확인한 후 새로 고침해 보세요.",
+    "modelSelection.setupRequired": "현재 모델에 사용 가능한 공급자가 없습니다. 공급자를 구성하거나 다른 모델을 선택하세요.",
+    "prompt.referenceHelp": "프롬프트 단축키",
+    "prompt.referenceHelpText": "현재 참조 또는 갤러리 이미지에는 @를, 색상에는 #을, 프롬프트 스니펫에는 ~ 또는 ～를 입력하세요.",
+
 };

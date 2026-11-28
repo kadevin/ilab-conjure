@@ -1416,4 +1416,16 @@ export const RU_DICTIONARY: TranslationDictionary = {
     "version.onboardingStatus": "Обновлено до {version}. Можно продолжить с портативной версией или перейти на стандартную.",
     "version.onboardingTitle": "В 0.5.5 добавлены стандартные пакеты",
     "version.standardDownload": "Скачать стандартное приложение",
+    "auth.healthCheckFailed": "Не удалось проверить локальный сервис. Убедитесь, что приложение запущено, и обновите страницу.",
+    "history.media.details": "Открыть задачу для деталей",
+    "history.media.empty": "Изображения не созданы",
+    "history.media.failed": "Ошибка генерации",
+    "history.media.loading": "Загрузка изображения",
+    "history.media.missing": "Исходный файл отсутствует",
+    "history.media.unavailable": "Не удалось загрузить изображение",
+    "modelSelection.catalogLoadFailed": "Не удалось загрузить модели и провайдеров. Убедитесь, что приложение запущено, и попробуйте обновить.",
+    "modelSelection.setupRequired": "Для текущей модели нет доступного провайдера. Настройте провайдера или выберите другую модель.",
+    "prompt.referenceHelp": "Горячие клавиши промпта",
+    "prompt.referenceHelpText": "Используйте @ для текущих референсов или изображений галереи, # для цветов и ~ или ～ для фрагментов промпта.",
+
 };

@@ -1416,4 +1416,16 @@ export const JA_DICTIONARY: TranslationDictionary = {
     "version.onboardingStatus": "{version} に更新しました。ポータブル版を続けるか、標準アプリへ切り替えられます。",
     "version.onboardingTitle": "0.5.5 で標準アプリを追加",
     "version.standardDownload": "標準アプリをダウンロード",
+    "auth.healthCheckFailed": "ローカルサービスを確認できませんでした。アプリが実行中であることを確認してからページを再読み込みしてください。",
+    "history.media.details": "タスクを開いて詳細を表示",
+    "history.media.empty": "画像は生成されていません",
+    "history.media.failed": "生成に失敗しました",
+    "history.media.loading": "画像を読み込み中",
+    "history.media.missing": "元のファイルがありません",
+    "history.media.unavailable": "画像を読み込めませんでした",
+    "modelSelection.catalogLoadFailed": "モデルとプロバイダーを読み込めませんでした。アプリが実行中であることを確認してから再読み込みしてください。",
+    "modelSelection.setupRequired": "現在のモデルに利用可能なプロバイダーがありません。プロバイダーを設定するか、別のモデルを選択してください。",
+    "prompt.referenceHelp": "プロンプトのショートカット",
+    "prompt.referenceHelpText": "@ で現在の参照画像やギャラリー画像、# で色、~ または ～ でプロンプトスニペットを挿入できます。",
+
 };
