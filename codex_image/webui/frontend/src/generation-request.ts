@@ -1,4 +1,4 @@
-import { isGptImageModel } from "./gpt-image-models";
+import { isGptImageModel } from "./gpt-image-family";
 import { canonicalControlValues } from "./model-parameter-drafts";
 import { activeParameterValuesFor } from "./model-parameters";
 import { selectedProviderBinding } from "./provider-selection";
@@ -22,7 +22,7 @@ export function currentGenerationSelection(): CanonicalGenerationSelection {
     return { canonicalModelId: "", providerId: "", bindingId: "", parameters: {} };
   }
   let draft = state.parameterDraftsByModel[model.id] || {};
-  if (isGptImageModel(model.id) && typeof methods.currentTaskParams === "function") {
+  if (isGptImageModel(state.generationCatalog, model.id) && typeof methods.currentTaskParams === "function") {
     draft = {
       ...draft,
       ...canonicalControlValues(methods.currentTaskParams(), selectedProviderBinding()?.protocol_profile || ""),

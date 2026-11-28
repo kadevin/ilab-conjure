@@ -2936,8 +2936,15 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
                   customHeight: { value: "1024" },
                   outputFormat: { value: "png" },
                 };
-                const state = { selectedModelId: "gpt-image-2" };
+                const state = { selectedModelId: "gpt-image-2", generationCatalog: null };
                 function getLegacyBridge() { return { state }; }
+                function gptModelAtLeast26(catalog, modelId) {
+                  if (catalog) {
+                    const model = catalog.models.find((item) => item.id === modelId);
+                    return Boolean(model) && model.parameters.some((parameter) => parameter.id === "gpt.complexity");
+                  }
+                  return /^gpt-image-2\.[6-9]|^gpt-image-[3-9]/.test(String(modelId || ""));
+                }
                 const GPT_IMAGE_2_MIN_PIXELS = 655360;
                 const GPT_IMAGE_2_MAX_PIXELS = 8294400;
                 const GPT_IMAGE_2_MAX_LONG_SHORT_RATIO = 3;

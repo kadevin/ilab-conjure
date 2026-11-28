@@ -1,4 +1,4 @@
-import { isGptImageModel } from "./gpt-image-models";
+import { isGptImageModel } from "./gpt-image-family";
 export interface ModeSettingsVisibilityInput {
   catalogAvailable: boolean;
   modelId: string | null;
@@ -24,7 +24,10 @@ export function resolveModeSettingsVisibility({
     };
   }
 
-  if (!isGptImageModel(modelId)) {
+  // The catalog-origin modelId is classified by the versioned-id heuristic:
+  // catalog GPT Image members are exactly `gpt-image-2` and `gpt-image-2.x-*`
+  // variants, so no hardcoded release list is needed here.
+  if (!isGptImageModel(null, modelId)) {
     return {
       showMainModel: false,
       showPromptFidelity: false,

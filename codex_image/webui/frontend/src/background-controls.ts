@@ -1,4 +1,4 @@
-import { isGptImageModel } from "./gpt-image-models";
+import { gptModelAtLeast26, isGptImageModel } from "./gpt-image-family";
 import { translate } from "./i18n";
 import { getLegacyBridge } from "./state";
 
@@ -15,7 +15,7 @@ export function setBackgroundControl(value: unknown): void {
 export function updateTransparencyControls(): void {
   const { els, state } = getLegacyBridge();
   if (!els.transparentBackground) return;
-  const supported = !state.generationCatalog || isGptImageModel(state.selectedModelId || "");
+  const supported = isGptImageModel(state.generationCatalog, state.selectedModelId);
   const formatSupported = ["png", "webp", "svg"].includes(els.outputFormat?.value || "png");
   if (els.background?.value === "transparent") transparentPreference = true;
   const enabled = supported && formatSupported && transparentPreference;
@@ -25,7 +25,7 @@ export function updateTransparencyControls(): void {
   }
   els.transparentBackground.checked = enabled;
   els.transparentBackground.disabled = !supported || !formatSupported;
-  els.transparentBackgroundField?.classList.toggle("hidden", !supported || (state.selectedModelId?.startsWith("gpt-image-2.6-") && !formatSupported));
+  els.transparentBackgroundField?.classList.toggle("hidden", !supported || (gptModelAtLeast26(state.generationCatalog, state.selectedModelId) && !formatSupported));
   const label = document.getElementById("transparentBackgroundLabel");
   const labelKey = formatSupported ? "output.transparentBackground" : "output.transparencyUnavailable";
   if (label) {

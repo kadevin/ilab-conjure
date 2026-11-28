@@ -27569,9 +27569,31 @@
     syncApiAdvancedSettingsSummary();
   }
 
-  // codex_image/webui/frontend/src/gpt-image-models.ts
-  function isGptImageModel(modelId) {
-    return ["gpt-image-2", "gpt-image-2.5-flare", "gpt-image-2.5-sunburst", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst"].includes(String(modelId || ""));
+  // codex_image/webui/frontend/src/gpt-image-family.ts
+  function catalogGptImageModels(catalog) {
+    return (catalog?.models || []).filter((model) => model.family_id === "gpt-image");
+  }
+  function isGptImageModel(catalog, modelId) {
+    const id = String(modelId || "");
+    if (!id) return false;
+    if (catalog) return catalogGptImageModels(catalog).some((model) => model.id === id);
+    return id === "gpt-image-2" || /^gpt-image-2\.\d+-/.test(id);
+  }
+  function gptModelHasParameter(catalog, modelId, parameterId) {
+    const model = catalog?.models.find((item) => item.id === modelId);
+    if (!model) return false;
+    return model.parameters.some((parameter) => parameter.id === parameterId);
+  }
+  function gptModelAtLeast26(catalog, modelId) {
+    if (catalog) return gptModelHasParameter(catalog, modelId, "gpt.complexity");
+    return /^gpt-image-2\.[6-9]|^gpt-image-[3-9]/.test(String(modelId || ""));
+  }
+  function currentGenerationCatalog() {
+    try {
+      return getLegacyBridge().state.generationCatalog;
+    } catch {
+      return null;
+    }
   }
 
   // codex_image/webui/frontend/src/gpt-model-controls.ts
@@ -27622,7 +27644,7 @@
   function updateTransparencyControls() {
     const { els: els11, state: state6 } = getLegacyBridge();
     if (!els11.transparentBackground) return;
-    const supported = !state6.generationCatalog || isGptImageModel(state6.selectedModelId || "");
+    const supported = isGptImageModel(state6.generationCatalog, state6.selectedModelId);
     const formatSupported = ["png", "webp", "svg"].includes(els11.outputFormat?.value || "png");
     if (els11.background?.value === "transparent") transparentPreference = true;
     const enabled = supported && formatSupported && transparentPreference;
@@ -27632,7 +27654,7 @@
     }
     els11.transparentBackground.checked = enabled;
     els11.transparentBackground.disabled = !supported || !formatSupported;
-    els11.transparentBackgroundField?.classList.toggle("hidden", !supported || state6.selectedModelId?.startsWith("gpt-image-2.6-") && !formatSupported);
+    els11.transparentBackgroundField?.classList.toggle("hidden", !supported || gptModelAtLeast26(state6.generationCatalog, state6.selectedModelId) && !formatSupported);
     const label = document.getElementById("transparentBackgroundLabel");
     const labelKey = formatSupported ? "output.transparentBackground" : "output.transparencyUnavailable";
     if (label) {
@@ -27895,7 +27917,8 @@
     return true;
   }
   function modelParameterValueValid(model, definition, value, values) {
-    if (definition.id === "canvas.size" && model.id.startsWith("gpt-image-2.6-") && values["output.format"] === "gif") {
+    const image26 = model.family_id === "gpt-image" && model.parameters.some((parameter) => parameter.id === "gpt.complexity");
+    if (definition.id === "canvas.size" && image26 && values["output.format"] === "gif") {
       return gptSizeValid(value, true);
     }
     return parameterValueValid(definition, value);
@@ -28352,8 +28375,8 @@
   function advancedParametersAreExpanded(_model, readOnly) {
     return readOnly;
   }
-  function legacyParameterVisibility(modelId, sizeMode) {
-    const legacyGpt = isGptImageModel(modelId);
+  function legacyParameterVisibility(catalog, modelId, sizeMode) {
+    const legacyGpt = isGptImageModel(catalog, modelId);
     return {
       legacyGpt,
       customSize: legacyGpt && sizeMode === "custom"
@@ -28453,7 +28476,7 @@
     }
     ensureModelDraft(model);
     syncGptModelControls(model);
-    const visibility = legacyParameterVisibility(model.id, els11.size?.value);
+    const visibility = legacyParameterVisibility(state6.generationCatalog, model.id, els11.size?.value);
     const legacyGpt = visibility.legacyGpt;
     state6.customSizeTransitionSeq += 1;
     state6.customSizeMode = visibility.customSize;
@@ -28576,7 +28599,7 @@
     const { state: state6, methods } = getLegacyBridge();
     const model = state6.generationCatalog?.models.find((item) => item.id === state6.selectedModelId);
     if (!model || typeof methods.currentTaskParams !== "function") return;
-    if (!isGptImageModel(model.id)) {
+    if (!isGptImageModel(state6.generationCatalog, model.id)) {
       methods.persistModelSelection?.();
       return;
     }
@@ -28593,7 +28616,7 @@
     const modelId = state6.selectedModelId || "";
     const model = state6.generationCatalog?.models.find((item) => item.id === modelId);
     if (!model) return;
-    if (!isGptImageModel(model.id)) {
+    if (!isGptImageModel(state6.generationCatalog, model.id)) {
       renderCurrentModelParameters();
       return;
     }
@@ -28805,7 +28828,7 @@
     });
   }
   function providerMenuBindings(catalog, modelId, operation) {
-    const modelIds = isGptImageModel(modelId) ? catalog.models.filter((model) => isGptImageModel(model.id)).map((model) => model.id) : modelId ? [modelId] : [];
+    const modelIds = isGptImageModel(catalog, modelId) ? catalogGptImageModels(catalog).map((model) => model.id) : modelId ? [modelId] : [];
     return eligibleBindingsForModels(catalog, modelIds, operation);
   }
   function eligibleProviders(catalog, modelId, operation) {
@@ -28993,7 +29016,7 @@
         showPromptFidelity: true
       };
     }
-    if (!isGptImageModel(modelId)) {
+    if (!isGptImageModel(null, modelId)) {
       return {
         showMainModel: false,
         showPromptFidelity: false
@@ -29496,7 +29519,7 @@
   function availableProtocolsForModel(modelId) {
     if (modelId.startsWith("gpt-image-2.6-")) return ["openai_images"];
     if (modelId.startsWith("nano-banana")) return ["gemini", "openai_images"];
-    if (isGptImageModel(modelId)) return ["openai_images", "openai_responses"];
+    if (isGptImageModel(null, modelId)) return ["openai_images", "openai_responses"];
     return [];
   }
   function availableCompatibilityLayers(modelId, protocol) {
@@ -29528,7 +29551,7 @@
     if (modelId.startsWith("nano-banana")) {
       return protocol === "gemini" ? "gemini_generate_content" : "gemini_openai_images";
     }
-    if (isGptImageModel(modelId)) {
+    if (isGptImageModel(null, modelId)) {
       return protocol === "openai_responses" ? "gpt_openai_responses" : "gpt_openai_images";
     }
     throw new Error("unsupported_binding_protocol");
@@ -29565,7 +29588,7 @@
       operations
     );
   }
-  function bindingForCompatibilitySelection(original, canonicalModelId, remoteModelId, protocol, compatibility, selectionChanged, operations) {
+  function bindingForCompatibilitySelection(original, canonicalModelId, remoteModelId, protocol, compatibility, selectionChanged, operations, gptImage = isGptImageModel(null, canonicalModelId)) {
     if (!selectionChanged && canonicalModelId === original.canonical_model_id) {
       return {
         ...original,
@@ -29582,7 +29605,7 @@
         operations
       ),
       append_aspect_ratio_prompt: Boolean(original.append_aspect_ratio_prompt),
-      transparency_mode: isGptImageModel(canonicalModelId) ? original.transparency_mode || "native" : "native"
+      transparency_mode: gptImage ? original.transparency_mode || "native" : "native"
     };
   }
   function normalizeProviderBindings(bindings, providerId = "provider") {
@@ -29777,7 +29800,7 @@
       );
       transparencyField.append(transparencyLabel, transparencySelect);
       const syncTransparencyField = () => {
-        const supported = isGptImageModel(modelSelect.value);
+        const supported = isGptImageModel(currentGenerationCatalog(), modelSelect.value);
         transparencyField.classList.toggle("hidden", !supported);
         transparencySelect.disabled = !supported;
       };
@@ -29875,7 +29898,7 @@
         append_aspect_ratio_prompt: Boolean(
           card.querySelector("[data-binding-ratio-prompt]")?.checked
         ),
-        transparency_mode: isGptImageModel(modelId) && card.querySelector("[data-binding-transparency]")?.value === "prompt" ? "prompt" : "native"
+        transparency_mode: isGptImageModel(currentGenerationCatalog(), modelId) && card.querySelector("[data-binding-transparency]")?.value === "prompt" ? "prompt" : "native"
       };
       return {
         ...bindingForCompatibilitySelection(
@@ -30608,8 +30631,8 @@
   }
   function initialCatalogSelection(catalog, storedModelId, lastProviderByModel, operation, lastProviderSelectionByModel = {}) {
     const rememberedBinding = storedModelId && lastProviderSelectionByModel[storedModelId];
-    if (rememberedBinding && isGptImageModel(storedModelId)) {
-      for (const candidate of catalog.models.filter((item) => isGptImageModel(item.id))) {
+    if (rememberedBinding && isGptImageModel(catalog, storedModelId)) {
+      for (const candidate of catalogGptImageModels(catalog)) {
         const entry = eligibleProviderBindings(catalog, candidate.id, operation).find((item) => item.selectionKey === rememberedBinding);
         if (entry) return {
           familyId: candidate.family_id,
@@ -30673,7 +30696,7 @@
         state6.mode,
         state6.lastProviderSelectionByModel
       );
-      if (!followedBindingModel && selection2.modelId !== state6.selectedModelId && isGptImageModel(state6.selectedModelId) && isGptImageModel(selection2.modelId)) {
+      if (!followedBindingModel && selection2.modelId !== state6.selectedModelId && isGptImageModel(payload, state6.selectedModelId) && isGptImageModel(payload, selection2.modelId)) {
         const previousModel = payload.models.find((model) => model.id === state6.selectedModelId);
         const restoredModel = payload.models.find((model) => model.id === selection2.modelId);
         if (previousModel) {

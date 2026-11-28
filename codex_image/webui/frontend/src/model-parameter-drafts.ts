@@ -1,5 +1,5 @@
 import { syncGptModelControls } from "./gpt-model-controls";
-import { isGptImageModel } from "./gpt-image-models";
+import { isGptImageModel } from "./gpt-image-family";
 import { setBackgroundControl } from "./background-controls";
 import type { CatalogModel, CatalogParameterDefinition, GenerationOperation } from "./types";
 import { selectedProviderBinding } from "./provider-selection";
@@ -114,7 +114,7 @@ export function saveCurrentModelParameterDraft(): void {
   const { state, methods } = getLegacyBridge();
   const model = state.generationCatalog?.models.find((item) => item.id === state.selectedModelId);
   if (!model || typeof methods.currentTaskParams !== "function") return;
-  if (!isGptImageModel(model.id)) {
+  if (!isGptImageModel(state.generationCatalog, model.id)) {
     methods.persistModelSelection?.();
     return;
   }
@@ -132,7 +132,7 @@ export function restoreCurrentModelParameterDraft(): void {
   const modelId = state.selectedModelId || "";
   const model = state.generationCatalog?.models.find((item) => item.id === modelId);
   if (!model) return;
-  if (!isGptImageModel(model.id)) {
+  if (!isGptImageModel(state.generationCatalog, model.id)) {
     renderCurrentModelParameters();
     return;
   }

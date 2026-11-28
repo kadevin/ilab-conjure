@@ -49,6 +49,8 @@ test("Image 2.6 GIF sizes survive parameter resolution and history migration", (
     parameters: [
       { ...parameters[0], id: "canvas.size", default: "1024x1024", allowed_values: [] },
       { ...parameters[0], id: "output.format", default: "png", allowed_values: ["png", "gif"] },
+      // gpt.complexity marks the 2.6 generation in the catalog-derived view.
+      { ...parameters[0], id: "gpt.complexity", default: "high", allowed_values: ["low", "medium", "high"] },
     ],
   };
   for (const size of ["512x512", "3840x3840", "256x1024"]) {
@@ -428,15 +430,15 @@ test("advanced parameters start collapsed for editing and stay expanded for hist
 });
 
 test("legacy GPT custom size is visible only for the GPT custom mode", () => {
-  assert.deepEqual(legacyParameterVisibility("gpt-image-2", "preset"), {
+  assert.deepEqual(legacyParameterVisibility(null, "gpt-image-2", "preset"), {
     legacyGpt: true,
     customSize: false,
   });
-  assert.deepEqual(legacyParameterVisibility("gpt-image-2", "custom"), {
+  assert.deepEqual(legacyParameterVisibility(null, "gpt-image-2", "custom"), {
     legacyGpt: true,
     customSize: true,
   });
-  assert.deepEqual(legacyParameterVisibility("nano-banana-2", "custom"), {
+  assert.deepEqual(legacyParameterVisibility(null, "nano-banana-2", "custom"), {
     legacyGpt: false,
     customSize: false,
   });
@@ -625,7 +627,11 @@ test("history inspection closes when the selected model catches up with the task
 test("GPT history reconciliation keeps the current provider when parameter contracts match", () => {
   const { state, restore } = installBridge();
   try {
-    state.generationCatalog = { ...catalog, models: [...catalog.models, ...gptVersions.map(id => ({ ...model, id }))] };
+    state.generationCatalog = {
+      ...catalog,
+      families: [...catalog.families, { id: "gpt-image", display_name: "GPT", short_name: "GPT", label_key: "gpt" }],
+      models: [...catalog.models, ...gptVersions.map(id => ({ ...model, id, family_id: "gpt-image" }))],
+    };
     for (const historicalModel of ["gpt-image-2", "gpt-image-2.5-flare", "gpt-image-2.5-sunburst"]) {
       const snapshot = { canonical_model_id: historicalModel } as any;
       const task = { task_id: "gpt-history", generation_snapshot: snapshot } as any;

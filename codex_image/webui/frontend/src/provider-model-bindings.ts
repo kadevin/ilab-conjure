@@ -1,4 +1,4 @@
-import { isGptImageModel } from "./gpt-image-models";
+import { currentGenerationCatalog, gptModelAtLeast26, isGptImageModel } from "./gpt-image-family";
 import type {
   CatalogModel,
   GenerationOperation,
@@ -98,9 +98,10 @@ export function resolvedBindingOperations(
 }
 
 export function availableProtocolsForModel(modelId: string): BindingProtocol[] {
+  // Not catalog-derivable: the responses protocol lacks the 2.6 controls upstream.
   if (modelId.startsWith("gpt-image-2.6-")) return ["openai_images"];
   if (modelId.startsWith("nano-banana")) return ["gemini", "openai_images"];
-  if (isGptImageModel(modelId)) return ["openai_images", "openai_responses"];
+  if (isGptImageModel(null, modelId)) return ["openai_images", "openai_responses"];
   return [];
 }
 
@@ -144,7 +145,7 @@ export function bindingTemplateForProtocol(
   if (modelId.startsWith("nano-banana")) {
     return protocol === "gemini" ? "gemini_generate_content" : "gemini_openai_images";
   }
-  if (isGptImageModel(modelId)) {
+  if (isGptImageModel(null, modelId)) {
     return protocol === "openai_responses" ? "gpt_openai_responses" : "gpt_openai_images";
   }
   throw new Error("unsupported_binding_protocol");
@@ -208,6 +209,7 @@ export function bindingForProtocolSelection(
   protocol: BindingProtocol,
   protocolChanged: boolean,
   operations: GenerationOperation[],
+  gptImage = isGptImageModel(null, canonicalModelId),
 ): ProviderModelBindingSettings {
   if (!protocolChanged && canonicalModelId === original.canonical_model_id) {
     return {
@@ -225,7 +227,7 @@ export function bindingForProtocolSelection(
       operations,
     ),
     append_aspect_ratio_prompt: Boolean(original.append_aspect_ratio_prompt),
-    transparency_mode: isGptImageModel(canonicalModelId) ? original.transparency_mode || "native" : "native",
+    transparency_mode: gptImage ? original.transparency_mode || "native" : "native",
   };
 }
 
@@ -237,6 +239,7 @@ export function bindingForCompatibilitySelection(
   compatibility: BindingCompatibility,
   selectionChanged: boolean,
   operations: GenerationOperation[],
+  gptImage = isGptImageModel(null, canonicalModelId),
 ): ProviderModelBindingSettings {
   if (!selectionChanged && canonicalModelId === original.canonical_model_id) {
     return {
@@ -254,7 +257,7 @@ export function bindingForCompatibilitySelection(
       operations,
     ),
     append_aspect_ratio_prompt: Boolean(original.append_aspect_ratio_prompt),
-    transparency_mode: isGptImageModel(canonicalModelId) ? original.transparency_mode || "native" : "native",
+    transparency_mode: gptImage ? original.transparency_mode || "native" : "native",
   };
 }
 
@@ -500,7 +503,7 @@ export function renderProviderBindingCards(
     );
     transparencyField.append(transparencyLabel, transparencySelect);
     const syncTransparencyField = () => {
-      const supported = isGptImageModel(modelSelect.value);
+      const supported = isGptImageModel(currentGenerationCatalog(), modelSelect.value);
       transparencyField.classList.toggle("hidden", !supported);
       transparencySelect.disabled = !supported;
     };
@@ -607,7 +610,7 @@ export function readProviderBindingCards(container: HTMLElement | null): Array<P
       append_aspect_ratio_prompt: Boolean(
         card.querySelector<HTMLInputElement>("[data-binding-ratio-prompt]")?.checked
       ),
-      transparency_mode: isGptImageModel(modelId)
+      transparency_mode: isGptImageModel(currentGenerationCatalog(), modelId)
         && card.querySelector<HTMLSelectElement>("[data-binding-transparency]")?.value === "prompt" ? "prompt" : "native",
     };
     return {

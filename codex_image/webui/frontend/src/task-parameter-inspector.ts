@@ -1,4 +1,4 @@
-import { isGptImageModel } from "./gpt-image-models";
+import { currentGenerationCatalog, isGptImageModel } from "./gpt-image-family";
 import { formatTranslation, translate } from "./i18n";
 import { migrateParameterValues, renderParameterDefinitionsInto, renderCurrentModelParameters } from "./model-parameters";
 import { selectConcreteModel } from "./model-selection";
@@ -79,7 +79,7 @@ export function legacyGenerationSnapshot(task: WebUITask): GenerationSnapshotVie
       binding_id: String(request.binding_id || ""),
       remote_model_id: String(request.remote_model_id || params.model || request.image_model || canonicalModelId),
       protocol_profile: profile,
-      parameter_codec: String(request.parameter_codec || (isGptImageModel(canonicalModelId) ? `gpt_${profile}` : "")),
+      parameter_codec: String(request.parameter_codec || (isGptImageModel(null, canonicalModelId) ? `gpt_${profile}` : "")),
       requested_parameters: record(request.parameters),
       mapped_request: request,
       legacy: false,
@@ -160,7 +160,7 @@ export function taskParameterInspectorModel(
   model: CatalogModel | undefined,
 ): CatalogModel | undefined {
   if (!model) return undefined;
-  const gptImage = isGptImageModel(snapshot.canonical_model_id);
+  const gptImage = isGptImageModel(currentGenerationCatalog(), snapshot.canonical_model_id);
   const parameters = model.parameters
     .filter((definition) => taskParameterVisibleInInspector(snapshot, definition.id))
     .map((definition) => {
@@ -291,7 +291,7 @@ export function renderTaskParameterInspector(): void {
 export function adoptTaskParameters(task: WebUITask): ParameterMigrationReport {
   const { state, methods } = getLegacyBridge();
   const snapshot = snapshotFromTask(task);
-  const keepGptBinding = isGptImageModel(state.selectedModelId)
+  const keepGptBinding = isGptImageModel(state.generationCatalog, state.selectedModelId)
     && modelsShareParameterEditor(snapshot.canonical_model_id, String(state.selectedModelId || ""), state.generationCatalog);
   const targetModelId = keepGptBinding ? state.selectedModelId : snapshot.canonical_model_id;
   const model = state.generationCatalog?.models.find((item) => item.id === targetModelId);

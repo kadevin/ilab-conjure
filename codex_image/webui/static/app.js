@@ -22690,9 +22690,31 @@
   // codex_image/webui/frontend/legacy-app.js
   initializeLegacyBridge();
 
-  // codex_image/webui/frontend/src/gpt-image-models.ts
-  function isGptImageModel(modelId) {
-    return ["gpt-image-2", "gpt-image-2.5-flare", "gpt-image-2.5-sunburst", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst"].includes(String(modelId || ""));
+  // codex_image/webui/frontend/src/gpt-image-family.ts
+  function catalogGptImageModels(catalog) {
+    return (catalog?.models || []).filter((model) => model.family_id === "gpt-image");
+  }
+  function isGptImageModel(catalog, modelId) {
+    const id = String(modelId || "");
+    if (!id) return false;
+    if (catalog) return catalogGptImageModels(catalog).some((model) => model.id === id);
+    return id === "gpt-image-2" || /^gpt-image-2\.\d+-/.test(id);
+  }
+  function gptModelHasParameter(catalog, modelId, parameterId) {
+    const model = catalog?.models.find((item) => item.id === modelId);
+    if (!model) return false;
+    return model.parameters.some((parameter) => parameter.id === parameterId);
+  }
+  function gptModelAtLeast26(catalog, modelId) {
+    if (catalog) return gptModelHasParameter(catalog, modelId, "gpt.complexity");
+    return /^gpt-image-2\.[6-9]|^gpt-image-[3-9]/.test(String(modelId || ""));
+  }
+  function currentGenerationCatalog() {
+    try {
+      return getLegacyBridge().state.generationCatalog;
+    } catch {
+      return null;
+    }
   }
 
   // codex_image/webui/frontend/src/gpt-model-controls.ts
@@ -22743,7 +22765,7 @@
   function updateTransparencyControls() {
     const { els: els44, state: state33 } = getLegacyBridge();
     if (!els44.transparentBackground) return;
-    const supported = !state33.generationCatalog || isGptImageModel(state33.selectedModelId || "");
+    const supported = isGptImageModel(state33.generationCatalog, state33.selectedModelId);
     const formatSupported = ["png", "webp", "svg"].includes(els44.outputFormat?.value || "png");
     if (els44.background?.value === "transparent") transparentPreference = true;
     const enabled = supported && formatSupported && transparentPreference;
@@ -22753,7 +22775,7 @@
     }
     els44.transparentBackground.checked = enabled;
     els44.transparentBackground.disabled = !supported || !formatSupported;
-    els44.transparentBackgroundField?.classList.toggle("hidden", !supported || state33.selectedModelId?.startsWith("gpt-image-2.6-") && !formatSupported);
+    els44.transparentBackgroundField?.classList.toggle("hidden", !supported || gptModelAtLeast26(state33.generationCatalog, state33.selectedModelId) && !formatSupported);
     const label = document.getElementById("transparentBackgroundLabel");
     const labelKey = formatSupported ? "output.transparentBackground" : "output.transparencyUnavailable";
     if (label) {
@@ -23107,7 +23129,7 @@
     });
   }
   function providerMenuBindings(catalog, modelId, operation) {
-    const modelIds = isGptImageModel(modelId) ? catalog.models.filter((model) => isGptImageModel(model.id)).map((model) => model.id) : modelId ? [modelId] : [];
+    const modelIds = isGptImageModel(catalog, modelId) ? catalogGptImageModels(catalog).map((model) => model.id) : modelId ? [modelId] : [];
     return eligibleBindingsForModels(catalog, modelIds, operation);
   }
   function eligibleProviders(catalog, modelId, operation) {
@@ -23430,7 +23452,8 @@
     return true;
   }
   function modelParameterValueValid(model, definition, value, values) {
-    if (definition.id === "canvas.size" && model.id.startsWith("gpt-image-2.6-") && values["output.format"] === "gif") {
+    const image26 = model.family_id === "gpt-image" && model.parameters.some((parameter) => parameter.id === "gpt.complexity");
+    if (definition.id === "canvas.size" && image26 && values["output.format"] === "gif") {
       return gptSizeValid(value, true);
     }
     return parameterValueValid(definition, value);
@@ -23905,8 +23928,8 @@
   function advancedParametersAreExpanded(_model, readOnly) {
     return readOnly;
   }
-  function legacyParameterVisibility(modelId, sizeMode) {
-    const legacyGpt = isGptImageModel(modelId);
+  function legacyParameterVisibility(catalog, modelId, sizeMode) {
+    const legacyGpt = isGptImageModel(catalog, modelId);
     return {
       legacyGpt,
       customSize: legacyGpt && sizeMode === "custom"
@@ -24006,7 +24029,7 @@
     }
     ensureModelDraft(model);
     syncGptModelControls(model);
-    const visibility = legacyParameterVisibility(model.id, els44.size?.value);
+    const visibility = legacyParameterVisibility(state33.generationCatalog, model.id, els44.size?.value);
     const legacyGpt = visibility.legacyGpt;
     state33.customSizeTransitionSeq += 1;
     state33.customSizeMode = visibility.customSize;
@@ -24138,7 +24161,7 @@
     const { state: state33, methods } = getLegacyBridge();
     const model = state33.generationCatalog?.models.find((item) => item.id === state33.selectedModelId);
     if (!model || typeof methods.currentTaskParams !== "function") return;
-    if (!isGptImageModel(model.id)) {
+    if (!isGptImageModel(state33.generationCatalog, model.id)) {
       methods.persistModelSelection?.();
       return;
     }
@@ -24155,7 +24178,7 @@
     const modelId = state33.selectedModelId || "";
     const model = state33.generationCatalog?.models.find((item) => item.id === modelId);
     if (!model) return;
-    if (!isGptImageModel(model.id)) {
+    if (!isGptImageModel(state33.generationCatalog, model.id)) {
       renderCurrentModelParameters();
       return;
     }
@@ -24206,7 +24229,7 @@
       return { canonicalModelId: "", providerId: "", bindingId: "", parameters: {} };
     }
     let draft = state33.parameterDraftsByModel[model.id] || {};
-    if (isGptImageModel(model.id) && typeof methods.currentTaskParams === "function") {
+    if (isGptImageModel(state33.generationCatalog, model.id) && typeof methods.currentTaskParams === "function") {
       draft = {
         ...draft,
         ...canonicalControlValues(methods.currentTaskParams(), selectedProviderBinding()?.protocol_profile || "")
@@ -24325,7 +24348,8 @@
   }
   function updateCompression() {
     const controls = document.querySelector(".controls-col");
-    const image26 = getLegacyBridge().state.selectedModelId?.startsWith("gpt-image-2.6-");
+    const bridgeState = getLegacyBridge().state;
+    const image26 = gptModelAtLeast26(bridgeState.generationCatalog, bridgeState.selectedModelId);
     const compact = image26 || !!controls && getComputedStyle(controls).getPropertyValue("--compact-composer").trim() === "1";
     const button = document.getElementById("outputCompressionButton");
     const options = document.querySelector("#outputFormatField .output-format-options");
@@ -41783,7 +41807,7 @@ ${hint}` : hint);
         showPromptFidelity: true
       };
     }
-    if (!isGptImageModel(modelId)) {
+    if (!isGptImageModel(null, modelId)) {
       return {
         showMainModel: false,
         showPromptFidelity: false
@@ -42322,7 +42346,7 @@ ${hint}` : hint);
   function availableProtocolsForModel(modelId) {
     if (modelId.startsWith("gpt-image-2.6-")) return ["openai_images"];
     if (modelId.startsWith("nano-banana")) return ["gemini", "openai_images"];
-    if (isGptImageModel(modelId)) return ["openai_images", "openai_responses"];
+    if (isGptImageModel(null, modelId)) return ["openai_images", "openai_responses"];
     return [];
   }
   function availableCompatibilityLayers(modelId, protocol) {
@@ -42354,7 +42378,7 @@ ${hint}` : hint);
     if (modelId.startsWith("nano-banana")) {
       return protocol === "gemini" ? "gemini_generate_content" : "gemini_openai_images";
     }
-    if (isGptImageModel(modelId)) {
+    if (isGptImageModel(null, modelId)) {
       return protocol === "openai_responses" ? "gpt_openai_responses" : "gpt_openai_images";
     }
     throw new Error("unsupported_binding_protocol");
@@ -42391,7 +42415,7 @@ ${hint}` : hint);
       operations
     );
   }
-  function bindingForCompatibilitySelection(original, canonicalModelId, remoteModelId, protocol, compatibility, selectionChanged, operations) {
+  function bindingForCompatibilitySelection(original, canonicalModelId, remoteModelId, protocol, compatibility, selectionChanged, operations, gptImage = isGptImageModel(null, canonicalModelId)) {
     if (!selectionChanged && canonicalModelId === original.canonical_model_id) {
       return {
         ...original,
@@ -42408,7 +42432,7 @@ ${hint}` : hint);
         operations
       ),
       append_aspect_ratio_prompt: Boolean(original.append_aspect_ratio_prompt),
-      transparency_mode: isGptImageModel(canonicalModelId) ? original.transparency_mode || "native" : "native"
+      transparency_mode: gptImage ? original.transparency_mode || "native" : "native"
     };
   }
   function normalizeProviderBindings(bindings, providerId = "provider") {
@@ -42603,7 +42627,7 @@ ${hint}` : hint);
       );
       transparencyField.append(transparencyLabel, transparencySelect);
       const syncTransparencyField = () => {
-        const supported = isGptImageModel(modelSelect.value);
+        const supported = isGptImageModel(currentGenerationCatalog(), modelSelect.value);
         transparencyField.classList.toggle("hidden", !supported);
         transparencySelect.disabled = !supported;
       };
@@ -42701,7 +42725,7 @@ ${hint}` : hint);
         append_aspect_ratio_prompt: Boolean(
           card.querySelector("[data-binding-ratio-prompt]")?.checked
         ),
-        transparency_mode: isGptImageModel(modelId) && card.querySelector("[data-binding-transparency]")?.value === "prompt" ? "prompt" : "native"
+        transparency_mode: isGptImageModel(currentGenerationCatalog(), modelId) && card.querySelector("[data-binding-transparency]")?.value === "prompt" ? "prompt" : "native"
       };
       return {
         ...bindingForCompatibilitySelection(
@@ -43434,8 +43458,8 @@ ${hint}` : hint);
   }
   function initialCatalogSelection(catalog, storedModelId, lastProviderByModel, operation, lastProviderSelectionByModel = {}) {
     const rememberedBinding = storedModelId && lastProviderSelectionByModel[storedModelId];
-    if (rememberedBinding && isGptImageModel(storedModelId)) {
-      for (const candidate of catalog.models.filter((item) => isGptImageModel(item.id))) {
+    if (rememberedBinding && isGptImageModel(catalog, storedModelId)) {
+      for (const candidate of catalogGptImageModels(catalog)) {
         const entry = eligibleProviderBindings(catalog, candidate.id, operation).find((item) => item.selectionKey === rememberedBinding);
         if (entry) return {
           familyId: candidate.family_id,
@@ -43499,7 +43523,7 @@ ${hint}` : hint);
         state33.mode,
         state33.lastProviderSelectionByModel
       );
-      if (!followedBindingModel && selection.modelId !== state33.selectedModelId && isGptImageModel(state33.selectedModelId) && isGptImageModel(selection.modelId)) {
+      if (!followedBindingModel && selection.modelId !== state33.selectedModelId && isGptImageModel(payload2, state33.selectedModelId) && isGptImageModel(payload2, selection.modelId)) {
         const previousModel = payload2.models.find((model) => model.id === state33.selectedModelId);
         const restoredModel = payload2.models.find((model) => model.id === selection.modelId);
         if (previousModel) {
@@ -51231,7 +51255,7 @@ ${hint}` : hint);
   }
   function supportsGptPromptProcessing() {
     const { state: state33 } = getLegacyBridge();
-    return !state33.generationCatalog || isGptImageModel(state33.selectedModelId);
+    return isGptImageModel(state33.generationCatalog, state33.selectedModelId);
   }
   function initPromptModelFeature() {
     Object.assign(getLegacyBridge().methods, {
@@ -51786,7 +51810,7 @@ ${hint}` : hint);
     if (width === null || height === null) return translate("output.customSizeRequired");
     if (width < 16 || width > 3840 || height < 16 || height > 3840) return translate("output.customSizeBounds");
     if (width % 16 !== 0 || height % 16 !== 0) return translate("output.customSizeMultiple");
-    if (getLegacyBridge().state.selectedModelId?.startsWith("gpt-image-2.6-") && els25.outputFormat?.value === "gif") return "";
+    if (gptModelAtLeast26(getLegacyBridge().state.generationCatalog, getLegacyBridge().state.selectedModelId) && els25.outputFormat?.value === "gif") return "";
     if (Math.max(width, height) / Math.min(width, height) > GPT_IMAGE_2_MAX_LONG_SHORT_RATIO) return translate("output.customSizeRatio");
     const totalPixels = width * height;
     if (totalPixels < GPT_IMAGE_2_MIN_PIXELS || totalPixels > GPT_IMAGE_2_MAX_PIXELS) return translate("output.customSizePixels");
@@ -51830,14 +51854,14 @@ ${hint}` : hint);
       output_compression: ["jpeg", "webp"].includes(els25.outputFormat.value) ? Number(els25.compression.value) : null
     };
     const { state: state33 } = getLegacyBridge();
-    if (state33.selectedModelId?.startsWith("gpt-image-2.6-")) {
+    if (gptModelAtLeast26(state33.generationCatalog, state33.selectedModelId)) {
       params.complexity = els25.complexity?.value || "high";
       if (params.output_format === "gif") {
         params.frame_count = Number(els25.frameCount?.value || 9);
         params.frame_duration_ms = Number(els25.frameDuration?.value || 200);
       }
     }
-    if (!state33.generationCatalog || isGptImageModel(state33.selectedModelId)) {
+    if (isGptImageModel(state33.generationCatalog, state33.selectedModelId)) {
       params.main_model = currentMainModel();
       params.prompt_fidelity = currentPromptFidelity3();
     }
@@ -52508,7 +52532,7 @@ ${hint}` : hint);
     return count === 4 && outputCountCardRatio(ratioValue) >= 16 / 9;
   }
   function buildOutputSettingsSummaryModel(snapshot2, context) {
-    const gptImage = isGptImageModel(snapshot2.canonical_model_id);
+    const gptImage = isGptImageModel(getLegacyBridge().state.generationCatalog, snapshot2.canonical_model_id);
     const geminiImage = snapshot2.canonical_model_id.startsWith("nano-banana");
     const details = [];
     if (gptImage) {
@@ -52582,7 +52606,7 @@ ${hint}` : hint);
     const bridge40 = getLegacyBridge();
     const legacy = legacyMethod30("currentTaskParams");
     const model = bridge40.state.generationCatalog?.models.find((item) => item.id === bridge40.state.selectedModelId);
-    const parameters = model && !isGptImageModel(model.id) && typeof bridge40.methods.activeParameterValues === "function" ? bridge40.methods.activeParameterValues(model) : typeof bridge40.methods.currentCanonicalParameters === "function" ? bridge40.methods.currentCanonicalParameters() : {};
+    const parameters = model && !isGptImageModel(bridge40.state.generationCatalog, model.id) && typeof bridge40.methods.activeParameterValues === "function" ? bridge40.methods.activeParameterValues(model) : typeof bridge40.methods.currentCanonicalParameters === "function" ? bridge40.methods.currentCanonicalParameters() : {};
     return normalizeOutputSettingsSnapshot({
       ...legacy,
       canonical_model_id: model?.id || "gpt-image-2",
@@ -53091,7 +53115,7 @@ ${hint}` : hint);
   }
   function modelsShareParameterEditor(leftModelId, rightModelId, catalog) {
     if (leftModelId === rightModelId) return true;
-    if (!isGptImageModel(leftModelId) || !isGptImageModel(rightModelId)) return false;
+    if (!isGptImageModel(catalog, leftModelId) || !isGptImageModel(catalog, rightModelId)) return false;
     const left = catalog?.models.find((model) => model.id === leftModelId);
     const right = catalog?.models.find((model) => model.id === rightModelId);
     return Boolean(left?.parameters && right?.parameters && JSON.stringify(left.parameters) === JSON.stringify(right.parameters));
@@ -53148,7 +53172,7 @@ ${hint}` : hint);
     const modelId = taskCanonicalModelId(task);
     const familyId = catalog?.models.find((model) => model.id === modelId)?.family_id;
     if (familyId === "gpt-image" || familyId === "gemini-image") return familyId;
-    if (isGptImageModel(modelId)) return "gpt-image";
+    if (isGptImageModel(catalog, modelId)) return "gpt-image";
     if (modelId.startsWith("nano-banana")) return "gemini-image";
     return "unknown";
   }
@@ -53186,7 +53210,7 @@ ${hint}` : hint);
     const explicitRatio = String(parameters["canvas.aspect_ratio"] || params.ratio || "").trim();
     const ratio = explicitRatio || (size ? `${size[0] / greatestCommonDivisor2(size[0], size[1])}:${size[1] / greatestCommonDivisor2(size[0], size[1])}` : "");
     const explicitResolution = String(parameters["canvas.resolution"] || params.resolution || "").trim();
-    const resolution = isGptImageModel(taskCanonicalModelId(task)) ? normalizedGptResolution(explicitResolution) : explicitResolution;
+    const resolution = isGptImageModel(null, taskCanonicalModelId(task)) ? normalizedGptResolution(explicitResolution) : explicitResolution;
     const honestResolution = resolution && resolution.toLowerCase() !== "custom" ? resolution : compactDimensions(size);
     return [ratio, honestResolution].filter(Boolean);
   }
@@ -56511,7 +56535,7 @@ ${hint}` : hint);
       reference_files: fileUploads.map((source) => source.filename),
       reference_file_ids: storedFiles.map((source) => source.id)
     };
-    const usesGptPromptProcessing = !state24.generationCatalog || isGptImageModel(state24.selectedModelId);
+    const usesGptPromptProcessing = isGptImageModel(state24.generationCatalog, state24.selectedModelId);
     if (parameters["gpt.background"] === "transparent") {
       const binding = selectedProviderBinding();
       payload2.output_requirements = {
@@ -56648,7 +56672,7 @@ ${hint}` : hint);
     if (galleryContext) form.append("gallery_prompt", JSON.stringify(galleryContext));
     form.append("ui_language", currentLocaleCode());
     appendCanonicalGenerationFields(form, currentGenerationSelection());
-    if (!state24.generationCatalog || isGptImageModel(state24.selectedModelId)) {
+    if (isGptImageModel(state24.generationCatalog, state24.selectedModelId)) {
       form.append("main_model", currentMainModel2());
       form.append("prompt_fidelity", currentPromptFidelity4());
     }
@@ -63429,7 +63453,7 @@ ${hint}` : hint);
         binding_id: String(request.binding_id || ""),
         remote_model_id: String(request.remote_model_id || params.model || request.image_model || canonicalModelId),
         protocol_profile: profile,
-        parameter_codec: String(request.parameter_codec || (isGptImageModel(canonicalModelId) ? `gpt_${profile}` : "")),
+        parameter_codec: String(request.parameter_codec || (isGptImageModel(null, canonicalModelId) ? `gpt_${profile}` : "")),
         requested_parameters: record4(request.parameters),
         mapped_request: request,
         legacy: false
@@ -63497,7 +63521,7 @@ ${hint}` : hint);
   }
   function taskParameterInspectorModel(snapshot2, model) {
     if (!model) return void 0;
-    const gptImage = isGptImageModel(snapshot2.canonical_model_id);
+    const gptImage = isGptImageModel(currentGenerationCatalog(), snapshot2.canonical_model_id);
     const parameters = model.parameters.filter((definition) => taskParameterVisibleInInspector(snapshot2, definition.id)).map((definition) => {
       if (gptImage && definition.id === "gpt.moderation") {
         return { ...definition, group: "generation" };
@@ -63600,7 +63624,7 @@ ${hint}` : hint);
   function adoptTaskParameters(task) {
     const { state: state33, methods } = getLegacyBridge();
     const snapshot2 = snapshotFromTask(task);
-    const keepGptBinding = isGptImageModel(state33.selectedModelId) && modelsShareParameterEditor(snapshot2.canonical_model_id, String(state33.selectedModelId || ""), state33.generationCatalog);
+    const keepGptBinding = isGptImageModel(state33.generationCatalog, state33.selectedModelId) && modelsShareParameterEditor(snapshot2.canonical_model_id, String(state33.selectedModelId || ""), state33.generationCatalog);
     const targetModelId = keepGptBinding ? state33.selectedModelId : snapshot2.canonical_model_id;
     const model = state33.generationCatalog?.models.find((item) => item.id === targetModelId);
     if (!model) {

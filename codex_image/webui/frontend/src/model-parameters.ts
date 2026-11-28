@@ -1,6 +1,6 @@
 import { syncGptModelControls } from "./gpt-model-controls";
 import { setCustomSizeModeLayout } from "./output-size-layout";
-import { isGptImageModel } from "./gpt-image-models";
+import { isGptImageModel } from "./gpt-image-family";
 import { LOCALE_CHANGE_EVENT, translate } from "./i18n";
 import { aspectRatioSlots, createAspectRatioIcon } from "./aspect-ratio-controls";
 import { refreshSegmentedIndicators } from "./segmented-indicator";
@@ -9,6 +9,7 @@ import type {
   CatalogModel,
   CatalogObjectPreset,
   CatalogParameterDefinition,
+  GenerationCatalog,
   GenerationOperation,
   ParameterMigrationReport,
 } from "./types";
@@ -80,7 +81,8 @@ export function parameterValueValid(definition: CatalogParameterDefinition, valu
 }
 
 function modelParameterValueValid(model: CatalogModel, definition: CatalogParameterDefinition, value: unknown, values: Record<string, unknown>): boolean {
-  if (definition.id === "canvas.size" && model.id.startsWith("gpt-image-2.6-") && values["output.format"] === "gif") {
+  const image26 = model.family_id === "gpt-image" && model.parameters.some((parameter) => parameter.id === "gpt.complexity");
+  if (definition.id === "canvas.size" && image26 && values["output.format"] === "gif") {
     return gptSizeValid(value, true);
   }
   return parameterValueValid(definition, value);
@@ -664,11 +666,11 @@ export function advancedParametersAreExpanded(_model: CatalogModel, readOnly: bo
   return readOnly;
 }
 
-export function legacyParameterVisibility(modelId: string, sizeMode: unknown): {
+export function legacyParameterVisibility(catalog: GenerationCatalog | null | undefined, modelId: string, sizeMode: unknown): {
   legacyGpt: boolean;
   customSize: boolean;
 } {
-  const legacyGpt = isGptImageModel(modelId);
+  const legacyGpt = isGptImageModel(catalog, modelId);
   return {
     legacyGpt,
     customSize: legacyGpt && sizeMode === "custom",
@@ -804,7 +806,7 @@ export function renderModelParameters(
   }
   ensureModelDraft(model);
   syncGptModelControls(model);
-  const visibility = legacyParameterVisibility(model.id, els.size?.value);
+  const visibility = legacyParameterVisibility(state.generationCatalog, model.id, els.size?.value);
   const legacyGpt = visibility.legacyGpt;
   state.customSizeTransitionSeq += 1;
   state.customSizeMode = visibility.customSize;

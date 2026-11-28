@@ -1,6 +1,6 @@
 import { captureImageMentions, imageMentionPayload, imageMentionsValid } from "./prompt-image-mentions";
 import { composerFingerprint, markComposerSubmitted } from "./composer-draft";
-import { isGptImageModel } from "./gpt-image-models";
+import { isGptImageModel } from "./gpt-image-family";
 import { setBackgroundControl } from "./background-controls";
 import { getLegacyBridge } from "./state";
 import { currentLocaleCode, translate } from "./i18n";
@@ -226,7 +226,7 @@ function buildPreviewRequest() {
     reference_files: fileUploads.map((source: any) => source.filename),
     reference_file_ids: storedFiles.map((source: any) => source.id),
   };
-  const usesGptPromptProcessing = !state.generationCatalog || isGptImageModel(state.selectedModelId);
+  const usesGptPromptProcessing = isGptImageModel(state.generationCatalog, state.selectedModelId);
   if (parameters["gpt.background"] === "transparent") {
     const binding = selectedProviderBinding();
     payload.output_requirements = {
@@ -362,7 +362,7 @@ async function runTask() {
   if (galleryContext) form.append("gallery_prompt", JSON.stringify(galleryContext));
   form.append("ui_language", currentLocaleCode());
   appendCanonicalGenerationFields(form, currentGenerationSelection());
-  if (!state.generationCatalog || isGptImageModel(state.selectedModelId)) {
+  if (isGptImageModel(state.generationCatalog, state.selectedModelId)) {
     form.append("main_model", currentMainModel());
     form.append("prompt_fidelity", currentPromptFidelity());
   }

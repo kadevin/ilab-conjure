@@ -1,5 +1,5 @@
 import { imageMentionPayload } from "./prompt-image-mentions";
-import { isGptImageModel } from "./gpt-image-models";
+import { isGptImageModel } from "./gpt-image-family";
 import { getLegacyBridge } from "./state";
 import { translate } from "./i18n";
 
@@ -59,7 +59,7 @@ export function currentPromptFidelity(): string {
 
 export function supportsGptPromptProcessing(): boolean {
   const { state } = getLegacyBridge();
-  return !state.generationCatalog || isGptImageModel(state.selectedModelId);
+  return isGptImageModel(state.generationCatalog, state.selectedModelId);
 }
 
 export function initPromptModelFeature(): void {

@@ -7,7 +7,7 @@ import type {
 import { getLegacyBridge } from "./state";
 import { translate } from "./i18n";
 import { syncThemedSelect } from "./themed-select";
-import { isGptImageModel } from "./gpt-image-models";
+import { catalogGptImageModels, isGptImageModel } from "./gpt-image-family";
 import { selectConcreteModel } from "./model-selection";
 
 export interface EligibleProviderBinding {
@@ -65,8 +65,8 @@ function providerMenuBindings(
   modelId: string | null,
   operation: GenerationOperation,
 ): EligibleProviderBinding[] {
-  const modelIds = isGptImageModel(modelId)
-    ? catalog.models.filter((model) => isGptImageModel(model.id)).map((model) => model.id)
+  const modelIds = isGptImageModel(catalog, modelId)
+    ? catalogGptImageModels(catalog).map((model) => model.id)
     : modelId ? [modelId] : [];
   return eligibleBindingsForModels(catalog, modelIds, operation);
 }

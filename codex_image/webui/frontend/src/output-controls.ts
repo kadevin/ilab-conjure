@@ -1,4 +1,5 @@
 import { updateExecutionSummary } from "./execution-summary";
+import { gptModelAtLeast26 } from "./gpt-image-family";
 import { getLegacyBridge } from "./state";
 import { updateTransparencyControls } from "./background-controls";
 import { translate } from "./i18n";
@@ -88,7 +89,8 @@ export function updateQuantity(): void {
 
 export function updateCompression(): void {
   const controls = document.querySelector<HTMLElement>(".controls-col");
-  const image26 = getLegacyBridge().state.selectedModelId?.startsWith("gpt-image-2.6-");
+  const bridgeState = getLegacyBridge().state;
+  const image26 = gptModelAtLeast26(bridgeState.generationCatalog, bridgeState.selectedModelId);
   const compact = image26 || !!controls && getComputedStyle(controls).getPropertyValue("--compact-composer").trim() === "1";
   const button = document.getElementById("outputCompressionButton");
   const options = document.querySelector("#outputFormatField .output-format-options");

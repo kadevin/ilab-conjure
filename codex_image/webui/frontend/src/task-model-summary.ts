@@ -1,4 +1,4 @@
-import { isGptImageModel } from "./gpt-image-models";
+import { isGptImageModel } from "./gpt-image-family";
 import type { GenerationCatalog } from "./types";
 
 function record(value: unknown): Record<string, unknown> {
@@ -22,7 +22,7 @@ export type TaskOutputSettingsView = "locked-summary" | "parameter-inspector" | 
 
 export function modelsShareParameterEditor(leftModelId: string, rightModelId: string, catalog?: GenerationCatalog | null): boolean {
   if (leftModelId === rightModelId) return true;
-  if (!isGptImageModel(leftModelId) || !isGptImageModel(rightModelId)) return false;
+  if (!isGptImageModel(catalog, leftModelId) || !isGptImageModel(catalog, rightModelId)) return false;
   const left = catalog?.models.find(model => model.id === leftModelId);
   const right = catalog?.models.find(model => model.id === rightModelId);
   // A shared family no longer guarantees the same formats, quality or timing controls.
@@ -99,7 +99,7 @@ export function taskModelFamilyId(
   const modelId = taskCanonicalModelId(task);
   const familyId = catalog?.models.find((model) => model.id === modelId)?.family_id;
   if (familyId === "gpt-image" || familyId === "gemini-image") return familyId;
-  if (isGptImageModel(modelId)) return "gpt-image";
+  if (isGptImageModel(catalog, modelId)) return "gpt-image";
   if (modelId.startsWith("nano-banana")) return "gemini-image";
   return "unknown";
 }
@@ -144,7 +144,7 @@ export function taskCanvasSummaryParts(task: unknown): string[] {
     ? `${size[0] / greatestCommonDivisor(size[0], size[1])}:${size[1] / greatestCommonDivisor(size[0], size[1])}`
     : "");
   const explicitResolution = String(parameters["canvas.resolution"] || params.resolution || "").trim();
-  const resolution = isGptImageModel(taskCanonicalModelId(task))
+  const resolution = isGptImageModel(null, taskCanonicalModelId(task))
     ? normalizedGptResolution(explicitResolution)
     : explicitResolution;
   const honestResolution = resolution && resolution.toLowerCase() !== "custom"

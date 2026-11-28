@@ -1,6 +1,6 @@
 import type { GenerationCatalog, GenerationOperation } from "./types";
 import { getLegacyBridge } from "./state";
-import { isGptImageModel } from "./gpt-image-models";
+import { catalogGptImageModels, isGptImageModel } from "./gpt-image-family";
 import { renderModelSelectors } from "./model-selection";
 import { migratePortableModelDraft, saveCurrentModelParameterDraft } from "./model-parameter-drafts";
 import {
@@ -206,8 +206,8 @@ export function initialCatalogSelection(
   lastProviderSelectionByModel: Record<string, string> = {},
 ): { familyId: string | null; modelId: string | null; providerId: string | null; bindingId: string | null } {
   const rememberedBinding = storedModelId && lastProviderSelectionByModel[storedModelId];
-  if (rememberedBinding && isGptImageModel(storedModelId)) {
-    for (const candidate of catalog.models.filter((item) => isGptImageModel(item.id))) {
+  if (rememberedBinding && isGptImageModel(catalog, storedModelId)) {
+    for (const candidate of catalogGptImageModels(catalog)) {
       const entry = eligibleProviderBindings(catalog, candidate.id, operation)
         .find((item) => item.selectionKey === rememberedBinding);
       if (entry) return {
@@ -277,7 +277,7 @@ export async function refreshGenerationCatalog(): Promise<void> {
       state.lastProviderSelectionByModel,
     );
     if (!followedBindingModel && selection.modelId !== state.selectedModelId
-        && isGptImageModel(state.selectedModelId) && isGptImageModel(selection.modelId)) {
+        && isGptImageModel(payload, state.selectedModelId) && isGptImageModel(payload, selection.modelId)) {
       const previousModel = payload.models.find((model) => model.id === state.selectedModelId);
       const restoredModel = payload.models.find((model) => model.id === selection.modelId)!;
       if (previousModel) {
