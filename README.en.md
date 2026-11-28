@@ -68,7 +68,7 @@ Keep credentials, prompts, images, task databases, and logs out of Git. See [SEC
 
 ## App packages
 
-Find published versions in [Downloads / Releases](RELEASES.md) or the [latest official GitHub release](https://github.com/kadevin/ilab-conjure/releases/latest).
+Find published versions in [Downloads / Releases](RELEASES.md) or the [latest official GitHub release](https://github.com/Tran314/ilab-conjure/releases/latest).
 
 | Platform | Install and launch |
 | --- | --- |

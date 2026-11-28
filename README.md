@@ -69,7 +69,7 @@ GPT Image 的透明背景适用于 PNG／WebP，可按通道使用原生参数�
 
 ## 应用包下载
 
-正式版本与下载入口见 [下载 / Releases](RELEASES.md) 或 [GitHub 最新正式版](https://github.com/kadevin/ilab-conjure/releases/latest)。
+正式版本与下载入口见 [下载 / Releases](RELEASES.md) 或 [GitHub 最新正式版](https://github.com/Tran314/ilab-conjure/releases/latest)。
 
 | 平台 | 安装与启动 |
 | --- | --- |
