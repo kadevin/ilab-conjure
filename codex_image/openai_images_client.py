@@ -34,13 +34,23 @@ class PartialImageResultsError(RuntimeError):
         self.completed_at = tuple(completed_at)
 
 
-def build_openai_images_headers(api_key: str, *, content_type: str) -> dict[str, str]:
-    return {
+def build_openai_images_headers(
+    api_key: str,
+    *,
+    content_type: str,
+    extra_headers: Mapping[str, str] | None = None,
+) -> dict[str, str]:
+    headers = {
         "Content-Type": content_type,
         "Accept": "application/json",
         "Authorization": f"Bearer {api_key}",
         "User-Agent": OPENAI_COMPATIBLE_USER_AGENT,
     }
+    if extra_headers:
+        for key, value in extra_headers.items():
+            if value:
+                headers[key] = value
+    return headers
 
 
 def raise_for_openai_images_response(response: HTTPResponse) -> None:
@@ -141,6 +151,7 @@ class OpenAIImagesImageClient:
         base_url: str = DEFAULT_OPENAI_API_BASE_URL,
         image_model: str = DEFAULT_IMAGE_MODEL,
         transport: Transport | None = None,
+        extra_headers: Mapping[str, str] | None = None,
     ) -> None:
         clean_key = str(api_key or "").strip()
         if not clean_key:
@@ -149,6 +160,7 @@ class OpenAIImagesImageClient:
         self.base_url = self._normalize_base_url(base_url)
         self.image_model = str(image_model or DEFAULT_IMAGE_MODEL).strip() or DEFAULT_IMAGE_MODEL
         self.transport = transport or UrllibTransport()
+        self._extra_headers = dict(extra_headers) if extra_headers else {}
         self.generations_url = f"{self.base_url}/images/generations"
         self.edits_url = f"{self.base_url}/images/edits"
 
@@ -348,7 +360,11 @@ class OpenAIImagesImageClient:
         return self.parse_response_json_items(response.body, request_payload=payload, url_fetcher=lambda url: self._fetch_image_url(url, allow_svg=payload.get("output_format") == "svg"))
 
     def _build_headers(self, *, content_type: str) -> dict[str, str]:
-        return build_openai_images_headers(self.api_key, content_type=content_type)
+        return build_openai_images_headers(
+            self.api_key,
+            content_type=content_type,
+            extra_headers=self._extra_headers,
+        )
 
     @staticmethod
     def _json_request_payload(payload: dict[str, Any]) -> dict[str, Any]:

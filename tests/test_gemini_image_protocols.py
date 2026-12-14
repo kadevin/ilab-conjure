@@ -651,6 +651,56 @@ class GeminiOpenAIAdapterTests(unittest.TestCase):
         self.assertEqual(result.assets[0].image_bytes, TEST_WEBP_BYTES)
         self.assertEqual(result.assets[0].mime_type, "image/webp")
 
+    def test_openrouter_images_sends_attribution_headers(self) -> None:
+        from codex_image.providers.openai import (
+            OPENROUTER_ATTRIBUTION_HEADERS,
+            OpenAIImagesAdapter,
+        )
+        from tests.helpers import FakeResponse, FakeTransport
+
+        transport = FakeTransport([
+            FakeResponse(
+                status=200,
+                body=json.dumps({"data": [{"b64_json": TEST_PNG_BASE64}]}).encode(),
+            )
+        ])
+        OpenAIImagesAdapter(transport=transport).execute(
+            _plan(
+                profile="openrouter_images",
+                codec="gemini_openrouter_images",
+                base_url="https://openrouter.ai/api/v1",
+            )
+        )
+
+        self.assertEqual(len(transport.requests), 1)
+        headers = transport.requests[0]["headers"]
+        self.assertEqual(headers["Authorization"], "Bearer gemini-secret-key")
+        self.assertEqual(headers["HTTP-Referer"], OPENROUTER_ATTRIBUTION_HEADERS["HTTP-Referer"])
+        self.assertEqual(headers["X-Title"], OPENROUTER_ATTRIBUTION_HEADERS["X-Title"])
+
+    def test_openai_images_does_not_send_openrouter_attribution_headers(self) -> None:
+        from codex_image.providers.openai import OpenAIImagesAdapter
+        from tests.helpers import FakeResponse, FakeTransport
+
+        transport = FakeTransport([
+            FakeResponse(
+                status=200,
+                body=(FIXTURES / "gemini_openai_images_response.json").read_bytes(),
+            )
+        ])
+        OpenAIImagesAdapter(transport=transport).execute(
+            _plan(
+                profile="openai_images",
+                codec="gemini_openai_images",
+                base_url="https://relay.example/v1",
+            )
+        )
+
+        self.assertEqual(len(transport.requests), 1)
+        headers = transport.requests[0]["headers"]
+        self.assertNotIn("HTTP-Referer", headers)
+        self.assertNotIn("X-Title", headers)
+
 
 class GeminiT8AdapterTests(unittest.TestCase):
     def test_async_task_is_polled_and_nested_openai_image_result_is_parsed(self) -> None:
