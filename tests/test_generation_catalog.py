@@ -25,6 +25,7 @@ class GenerationCatalogTests(unittest.TestCase):
                 "gpt-image-2.5-sunburst",
                 "gpt-image-2.6-flare",
                 "gpt-image-2.6-sunburst",
+                "nano-banana-3",
                 "nano-banana-pro",
                 "nano-banana-2.1",
                 "nano-banana-2",
@@ -87,7 +88,7 @@ class GenerationCatalogTests(unittest.TestCase):
         self.assertEqual(lite.parameter("canvas.resolution").allowed_values, ("1K",))
 
     def test_new_model_manifests_use_image2_style_compact_controls(self) -> None:
-        for model_id in ("nano-banana-pro", "nano-banana-2.1", "nano-banana-2", "nano-banana-2-lite"):
+        for model_id in ("nano-banana-3", "nano-banana-pro", "nano-banana-2.1", "nano-banana-2", "nano-banana-2-lite"):
             with self.subTest(model=model_id):
                 model = get_model_manifest(model_id)
                 aspect_ratio = model.parameter("canvas.aspect_ratio")
@@ -119,7 +120,7 @@ class GenerationCatalogTests(unittest.TestCase):
         self.assertTrue(all(model.family_id in family_ids for model in list_model_manifests()))
         self.assertEqual(
             {model.id for model in manifests_for_family("gemini-image")},
-            {"nano-banana-pro", "nano-banana-2.1", "nano-banana-2", "nano-banana-2-lite"},
+            {"nano-banana-3", "nano-banana-pro", "nano-banana-2.1", "nano-banana-2", "nano-banana-2-lite"},
         )
 
     def test_unknown_model_does_not_fall_back_to_gpt(self) -> None:

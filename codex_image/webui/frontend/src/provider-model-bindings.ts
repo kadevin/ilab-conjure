@@ -13,7 +13,7 @@ export function remoteModelAfterSelection(current: string, previousDefault: stri
 }
 
 export type BindingTemplateId = keyof typeof BINDING_TEMPLATES;
-export type BindingProtocol = "gemini" | "openai_images" | "openai_responses";
+export type BindingProtocol = "gemini" | "gemini_interactions" | "gemini_vertex_generate_content" | "openai_images" | "openai_responses";
 export type BindingCompatibility = "standard" | "gemini_image_config" | "change2pro" | "t8_newapi" | "openrouter";
 
 export const BINDING_TEMPLATES = {
@@ -26,6 +26,16 @@ export const BINDING_TEMPLATES = {
     protocol_profile: "openai_responses",
     parameter_codec: "gpt_openai_responses",
     base_url: "https://api.openai.com/v1",
+  },
+  gemini_vertex_generate_content: {
+    protocol_profile: "gemini_vertex_generate_content",
+    parameter_codec: "gemini_generate_content_image_config",
+    base_url: "https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/google",
+  },
+  gemini_interactions: {
+    protocol_profile: "gemini_interactions",
+    parameter_codec: "gemini_interactions_image",
+    base_url: "https://generativelanguage.googleapis.com/v1beta",
   },
   gemini_generate_content: {
     protocol_profile: "gemini_generate_content",
@@ -61,6 +71,8 @@ export const BINDING_TEMPLATES = {
 
 export const BINDING_PROTOCOL_LABELS: Record<BindingProtocol, string> = {
   gemini: "Gemini",
+  gemini_vertex_generate_content: "Vertex AI (OAuth)",
+  gemini_interactions: "Gemini Interactions",
   openai_images: "OpenAI Images",
   openai_responses: "OpenAI Responses",
 };
@@ -99,6 +111,9 @@ export function resolvedBindingOperations(
 
 export function availableProtocolsForModel(modelId: string): BindingProtocol[] {
   if (modelId.startsWith("gpt-image-2.6-")) return ["openai_images"];
+  if (modelId === "nano-banana-3") {
+    return ["gemini", "gemini_interactions", "gemini_vertex_generate_content", "openai_images"];
+  }
   if (modelId.startsWith("nano-banana")) return ["gemini", "openai_images"];
   if (isGptImageModel(modelId)) return ["openai_images", "openai_responses"];
   return [];
@@ -119,6 +134,7 @@ export function availableCompatibilityLayers(
 
 export function protocolForBinding(binding: Partial<ProviderModelBindingSettings>): BindingProtocol {
   const profile = String(binding.protocol_profile || "");
+  if (profile === "gemini_interactions" || profile === "gemini_vertex_generate_content") return profile;
   if (profile.startsWith("gemini_")) return "gemini";
   return profile.includes("responses") ? "openai_responses" : "openai_images";
 }
@@ -127,6 +143,7 @@ export function compatibilityForBinding(
   binding: Partial<ProviderModelBindingSettings>,
 ): BindingCompatibility {
   if (binding.protocol_profile === "gemini_change2pro_generate_content") return "change2pro";
+  if (binding.protocol_profile === "gemini_vertex_generate_content") return "standard";
   const codec = String(binding.parameter_codec || "");
   if (codec === "gemini_generate_content_image_config") return "gemini_image_config";
   if (codec === "gemini_t8_images") return "t8_newapi";
@@ -141,6 +158,7 @@ export function bindingTemplateForProtocol(
   if (!availableProtocolsForModel(modelId).includes(protocol)) {
     throw new Error("unsupported_binding_protocol");
   }
+  if (protocol === "gemini_vertex_generate_content" || protocol === "gemini_interactions") return protocol;
   if (modelId.startsWith("nano-banana")) {
     return protocol === "gemini" ? "gemini_generate_content" : "gemini_openai_images";
   }
@@ -398,6 +416,13 @@ export function renderProviderBindingCards(
     summaryState.className = "provider-binding-summary-state";
     legend.append(summaryMain, summaryState);
     const updateSummary = () => {
+      const vertex = protocolSelect.value === "gemini_vertex_generate_content";
+      const interactions = protocolSelect.value === "gemini_interactions";
+      authHint.hidden = !vertex && !interactions;
+      authHint.dataset.i18n = vertex ? "apiSettings.vertexHint" : "apiSettings.interactionsHint";
+      authHint.textContent = translate(authHint.dataset.i18n);
+      const discovery = remoteField.querySelector<HTMLButtonElement>("[data-fetch-provider-models]");
+      if (discovery) discovery.hidden = vertex;
       const model = models.find(item => item.id === modelSelect.value);
       const modelName = model?.display_name || modelSelect.value;
       summaryMain.textContent = card.open ? modelName
@@ -560,6 +585,9 @@ export function renderProviderBindingCards(
     card.dataset.bindingOriginalParameterCodec = binding.parameter_codec;
     card.dataset.bindingProtocolChanged = "false";
     card.dataset.bindingCompatibilityChanged = "false";
+    const authHint = document.createElement("p");
+    authHint.className = "provider-model-discovery-status";
+    remoteField.append(authHint);
     grid.append(modelField, protocolField, remoteField, advanced, footer);
     card.append(legend, grid);
     updateSummary();

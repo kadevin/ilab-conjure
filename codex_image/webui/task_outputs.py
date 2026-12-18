@@ -19,6 +19,7 @@ from codex_image.generation.errors import (
 from codex_image.http_connection import exception_chain
 from codex_image.providers.result_assets import asset_load_failure
 
+from .output_attachments import attachment_paths, set_attachment_urls
 from .storage import TaskStorage, utc_now
 from .task_enrichment import _input_sources, _input_urls
 from .thumbnails import (
@@ -47,6 +48,7 @@ class ExportableTaskOutput:
     slot_index: int
     path: Path
     revised_prompt: str
+    attachments: tuple[Path, ...] = ()
 
 
 def exportable_task_outputs(
@@ -70,6 +72,7 @@ def exportable_task_outputs(
         outputs.append(
             ExportableTaskOutput(
                 slot_index=slot_index,
+                attachments=tuple(path for _, path in attachment_paths(storage, task_id, record)),
                 path=path,
                 revised_prompt=str(
                     record.get("revised_prompt") or ""
@@ -157,6 +160,7 @@ def _accept_partial_task_successes(storage: TaskStorage, task_id: str, metadata:
             accepted_selected_indexes.append(new_index)
         accepted_record = dict(record)
         accepted_record["index"] = new_index
+        set_attachment_urls(task_id, accepted_record)
         accepted_record["status"] = "completed"
         accepted_record.pop("error", None)
         output_path = _safe_output_path(storage, task_id, _output_record_filename(record))
@@ -641,6 +645,9 @@ def _downloadable_output_paths(storage: TaskStorage, metadata: dict[str, Any], *
             continue
         seen.add(key)
         paths.append(path)
+    for record in raw_records:
+        if not selected_only or record.get("index") in selected_indexes:
+            paths.extend(path for _, path in attachment_paths(storage, task_id, record))
     return paths
 
 
@@ -686,6 +693,9 @@ def _delete_unselected_task_outputs(storage: TaskStorage, task_id: str, metadata
         for record in kept_records
         if (path := _safe_output_path(storage, task_id, _output_record_filename(record))) is not None
     }
+    kept_paths.update(
+        path.resolve() for record in kept_records for _, path in attachment_paths(storage, task_id, record)
+    )
     removed_paths = [
         path
         for path in _task_output_image_paths(storage, task_id)
@@ -737,6 +747,7 @@ def _pruned_task_metadata(
     for new_index, record in enumerate(kept_records, start=1):
         accepted_record = dict(record)
         accepted_record["index"] = new_index
+        set_attachment_urls(task_id, accepted_record)
         accepted_record["status"] = "completed"
         accepted_record.pop("deleted", None)
         accepted_record.pop("error", None)

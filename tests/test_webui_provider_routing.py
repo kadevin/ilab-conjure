@@ -45,6 +45,7 @@ class WebUIProviderRoutingTests(unittest.TestCase):
         return create_app(
             output_root=root / "outputs",
             api_settings_path=api_path,
+            network_egress_settings_path=root / "network-egress-settings.json",
             auth_settings_path=root / "auth-settings.json",
             webui_settings_path=root / "webui-settings.json",
             client_factory=lambda: object(),
@@ -815,7 +816,7 @@ class WebUIProviderRoutingTests(unittest.TestCase):
                 })
                 self.assertEqual(created.status_code, 200)
                 task_id = created.json()["task"]["task_id"]
-                with patch("codex_image.webui.execution_plan_client.default_registry", return_value=registry):
+                with patch("codex_image.webui.queue_runtime.default_registry", return_value=registry):
                     asyncio.run(app.state.queue_manager.run_available_once())
                     initial = app.state.storage.read_metadata(task_id)
                     self.assertEqual(initial["status"], "partial_failed")
@@ -871,7 +872,7 @@ class WebUIProviderRoutingTests(unittest.TestCase):
                         })
                         self.assertEqual(created.status_code, 200, created.text)
                         task_id = created.json()["task"]["task_id"]
-                        with patch("codex_image.webui.execution_plan_client.default_registry", return_value=registry), \
+                        with patch("codex_image.webui.queue_runtime.default_registry", return_value=registry), \
                              patch("codex_image.webui.executor_transport._transient_image_retry_delay_seconds", return_value=0):
                             if failures == 3:
                                 with self.assertRaises(QueueTaskError):

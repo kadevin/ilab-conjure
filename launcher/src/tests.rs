@@ -80,12 +80,14 @@ fn rabbit_icon_has_rgba_pixels_and_visible_shape() {
 
     assert_eq!((width, height), (32, 32));
     assert_eq!(rgba.len(), 32 * 32 * 4);
-    assert!(rgba.chunks_exact(4).any(|pixel| pixel[3] == 0xFF));
-    assert!(rgba.chunks_exact(4).any(|pixel| pixel[3] == 0x00));
-    assert!(rgba
-        .chunks_exact(4)
+    let (pixels, remainder) = rgba.as_chunks::<4>();
+    assert!(remainder.is_empty());
+    assert!(pixels.iter().any(|pixel| pixel[3] == 0xFF));
+    assert!(pixels.iter().any(|pixel| pixel[3] == 0x00));
+    assert!(pixels
+        .iter()
         .filter(|pixel| pixel[3] == 0xFF)
-        .all(|pixel| pixel == [0xFF, 0xFF, 0xFF, 0xFF]));
+        .all(|pixel| *pixel == [0xFF, 0xFF, 0xFF, 0xFF]));
 }
 
 #[test]

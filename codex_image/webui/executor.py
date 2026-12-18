@@ -65,6 +65,7 @@ from .task_metadata import (
     _positive_int,
     _write_progress_metadata,
 )
+from .output_attachments import save_attachments
 from .task_outputs import _save_generated_output
 
 
@@ -396,6 +397,7 @@ async def _execute_stored_task(
                                 "revised_prompt": result.revised_prompt,
                                 "usage": result.usage,
                             }
+                            save_attachments(storage, task_id, output_record, result)
                             request_attempts = _image_request_attempts(result)
                             if request_attempts > 1:
                                 output_record["attempts"] = request_attempts
@@ -597,6 +599,7 @@ async def _execute_stored_task(
                 "revised_prompt": result.revised_prompt,
                 "usage": result.usage,
             }
+            save_attachments(storage, task_id, output_record, result)
             request_attempts = _image_request_attempts(result)
             if request_attempts > 1:
                 output_record["attempts"] = request_attempts

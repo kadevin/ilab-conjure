@@ -24,6 +24,13 @@ from .provider_validation import (
 from .store_locks import StoreLockMixin, store_locked
 
 
+def uses_vertex_oauth(provider: Mapping[str, Any]) -> bool:
+    return provider.get("vertex_oauth") is True or any(
+        binding.get("protocol_profile") == "gemini_vertex_generate_content"
+        for binding in provider.get("bindings", ())
+    )
+
+
 _CODEX_MODES = frozenset({"images", "responses"})
 def _mask_api_key(api_key: str) -> str:
     clean = str(api_key or "").strip()
@@ -166,6 +173,7 @@ class ProviderSettings(StoreLockMixin):
     @store_locked
     def replace_snapshot(self, payload: Mapping[str, Any]) -> dict[str, Any]:
         settings = self._validate_v2(payload)
+        self._check_credential_schemes(settings, self.read())
         atomic_write_text(
             self.path,
             json.dumps(self._persisted(settings), indent=2, ensure_ascii=False),
@@ -554,12 +562,28 @@ class ProviderSettings(StoreLockMixin):
             "bindings": deepcopy(provider.get("bindings") or []),
         }
 
+    @staticmethod
+    def _check_credential_schemes(settings: Mapping[str, Any], current: Mapping[str, Any]) -> None:
+        # A saved Vertex access token must never be copied to a different
+        # authentication scheme, even on the same host or via a legacy write.
+        credential_kinds = {
+            source["api_key"]: uses_vertex_oauth(source)
+            for source in current["providers"] if source.get("api_key")
+        }
+        for provider in settings["providers"]:
+            key = str(provider.get("api_key") or "").strip()
+            if key and key in credential_kinds and credential_kinds[key] != uses_vertex_oauth(provider):
+                raise ValueError("api_key_required")
+            if key:
+                credential_kinds[key] = uses_vertex_oauth(provider)
+
     @classmethod
     def _enforce_api_key_write_contract(
         cls,
         settings: Mapping[str, Any],
         current: Mapping[str, Any],
     ) -> None:
+        cls._check_credential_schemes(settings, current)
         current_by_id = {provider["id"]: provider for provider in current["providers"]}
         for provider in settings["providers"]:
             if str(provider.get("api_key") or "").strip():
@@ -608,6 +632,7 @@ class ProviderSettings(StoreLockMixin):
             "name": provider["name"],
             "base_url": provider["base_url"],
             "api_key": provider["api_key"],
+            **({"vertex_oauth": True} if uses_vertex_oauth(provider) else {}),
             "image_model": binding["remote_model_id"],
             "api_mode": (
                 "responses" if binding["protocol_profile"] == "openai_responses" else "images"

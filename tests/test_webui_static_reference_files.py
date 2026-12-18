@@ -317,7 +317,7 @@ class ReferenceFileFrontendContractTests(unittest.TestCase):
             const media = evaluate(transpile({str(module_path)!r}), (name) => {{
               if (name === "./i18n") return {{ translate: (key) => key, formatTranslation: (key) => key }};
               if (name === "./reference-file-icons") return icons;
-              if (name === "./transparency-status") return {{}}; // Not used by reference-file rendering.
+              if (name === "./transparency-status" || name === "./artwork-files") return {{}}; // Not used by reference-file rendering.
               if (name === "./webui-utils") return utils;
               throw new Error(`unexpected require: ${{name}}`);
             }});

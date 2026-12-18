@@ -5,9 +5,10 @@ from typing import Any
 
 from codex_image.generation.catalog import get_model_manifest
 from codex_image.generation.errors import provider_error
-from codex_image.generation.resolver import validate_command_inputs
+from codex_image.generation.resolver import BindingResolver, validate_command_inputs
 from codex_image.generation.service import redacted_protocol_request
 from codex_image.generation.types import GenerationCommand
+from codex_image.providers.capabilities import validate_protocol_model
 from codex_image.providers.contracts import (
     ExecutionPlan,
     ProtocolRequest,
@@ -67,6 +68,8 @@ def generation_snapshot(plan: ExecutionPlan) -> dict[str, Any]:
         "requested_parameters": dict(plan.command.parameters),
         "mapped_request": _request_dict(redacted_protocol_request(plan)),
     }
+    if plan.model.id == "nano-banana-3" and plan.command.mask_image:
+        snapshot["requires_mask"] = True
     if plan.command.legacy_compat_parameters:
         snapshot["legacy_compat_parameters"] = dict(plan.command.legacy_compat_parameters)
     if plan.binding.transparency_mode == "prompt" and plan.command.parameters.get("gpt.background") == "transparent":
@@ -132,6 +135,11 @@ def execution_plan_from_snapshot(
             raise ValueError("command parameters changed")
         if dict(command.legacy_compat_parameters) != dict(snapshot.get("legacy_compat_parameters") or {}):
             raise ValueError("legacy compatibility parameters changed")
+        validate_protocol_model(binding.protocol_profile, model.id)
+        if model.id == "nano-banana-3":
+            BindingResolver.validate_parameters(command, model)
+            if snapshot.get("requires_mask") and not command.mask_image:
+                raise ValueError("mask_input_missing")
         validate_command_inputs(command, model)
         provider = provider_connection_from_snapshot(
             snapshot, api_key=api_key, svg_author_model=svg_author_model,

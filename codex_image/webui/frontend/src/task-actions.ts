@@ -1,3 +1,4 @@
+import { nanoBananaTaskTitle } from "./nano-banana";
 import { getLegacyBridge } from "./state";
 import { translate } from "./i18n";
 import { prefersReducedMotion } from "./webui-utils";
@@ -360,7 +361,7 @@ function openTaskDeleteConfirm(anchor: HTMLElement, taskId: string, onCancel?: (
     return;
   }
 
-  const title = task.prompt || task.mode || taskId;
+  const title = task.prompt || nanoBananaTaskTitle(task) || task.mode || taskId;
   openConfirmPopover(anchor, {
     title: translate("taskActions.deleteTitle"),
     focusCancel: true,

@@ -313,6 +313,16 @@ function resetForm() {
   state.historyTaskReveal = null;
   state.historyTaskRevealSeq += 1;
   state.selectedTaskId = null;
+  if (!outputSettingsLocked) {
+    state.interactionBindingKey = "";
+    const draft = state.parameterDraftsByModel?.["nano-banana-3"];
+    if (draft) {
+      delete draft["gemini.previous_interaction_id"];
+      delete draft["gemini.store_interaction"];
+      draft["gemini.task"] = "standard";
+      bridge.methods.persistModelSelection?.();
+    }
+  }
   clearTaskParameterInspection();
   state.mode = "generate";
   revokeUploadPreviewUrls(state.images);

@@ -173,6 +173,29 @@ def _api_binding_appends_aspect_ratio_prompt(
 def _generation_request_error(exc: ValueError) -> HTTPException:
     message = str(exc)
     format_errors = {
+        "nano_banana_prompt_required": "Enter a prompt for this task.",
+        "nano_banana_image_required": "Add an input image for this task.",
+        "nano_banana_task_conflict": "Remove the mask and disable search for upscale or SVG.",
+        "nano_banana_layer_resolution": "Limit layer decomposition to at most 2K.",
+        "nano_banana_upscale_single_image": "Upscale one input image at a time.",
+        "nano_banana_single_output": "This task requires an output count of one.",
+        "nano_banana_upscale_options": "Upscale requires an image without text, with a 2K, 4K or 8K target and automatic aspect ratio.",
+        "nano_banana_upscale_dimensions": "Upscale requires a short side of at least 16 pixels and an aspect ratio from 1:8 to 8:1.",
+        "nano_banana_upscale_8k_source": "Upscale this image to 2K before requesting 8K.",
+        "nano_banana_mask_base_transparency": "Use an opaque base image for masked edits.",
+        "nano_banana_mask_dimensions": "The mask dimensions must match the first image after EXIF rotation.",
+        "nano_banana_mask_binary": "Use an opaque black-and-white PNG mask with at least one white pixel.",
+        "nano_banana_mask_png": "Use a PNG mask matching the first image.",
+        "nano_banana_mask_canvas": "Select 1K or 2K with automatic aspect ratio for masked edits.",
+        "nano_banana_mask_size": "Masked edits require a base image of 512² to 2048² pixels and an aspect ratio from 1:8 to 8:1.",
+        "nano_banana_native_required": "Use a native Gemini protocol for these Nano Banana 3 options.",
+        "nano_banana_relay_options": "This relay does not support search or safety settings.",
+        "nano_banana_vertex_required": "Custom dimensions require Vertex AI.",
+        "nano_banana_custom_size": "Enter width x height with 512² to 2048² pixels, a ratio from 1:8 to 8:1, and no preset aspect ratio.",
+        "nano_banana_interactions_only": "Interaction history requires the Interactions API.",
+        "nano_banana_previous_interaction": "Continuations require stored interactions and cannot be used for SVG.",
+        "nano_banana_layer_background": "Select automatic background for layers.",
+        "nano_banana_svg_image_format": "Use a PNG, JPEG or WebP input for SVG.",
         "openai_gif_edit_frame_limit_exceeded": "OpenAI GIF edits support up to 16 frames. Reduce the frame count.",
         "gif_output_does_not_support_mask": "GIF output does not support masks. Remove the mask or choose another output format.",
         "gif_output_does_not_support_compression": "GIF output does not support compression settings. Remove compression or choose JPEG/WebP.",
@@ -836,7 +859,7 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
     @app.post("/api/generate")
     async def generate(
         request: Request,
-        prompt: str = Form(...),
+        prompt: str = Form(""),
         ui_language: str = Form("zh-CN"),
         main_model: str = Form(DEFAULT_MAIN_MODEL),
         model: str = Form("gpt-image-2"),
@@ -869,7 +892,12 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
         reference_images: list[UploadFile] | None = File(None),
         reference_files: list[UploadFile] | None = File(None),
     ) -> dict[str, Any]:
-        explicit_form_fields = frozenset(str(key) for key in (await request.form()).keys())
+        form = await request.form()
+        explicit_form_fields = frozenset(str(key) for key in form.keys())
+        if not prompt and canonical_model_id != "nano-banana-3":
+            raise HTTPException(status_code=422, detail="A prompt is required.")
+        if canonical_model_id == "nano-banana-3" and form.getlist("mask"):
+            raise HTTPException(status_code=400, detail="Use edit for masked requests.")
         auth_source = _request_auth_source(ctx, provider_id)
         if auth_source == "codex" and not ctx.route_helpers["codex_auth_checker"]():
             raise HTTPException(status_code=401, detail="Codex auth is not available")
@@ -1021,7 +1049,7 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
     @app.post("/api/edit")
     async def edit(
         request: Request,
-        prompt: str = Form(...),
+        prompt: str = Form(""),
         ui_language: str = Form("zh-CN"),
         main_model: str = Form(DEFAULT_MAIN_MODEL),
         model: str = Form("gpt-image-2"),
@@ -1057,7 +1085,12 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
         markup: UploadFile | None = File(None),
         reference_files: list[UploadFile] | None = File(None),
     ) -> dict[str, Any]:
-        explicit_form_fields = frozenset(str(key) for key in (await request.form()).keys())
+        form = await request.form()
+        explicit_form_fields = frozenset(str(key) for key in form.keys())
+        if not prompt and canonical_model_id != "nano-banana-3":
+            raise HTTPException(status_code=422, detail="A prompt is required.")
+        if canonical_model_id == "nano-banana-3" and len(form.getlist("mask")) > 1:
+            raise HTTPException(status_code=400, detail="Use only one mask.")
         auth_source = _request_auth_source(ctx, provider_id)
         if auth_source == "codex" and not ctx.route_helpers["codex_auth_checker"]():
             raise HTTPException(status_code=401, detail="Codex auth is not available")
@@ -1101,6 +1134,10 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
                 [mask] if mask is not None else []
             )
             prepared_mask = prepared_masks[0] if prepared_masks else None
+            if canonical_model_id == "nano-banana-3" and mask is not None and (
+                prepared_mask is None or prepared_mask.mime_type != "image/png" or prepared_mask.frames != 1
+            ):
+                raise _generation_request_error(ValueError("nano_banana_mask_png"))
             prepared_markups = await _prepare_raster_uploads([markup] if markup is not None else [])
             prepared_markup = prepared_markups[0] if prepared_markups else None
             markup_data_url = (

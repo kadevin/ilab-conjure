@@ -131,6 +131,7 @@ export function createDefaultState(): WebUIState {
   selectedModelId: null,
   selectedProviderId: null,
   selectedProviderBindingId: null,
+  interactionBindingKey: "",
   lastModelByFamily: {},
   lastProviderByModel: {},
   lastProviderSelectionByModel: {},

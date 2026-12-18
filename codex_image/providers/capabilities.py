@@ -41,7 +41,7 @@ CODEC_CAPABILITIES = {
         ),
         CodecCapability(
             "gemini_generate_content_image_config",
-            frozenset({"gemini_generate_content", "gemini_change2pro_generate_content"}),
+            frozenset({"gemini_generate_content", "gemini_change2pro_generate_content", "gemini_vertex_generate_content"}),
             _GEMINI_PARAMETERS,
         ),
         CodecCapability("gemini_openai_images", frozenset({"openai_images"}), _GEMINI_PARAMETERS),
@@ -53,6 +53,11 @@ CODEC_CAPABILITIES = {
         ),
     )
 }
+
+
+def validate_protocol_model(protocol: str, model_id: str) -> None:
+    if protocol in ("gemini_vertex_generate_content", "gemini_interactions") and model_id != "nano-banana-3":
+        raise ValueError("unsupported_protocol_model")
 
 
 def codec_capability(codec_id: str) -> CodecCapability:

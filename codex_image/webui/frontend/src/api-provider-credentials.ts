@@ -22,6 +22,11 @@ export function providerUrlOrigin(value: unknown): string {
   }
 }
 
+export function usesVertexOAuth(provider: any): boolean {
+  return Boolean(provider?.bindings?.some((binding: any) =>
+    binding.protocol_profile === "gemini_vertex_generate_content"));
+}
+
 export function evaluateProviderCredentialSave(
   draft: any,
   savedProviders: any[],
@@ -32,6 +37,7 @@ export function evaluateProviderCredentialSave(
   const nextOrigin = providerUrlOrigin(draft?.base_url);
   const existing = providers.find((provider) => provider?.id === draft?.id);
   if (existing && Boolean(existing.api_key_set || existing.api_key)) {
+    if (usesVertexOAuth(existing) !== usesVertexOAuth(draft)) return { kind: "key_required" };
     const previousOrigin = providerUrlOrigin(existing.base_url);
     if (previousOrigin && previousOrigin === nextOrigin) return { kind: "allow" };
     return {
@@ -46,6 +52,7 @@ export function evaluateProviderCredentialSave(
   const source = providers.find((provider) => provider?.id === sourceId);
   if (
     source
+    && usesVertexOAuth(source) === usesVertexOAuth(draft)
     && Boolean(source.api_key_set || source.api_key)
     && providerUrlOrigin(source.base_url) === nextOrigin
   ) {

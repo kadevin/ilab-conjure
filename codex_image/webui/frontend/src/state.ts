@@ -42,6 +42,7 @@ export interface WebUIState {
   selectedModelId: string | null;
   selectedProviderId: string | null;
   selectedProviderBindingId: string | null;
+  interactionBindingKey: string;
   lastModelByFamily: Record<string, string>;
   lastProviderByModel: Record<string, string>;
   lastProviderSelectionByModel: Record<string, string>;

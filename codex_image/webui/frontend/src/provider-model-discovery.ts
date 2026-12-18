@@ -125,6 +125,11 @@ export function initProviderModelDiscovery(context: {
     const button = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>("[data-fetch-provider-models]");
     const card = button?.closest<HTMLElement>("[data-binding-id]");
     if (!button || !card || button.disabled) return;
+    if (Array.from(container.querySelectorAll<HTMLSelectElement>("[data-binding-protocol]"))
+      .some((select) => select.value === "gemini_vertex_generate_content")) {
+      setStatus(card, translate("apiSettings.vertexHint"), true);
+      return;
+    }
     clear(card);
     const controller = new AbortController();
     const connectionFingerprint = fingerprint(card);
@@ -133,7 +138,8 @@ export function initProviderModelDiscovery(context: {
     setStatus(card, translate("apiSettings.fetchingModels"));
     try {
       const protocol = card.querySelector<HTMLSelectElement>("[data-binding-protocol]")?.value || "";
-      const models = await fetchProviderModels(context.getConnection(), protocol, controller.signal);
+      const models = await fetchProviderModels(context.getConnection(),
+        protocol === "gemini_interactions" ? "gemini" : protocol, controller.signal);
       if (!container.contains(card) || requests.get(card) !== controller || fingerprint(card) !== connectionFingerprint) return;
       const results = card.querySelector<HTMLElement>("[data-provider-models-results]");
       const select = card.querySelector<HTMLSelectElement>("[data-provider-models-select]");

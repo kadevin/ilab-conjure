@@ -203,10 +203,32 @@ async function fetchHistoryInputBlob(candidateUrls, sourceUrl) {
   throw new Error(formatTranslation("status.historyInputLoadFailed", { url: candidateUrls[0] || sourceUrl }));
 }
 
+function missingRequiredMask(task) {
+  return task.generation_snapshot?.canonical_model_id === "nano-banana-3"
+    && task.generation_snapshot.requires_mask === true
+    && !task.mask_file && !task.local_input_files?.[0]?.maskFile;
+}
+
+function showMissingMaskTask(task, taskId) {
+  // A backup can include the output but omit an unavailable input. Keep the
+  // current form intact instead of turning a masked edit into a full edit.
+  renderSelectedTask(task, taskId);
+  updateRequestPreview();
+  setStatus(translate("imageEditor.maskMissing"), "error");
+}
+
 async function restoreTaskInputs(task, options = {}) {
   const taskId = options.taskId ?? task?.task_id;
   const restoreSeq = options.restoreSeq;
   const restoreWithMarkup = async (sources) => {
+    if (task.mask_file && sources[0] && !sources[0].maskFile
+      && (task.generation_snapshot?.canonical_model_id || task.request?.canonical_model_id) === "nano-banana-3") {
+      try {
+        const response = await fetch(`/inputs/${encodeURIComponent(task.mask_file)}`);
+        if (!response.ok) throw new Error(translate("imageEditor.maskMissing"));
+        sources[0] = { ...sources[0], maskFile: new File([await response.blob()], "mask.png", { type: "image/png" }) };
+      } catch (error) { revokeUploadPreviewUrls(sources); throw error; }
+    }
     if (task.markup_file && sources[0] && !sources[0].markupFile) {
       try {
         const response = await fetch(`/api/tasks/${encodeURIComponent(taskId)}/markup`);
@@ -324,6 +346,7 @@ async function selectTask(taskId) {
   }
   const restoreSeq = ++state.taskInputRestoreSeq;
   void markTaskViewed(taskId);
+  if (missingRequiredMask(task)) return showMissingMaskTask(task, taskId);
   preserveComposerDraft();
   applyTaskToFormWithOutputLock(task);
   const restoredPrompt = legacyMethod("getPromptText");
@@ -413,9 +436,9 @@ async function restoreHistoryTaskReuseHandoff() {
     state.selectedTaskId = taskId;
     await revealHistoryTaskInSidebar(task);
     const restoreSeq = ++state.taskInputRestoreSeq;
+    if (missingRequiredMask(task)) return showMissingMaskTask(task, taskId);
     preserveComposerDraft();
-  applyTaskToFormWithOutputLock(task);
-  const restoredPrompt = legacyMethod("getPromptText");
+    applyTaskToFormWithOutputLock(task);
     await restoreTaskReferenceFiles(task, { taskId, restoreSeq });
     if (!selectedTaskInputRestoreCurrent(taskId, restoreSeq)) return;
     renderSelectedTask(task, taskId);

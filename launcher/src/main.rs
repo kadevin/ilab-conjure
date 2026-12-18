@@ -62,21 +62,18 @@ impl TrayState {
     }
 }
 
-fn main() {
-    if let Err(error) = run() {
-        show_startup_error(&format!("{error:#}"));
+fn main() -> Result<()> {
+    // The portable update scripts use the process exit status to authorize installation.
+    if let Some(manifest_path) = verify_manifest_arg()? {
+        return verify_update_manifest_file(Path::new(&manifest_path));
     }
+    run().inspect_err(|error| show_startup_error(&format!("{error:#}")))
 }
 
 // winit 0.30 still supports this closure API; migrating to ApplicationHandler is a separate
 // behavioral refactor. Keep the exception local so CI can reject every other warning.
 #[allow(deprecated)]
 fn run() -> Result<()> {
-    if let Some(manifest_path) = verify_manifest_arg()? {
-        verify_update_manifest_file(Path::new(&manifest_path))?;
-        return Ok(());
-    }
-
     let config = LauncherConfig::detect()?;
     maybe_offer_legacy_portable_migration(
         &config,

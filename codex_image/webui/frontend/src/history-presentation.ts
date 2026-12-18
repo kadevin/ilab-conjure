@@ -1,3 +1,4 @@
+import { nanoBananaTaskTitle } from "./nano-banana";
 import { taskOutputRecords } from "./history-detail-media";
 import type { HistoryFilterKey, HistoryTask } from "./history-types";
 import { formatTranslation, translate } from "./i18n";
@@ -63,7 +64,7 @@ export function facetDisplayValue(key: HistoryFilterKey, value: string): string 
 }
 
 export function historyTaskAccessibleLabel(task: HistoryTask): string {
-  const title = String(task.prompt_preview || task.mode || task.task_id)
+  const title = String(task.prompt_preview || nanoBananaTaskTitle(task) || task.mode || task.task_id)
     .replace(/\s+/g, " ")
     .trim();
   const conciseTitle = title.length > 96 ? `${title.slice(0, 96)}…` : title;
@@ -160,7 +161,7 @@ export function versionHistoryThumbnailUrl(url: string): string {
 }
 
 export function detailTitle(task: any): string {
-  return truncateText(task.prompt_preview || task.prompt || task.mode || task.task_id || translate("history.untitled"), 120);
+  return truncateText(task.prompt_preview || task.prompt || nanoBananaTaskTitle(task) || task.mode || task.task_id || translate("history.untitled"), 120);
 }
 
 export function historyTaskArchived(task: any): boolean {

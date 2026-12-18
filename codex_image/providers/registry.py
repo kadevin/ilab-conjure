@@ -47,6 +47,11 @@ def default_registry(
         GptOpenAIResponsesCodec,
     )
     from .gemini import Change2ProGeminiAdapter, GeminiGenerateContentAdapter
+    from .gemini_advanced import (
+        GeminiInteractionsAdapter,
+        GeminiInteractionsImageCodec,
+        VertexGenerateContentAdapter,
+    )
     from .openai import OpenAIImagesAdapter, OpenAIResponsesAdapter
     from .t8 import T8ImagesAdapter
 
@@ -64,6 +69,8 @@ def default_registry(
             ),
             "openai_images": OpenAIImagesAdapter(transport=transport),
             "openai_responses": OpenAIResponsesAdapter(transport=transport),
+            "gemini_vertex_generate_content": VertexGenerateContentAdapter(transport=transport),
+            "gemini_interactions": GeminiInteractionsAdapter(transport=transport),
             "gemini_generate_content": GeminiGenerateContentAdapter(transport=transport),
             "gemini_change2pro_generate_content": Change2ProGeminiAdapter(transport=transport),
             "t8_images": T8ImagesAdapter(transport=transport),
@@ -74,6 +81,7 @@ def default_registry(
             "gpt_codex_responses": GptCodexResponsesCodec(),
             "gpt_openai_images": GptOpenAIImagesCodec(),
             "gpt_openai_responses": GptOpenAIResponsesCodec(),
+            "gemini_interactions_image": GeminiInteractionsImageCodec(),
             "gemini_generate_content_image": GeminiGenerateContentImageCodec(),
             "gemini_generate_content_image_config": GeminiGenerateContentImageConfigCodec(),
             "gemini_openai_images": GeminiOpenAIImagesCodec(),

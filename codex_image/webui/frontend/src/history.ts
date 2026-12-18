@@ -1,3 +1,4 @@
+import { openArtwork } from "./artwork-files";
 import {
   shouldClearHistoryTaskFromBlankSurface,
   type HistoryDetailMode
@@ -271,6 +272,11 @@ function bindEvents(): void {
     })) {
       clearHistoryTaskSelection();
       els.page?.classList.remove("history-detail-open");
+      return;
+    }
+    const artworkButton = target?.closest<HTMLElement>("[data-artwork-open]");
+    if (artworkButton) {
+      openArtwork(details.task(), Number(artworkButton.dataset.artworkOpen));
       return;
     }
     const openManagement = target?.closest<HTMLElement>("[data-history-open-management]");

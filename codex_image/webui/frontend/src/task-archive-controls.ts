@@ -1,3 +1,4 @@
+import { nanoBananaTaskTitle } from "./nano-banana";
 import { getLegacyBridge } from "./state";
 import { formatTranslation, LOCALE_CHANGE_EVENT, translate } from "./i18n";
 
@@ -164,7 +165,7 @@ function renderArchiveModal() {
 
   els.archiveList.innerHTML = archivedTasks.map((task) => {
     const image = taskThumbHtml(task, "archive-thumb");
-    const title = escapeHtml(task.prompt || task.mode || "Untitled");
+    const title = escapeHtml(task.prompt || nanoBananaTaskTitle(task) || task.mode || "Untitled");
     const status = escapeHtml(formatTaskStatus(task));
     const size = escapeHtml(task.output_size || task.params?.size || "");
     const provider = escapeHtml(legacyMethod("taskCardProviderLabel", task) || "");

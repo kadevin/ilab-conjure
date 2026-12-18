@@ -18,6 +18,7 @@ from codex_image.webui.events import generation_page_payload
 from codex_image.webui.resource_limits import (
     MAX_TASK_ARCHIVE_INPUT_BYTES,
 )
+from codex_image.webui.output_attachments import attachment_paths
 from codex_image.webui.storage import utc_now
 from codex_image.webui.provider_responses import read_provider_responses
 from codex_image.webui.task_metadata import (
@@ -328,6 +329,27 @@ def register_task_routes(app: FastAPI, ctx: WebUIContext) -> None:
             detail = "Task has fewer than two selected outputs" if selected else "Task has fewer than two downloadable outputs"
             raise HTTPException(status_code=400, detail=detail)
 
+        return archive_response(task_id, output_paths, f"{task_id}-images.zip")
+
+    @app.get("/api/tasks/{task_id}/outputs/{output_index}/attachments.zip")
+    def download_attachments_zip(task_id: str, output_index: int) -> OneTimeTaskArchiveResponse:
+        try:
+            metadata = ctx.storage.read_metadata(task_id)
+            record = next(
+                item for item in _visible_completed_output_records(metadata) if item.get("index") == output_index
+            )
+            paths = [path for _, path in attachment_paths(ctx.storage, task_id, record)]
+        except (OSError, ValueError, StopIteration) as exc:
+            raise HTTPException(status_code=404, detail="Attachments unavailable") from exc
+        if not paths or len(paths) != len(record["attachments"]):
+            raise HTTPException(status_code=404, detail="Attachments unavailable")
+        if any(item["role"] == "svg" for item in record["attachments"]):
+            preview = _safe_output_path(ctx.storage, task_id, _output_record_filename(record))
+            if preview and preview.suffix.lower() == ".png" and preview.is_file():
+                paths.append(preview)
+        return archive_response(task_id, paths, f"{task_id}-image-{output_index}-attachments.zip")
+
+    def archive_response(task_id: str, output_paths: list[Path], filename: str) -> OneTimeTaskArchiveResponse:
         try:
             archive_path = _write_task_output_archive(
                 task_id=task_id,
@@ -357,7 +379,7 @@ def register_task_routes(app: FastAPI, ctx: WebUIContext) -> None:
         try:
             return OneTimeTaskArchiveResponse(
                 archive_path,
-                filename=f"{task_id}-images.zip",
+                filename=filename,
             )
         except Exception:
             archive_path.unlink(missing_ok=True)
@@ -432,7 +454,7 @@ def register_task_routes(app: FastAPI, ctx: WebUIContext) -> None:
         thumbnail_path = ctx.storage.output_path(thumbnail_file)
         if thumbnail_path.suffix.lower() in {".svg", ".gif"}:
             from .media import _media_response
-            return _media_response(thumbnail_path)
+            return _media_response(thumbnail_path, embedded_svg=record.get("attachment_warning") == "missing_preview")
         return FileResponse(
             thumbnail_path,
             media_type="image/webp" if thumbnail_path.suffix == ".webp" else "image/jpeg",
@@ -463,7 +485,7 @@ def register_task_routes(app: FastAPI, ctx: WebUIContext) -> None:
         thumbnail_path = ctx.storage.output_path(thumbnail_file)
         if thumbnail_path.suffix.lower() in {".svg", ".gif"}:
             from .media import _media_response
-            return _media_response(thumbnail_path)
+            return _media_response(thumbnail_path, embedded_svg=record.get("attachment_warning") == "missing_preview")
         return FileResponse(
             thumbnail_path,
             media_type="image/webp",

@@ -68,11 +68,13 @@ def _scrub(value: Any, secrets: tuple[str, ...] = ()) -> Any:
                     result["_omitted"] = "structure limit"
                     break
                 normalized = _key(name)
-                if normalized in _SECRET_KEYS:
+                if normalized in _SECRET_KEYS or normalized == "previousinteractionid" or (
+                    normalized == "id" and "steps" in value
+                ):
                     item = "[redacted: credential]"
                 elif (
                     normalized in _BINARY_KEYS
-                    or (normalized == "data" and parent in {"inlinedata", "audio"})
+                    or (normalized == "data" and (parent in {"inlinedata", "audio"} or value.get("type") == "image"))
                     or (normalized == "result" and value.get("type") == "image_generation_call")
                 ):
                     item = "[omitted: binary data]"

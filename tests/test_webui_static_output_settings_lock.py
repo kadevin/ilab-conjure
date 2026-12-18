@@ -43,12 +43,15 @@ class OutputSettingsLockFrontendContractTests(WebUIStaticTestCase):
             vm.runInNewContext(code, {{
               module, exports: module.exports, console,
               require(name) {{
-                if (name === "./gpt-image-models") {{
+                if (name === "./gpt-image-models" || name === "./nano-banana") {{
                   const helper = {{ exports: {{}} }};
-                  const helperCode = ts.transpileModule(fs.readFileSync({str(module_path.parent / "gpt-image-models.ts")!r}, "utf8"), {{
+                  const helperCode = ts.transpileModule(fs.readFileSync({str(module_path.parent)!r} + "/" + name + ".ts", "utf8"), {{
                     compilerOptions: {{ module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 }},
                   }}).outputText;
-                  vm.runInNewContext(helperCode, {{ module: helper, exports: helper.exports }});
+                  vm.runInNewContext(helperCode, {{ module: helper, exports: helper.exports, require(dep) {{
+                    if (dep === "./i18n") return {{ translate: (key) => key }};
+                    throw new Error(`unexpected helper import: ${{dep}}`);
+                  }} }});
                   return helper.exports;
                 }}
                 if (name === "./i18n") return {{ LOCALE_CHANGE_EVENT: "locale-change", translate: (key) => key }};
@@ -113,6 +116,17 @@ class OutputSettingsLockFrontendContractTests(WebUIStaticTestCase):
             if (!nanoSummary.details.some((item) => item.label === "gemini.safetySettings" && item.value === "gemini.safety.threshold.off")) throw new Error("Nano safety summary missing");
             if (!nanoSummary.details.some((item) => item.label === "gemini.googleSearch" && item.value === "output.lock.enabled")) throw new Error("Nano search summary missing");
             if (nanoSummary.details.some((item) => ["output.lock.prompt", "output.quality", "output.moderation"].includes(item.label))) throw new Error("Nano summary leaked GPT fields");
+
+            const custom = module.exports.normalizeOutputSettingsSnapshot({{
+              canonical_model_id: "nano-banana-3", ratio: "1:1",
+              parameters: {{ "canvas.resolution": "custom", "canvas.custom_size": "1536x1024",
+                "gemini.task": "depth", "gemini.thinking": "minimal", "gemini.background": "opaque" }},
+            }});
+            const customSummary = module.exports.buildOutputSettingsSummaryModel(custom, {{ responses: false, task: false, callLabel: "" }});
+            if (customSummary.ratio !== "3:2" || customSummary.thirdCard.value !== "1536x1024") throw new Error("Custom frame is stale");
+            for (const expected of ["gemini.task.depth", "gemini.minimal", "gemini.background.opaque"]) {{
+              if (!customSummary.details.some(item => item.value === expected)) throw new Error("Missing " + expected);
+            }}
 
             const lite = module.exports.normalizeOutputSettingsSnapshot({{
               canonical_model_id: "nano-banana-2-lite",

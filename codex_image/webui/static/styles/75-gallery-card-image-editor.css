@@ -758,3 +758,5 @@
 .markup-mode [data-image-editor-tool="select"],
 .markup-mode [data-image-editor-tool="crop"] { display: none; }
 .markup-mode .image-editor-workspace { grid-template-columns: minmax(0, 1fr); }
+.mask-mode .image-editor-tool-group:has(#imageEditorColor),
+.mask-mode [data-image-editor-tool="arrow"] { display: none; }

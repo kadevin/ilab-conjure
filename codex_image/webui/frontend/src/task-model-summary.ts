@@ -140,7 +140,7 @@ export function taskCanvasSummaryParts(task: unknown): string[] {
     parameters["canvas.size"] || source.output_size || params.size || request.size,
   );
   const explicitRatio = String(parameters["canvas.aspect_ratio"] || params.ratio || "").trim();
-  const ratio = explicitRatio || (size
+  const ratio = (explicitRatio === "auto" ? "" : explicitRatio) || (size
     ? `${size[0] / greatestCommonDivisor(size[0], size[1])}:${size[1] / greatestCommonDivisor(size[0], size[1])}`
     : "");
   const explicitResolution = String(parameters["canvas.resolution"] || params.resolution || "").trim();

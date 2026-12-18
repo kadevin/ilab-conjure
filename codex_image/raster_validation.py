@@ -14,6 +14,17 @@ MAX_RASTER_PIXELS = 64 * 1024 * 1024
 MAX_RASTER_FRAMES = 100
 MAX_RASTER_TOTAL_FRAME_PIXELS = 128 * 1024 * 1024
 
+# Opt-in only for an 8K model result. Extreme aspect ratios can exceed 16K
+# on one axis. Keep a strict area budget and reject animations in this path.
+MAX_LARGE_RASTER_BYTES = 192 * 1024 * 1024
+LARGE_RASTER_LIMITS = {
+    "max_bytes": MAX_LARGE_RASTER_BYTES,
+    "max_width": 24_576,
+    "max_height": 24_576,
+    "max_pixels": 68 * 1024 * 1024,
+    "max_frames": 1,
+}
+
 RASTER_FORMAT_MIME_TYPES = {
     "GIF": "image/gif",
     "JPEG": "image/jpeg",
@@ -109,6 +120,8 @@ def inspect_raster_image(
 
 
 __all__ = (
+    "LARGE_RASTER_LIMITS",
+    "MAX_LARGE_RASTER_BYTES",
     "MAX_RASTER_BYTES",
     "MAX_RASTER_FRAMES",
     "MAX_RASTER_HEIGHT",

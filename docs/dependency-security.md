@@ -66,6 +66,19 @@ configuration, not the contents of previously published or installed packages.
 
 ## Rust assessment and deferred warnings
 
+The v1.3.0 launcher uses Rust 1.88 or newer to build. The lockfile now selects
+`serde_json` 1.0.157 for [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html),
+[RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html) and
+[RUSTSEC-2026-0659](https://rustsec.org/advisories/RUSTSEC-2026-0659.html).
+The updater reads JSON from the release channel before it verifies the signature.
+
+The Ed25519 verifier uses `ed25519-dalek` 3.0.0 with `curve25519-dalek` 5.1.0,
+which fixes [RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620.html).
+That advisory concerns a specific AVX-512 backend. The audit alone does not
+establish that a released binary used it. The pinned public key and signed
+payload format remain unchanged. The lockfile also moves the `rustix` 1.x
+dependency to 1.1.6 for [RUSTSEC-2026-0486](https://rustsec.org/advisories/RUSTSEC-2026-0486.html).
+
 `wayland-scanner` was updated to **0.31.11**, bringing `quick-xml` to **0.41.0**
 and addressing [RUSTSEC-2026-0194](https://rustsec.org/advisories/RUSTSEC-2026-0194.html)
 and [RUSTSEC-2026-0195](https://rustsec.org/advisories/RUSTSEC-2026-0195.html).

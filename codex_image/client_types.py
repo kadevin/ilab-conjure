@@ -57,6 +57,15 @@ class OpenAISvgRequestState:
     author_model: str | None = None
 
 
+@dataclass(frozen=True)
+class ImageAttachment:
+    role: Literal["background", "layer", "svg", "image"]
+    image_bytes: bytes
+    format: Literal["png", "jpeg", "svg", "webp", "gif"]
+    width: int | None
+    height: int | None
+
+
 @dataclass
 class ImageResult:
     image_bytes: bytes
@@ -67,6 +76,8 @@ class ImageResult:
     quality: str
     usage: dict[str, Any]
     tool_usage: dict[str, Any] = field(default_factory=dict)
+    attachments: tuple[ImageAttachment, ...] = ()
+    attachment_warning: str = ""
 
 
 @dataclass(frozen=True)

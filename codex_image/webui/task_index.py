@@ -277,7 +277,8 @@ class SQLiteTaskIndex:
             """
             select task_id, summary_json, completed_at, terminal_at
             from task_index
-            where schema_version < ? or search_text = '' or month_key = '' or prompt_preview = '' or activity_at = ''
+            where schema_version < ? or search_text = '' or month_key = ''
+                or (prompt_preview = '' and prompt != '') or activity_at = ''
             """
         , (TASK_INDEX_SCHEMA_VERSION,)).fetchall()
         for row in rows:
@@ -825,6 +826,11 @@ def project_task_generation_snapshot(generation_snapshot: object) -> dict[str, A
     if canonical_model_id:
         projected["canonical_model_id"] = canonical_model_id
     requested_parameters = safe_task_canvas_parameters(generation_snapshot)
+    if canonical_model_id == "nano-banana-3":
+        original = generation_snapshot.get("requested_parameters")
+        task = original.get("gemini.task") if isinstance(original, dict) else None
+        if task in ("layers", "svg", "upscale", "depth", "normals", "segmentation"):
+            requested_parameters["gemini.task"] = task
     if requested_parameters:
         projected["requested_parameters"] = requested_parameters
     return projected

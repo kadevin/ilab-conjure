@@ -6,6 +6,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 from codex_image.client import DEFAULT_MAIN_MODEL
 
+from .output_attachments import set_attachment_urls
 from .reference_files import ReferenceFileStorage, reference_file_task_record
 from .reference_image_order import order_reference_sources
 from .storage import GalleryStorage, ReferenceAssetStorage
@@ -279,6 +280,9 @@ def _with_output_thumbnail_urls(enriched: dict[str, Any], metadata: dict[str, An
             record = dict(raw_record)
             index = _positive_int(record.get("index")) or fallback_index
             if record.get("status") == "completed" and index not in deleted_indexes and (record.get("url") or record.get("file")):
+                if record.get("attachments"):
+                    record["index"] = index
+                    set_attachment_urls(task_id, record)
                 if record.get("url"):
                     represented_urls.add(str(record["url"]))
                 if record.get("file"):

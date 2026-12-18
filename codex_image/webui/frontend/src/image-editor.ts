@@ -1,3 +1,5 @@
+import { binaryMaskCanvas, overlayPixelsFromMask } from "./image-editor-mask";
+import { NANO_BANANA_3, isNanoBananaProfile, nanoBananaDimensionsValid } from "./nano-banana";
 import { selectedProviderBinding } from "./provider-selection";
 import { rebindEditedImageMentions } from "./prompt-image-mentions";
 import Konva from "konva";
@@ -48,6 +50,7 @@ const imageEditorState = {
 } as ImageEditorState;
 
 let markupMode = false;
+let maskEditor = false;
 let modeSwitchPending = false;
 let imageEditorFeatureInitialized = false;
 let imageEditorLayerSequence = 0;
@@ -68,7 +71,8 @@ function undoImageEdit() { editorFill.cancel(); editorHistory.undoImageEdit(); }
 function redoImageEdit() { editorFill.cancel(); editorHistory.redoImageEdit(); }
 
 function paintBucketFillRegion(point: { x: number; y: number }): Promise<boolean | null> {
-  const { workCanvas, brushBoundaryCanvas, color } = imageEditorState;
+  const { workCanvas, brushBoundaryCanvas } = imageEditorState;
+  const color = markupMode && maskEditor ? "#ff3b30" : imageEditorState.color;
   if (!workCanvas || !brushBoundaryCanvas) return Promise.resolve(false);
   const pending = editorFill.fill(point, workCanvas, brushBoundaryCanvas, color, redrawImageEditorBrushOverlay)
     .finally(() => { if (pendingFill === pending) pendingFill = null; });
@@ -114,7 +118,7 @@ const { renderImageEditorInsertList, renderImageEditorLayerList } = createImageE
 });
 
 const editorDrawing = createImageEditorDrawing({
-  getBrushSettings: () => ({ color: imageEditorState.color, strokeWidth: imageEditorState.strokeWidth }),
+  getBrushSettings: () => ({ color: markupMode && maskEditor ? "#ff3b30" : imageEditorState.color, strokeWidth: imageEditorState.strokeWidth }),
   getOverlayCanvas: () => imageEditorState.brushOverlayCanvas,
   getKonvaLayer: () => imageEditorState.konvaLayer,
   imageEditorBrushBoundaryContext: (...args: Parameters<typeof imageEditorBrushBoundaryContext>) => imageEditorBrushBoundaryContext(...args),
@@ -198,31 +202,66 @@ function markupSupported(): boolean {
     && imageEditorState.sourceIndex === 0;
 }
 
+function maskSupported(): boolean {
+  const state = getState();
+  const task = state.parameterDraftsByModel[NANO_BANANA_3]?.["gemini.task"];
+  return state.selectedModelId === NANO_BANANA_3 && imageEditorState.sourceIndex === 0
+    && isNanoBananaProfile(selectedProviderBinding()?.protocol_profile)
+    && task !== "svg" && task !== "upscale" && !imageEditorState.source?.markupFile;
+}
+
+function editorModeHint(): string {
+  if (maskEditor && markupMode) return translate("imageEditor.maskHint");
+  if (!markupMode && imageEditorState.source?.maskFile) return translate("imageEditor.replacesMask");
+  if (!markupMode && imageEditorState.source?.markupFile) return translate("imageEditor.replacesMarkup");
+  return "";
+}
+
 function updateEditorModeControls(): void {
   const els = getEls();
-  document.getElementById("imageEditorModeGroup")?.classList.toggle("hidden", !markupSupported() && !imageEditorState.source?.markupFile);
+  document.getElementById("imageEditorModeGroup")?.classList.toggle("hidden", !maskEditor && !markupSupported() && !imageEditorState.source?.markupFile);
   document.querySelectorAll<HTMLButtonElement>("[data-image-editor-mode]").forEach(button => {
+    if (button.dataset.imageEditorMode === "markup") {
+      button.dataset.i18n = maskEditor ? "imageEditor.mask" : "imageEditor.markup";
+      button.textContent = translate(button.dataset.i18n);
+    }
     const active = (button.dataset.imageEditorMode === "markup") === markupMode;
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
   });
   els.imageEditorModal?.classList.toggle("markup-mode", markupMode);
+  els.imageEditorModal?.classList.toggle("mask-mode", maskEditor && markupMode);
+  if (els.imageEditorReset) {
+    const key = maskEditor && markupMode ? "imageEditor.clearMask" : "imageEditor.reset";
+    els.imageEditorReset.dataset.i18n = key;
+    els.imageEditorReset.textContent = translate(key);
+  }
   if (els.imageEditorSave) {
-    const key = markupMode ? "imageEditor.saveMarkup" : "action.save";
+    const key = markupMode ? (maskEditor ? "imageEditor.saveMask" : "imageEditor.saveMarkup") : "action.save";
     els.imageEditorSave.dataset.i18n = key;
     els.imageEditorSave.textContent = translate(key);
   }
 }
 
 async function loadExistingMarkup(): Promise<void> {
-  const file = imageEditorState.source?.markupFile;
+  const file = maskEditor ? imageEditorState.source?.maskFile : imageEditorState.source?.markupFile;
   if (!file) return;
   const sessionId = imageEditorState.sessionId;
   const image = await loadImageEditorImage(file);
   if (sessionId !== imageEditorState.sessionId) return;
   const canvas = imageEditorState.workCanvas;
   if (!canvas || canvas.width !== image.naturalWidth || canvas.height !== image.naturalHeight) throw new Error("markup_dimensions_mismatch");
-  imageEditorContext()?.drawImage(image, 0, 0);
+  const ctx = imageEditorContext();
+  ctx?.drawImage(image, 0, 0);
+  if (maskEditor && ctx) {
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    overlayPixelsFromMask(pixels.data);
+    ctx.putImageData(pixels, 0, 0);
+    imageEditorBrushBoundaryContext()?.putImageData(pixels, 0, 0);
+    imageEditorBrushOverlayContext()?.putImageData(pixels, 0, 0);
+    if (imageEditorState.brushBoundaryCanvas) markImageEditorCanvasChanged(imageEditorState.brushBoundaryCanvas);
+    if (imageEditorState.brushOverlayCanvas) markImageEditorCanvasChanged(imageEditorState.brushOverlayCanvas);
+  }
   markImageEditorCanvasChanged(canvas);
   // The loaded annotation is the undo baseline, not a new edit.
   editorHistory.reset();
@@ -235,6 +274,16 @@ function requestEditorMode(markup: boolean, anchor: HTMLElement): void {
     modeSwitchPending = true;
     try {
       const image = imageEditorState.image!;
+      if (markup && maskEditor) {
+        if (!nanoBananaDimensionsValid(image.naturalWidth, image.naturalHeight)) {
+          setImageEditorStatus(translate("canvas.customSizeHint"), "error"); return;
+        }
+        const pixels = imageEditorState.baseCanvas?.getContext("2d");
+        if (!pixels || pixels.getImageData(0, 0, pixels.canvas.width, pixels.canvas.height).data
+          .some((value, i) => i % 4 === 3 && value !== 255)) {
+          setImageEditorStatus(translate("imageEditor.maskOpaque"), "error"); return;
+        }
+      }
       if (markup && image.naturalWidth * image.naturalHeight > 16_777_216) {
         setImageEditorStatus(translate("imageEditor.markupPixelLimit"), "error"); return;
       }
@@ -244,7 +293,9 @@ function requestEditorMode(markup: boolean, anchor: HTMLElement): void {
       imageEditorState.tool = markup ? "brush" : "crop";
       updateEditorModeControls();
       renderImageEditor();
-      setImageEditorStatus(!markup && imageEditorState.source?.markupFile ? translate("imageEditor.replacesMarkup") : "");
+      setImageEditorStatus(editorModeHint());
+    } catch {
+      setImageEditorStatus(translate("imageEditor.openFailed"), "error");
     } finally { modeSwitchPending = false; }
   };
   if (editorHistory.canUndo() || imageEditorState.crop?.width) {
@@ -591,6 +642,7 @@ function createImageEditorMarkNode() {
     height: imageEditorState.workCanvas.height,
     listening: false,
     name: "image-editor-mark-layer",
+    opacity: markupMode && maskEditor ? 0.62 : 1,
   });
   imageEditorState.konvaLayer?.add(markNode);
   return markNode;
@@ -896,7 +948,9 @@ async function saveImageEdit() {
   }
   if (els.imageEditorSave) els.imageEditorSave.disabled = true;
   try {
-    const blob = await imageEditorExportBlob(saveCanvas);
+    const asMask = markupMode && maskEditor;
+    const exportCanvas = asMask ? binaryMaskCanvas(saveCanvas) : saveCanvas;
+    const blob = exportCanvas ? await imageEditorExportBlob(exportCanvas) : null;
     const sourceIndex = state.images.indexOf(source);
     if (
       sessionId !== imageEditorState.sessionId
@@ -905,6 +959,17 @@ async function saveImageEdit() {
     ) {
       return;
     }
+    if (asMask) {
+      const next = { ...source, maskFile: blob ? new File([blob], "mask.png", { type: "image/png" }) : undefined };
+      state.images[sourceIndex] = next;
+      rebindEditedImageMentions(source, next);
+      if (blob && state.mode !== "edit") legacyMethod("setMode", "edit");
+      legacyMethod("renderImageStrip");
+      legacyMethod("updateRequestPreview");
+      closeImageEditor(true);
+      return;
+    }
+    if (!blob) throw new Error(translate("imageEditor.saveFailed"));
     if (markupMode) {
       const pixels = saveCanvas.getContext("2d")?.getImageData(0, 0, saveCanvas.width, saveCanvas.height).data;
       const hasMarks = pixels?.some((value: number, index: number) => index % 4 === 3 && value > 0);
@@ -1018,7 +1083,7 @@ function deleteSelectedImageEditorLayer() {
   renderImageEditor();
 }
 
-async function openImageEditor(index: any) {
+async function openImageEditor(index: any, options: { mask?: boolean } = {}) {
   const state = getState();
   const els = getEls();
   const source = state.images[index];
@@ -1028,9 +1093,10 @@ async function openImageEditor(index: any) {
   }
 
   const sessionId = nextImageEditorSession();
-  markupMode = Boolean(source.markupFile);
   imageEditorState.sourceIndex = index;
   imageEditorState.source = source;
+  maskEditor = !!source.maskFile || maskSupported();
+  markupMode = Boolean(source.markupFile || source.maskFile);
   imageEditorState.originalFile = null;
   imageEditorState.tool = "crop";
   imageEditorState.color = els.imageEditorColor?.value || "#ff3b30";
@@ -1057,6 +1123,12 @@ async function openImageEditor(index: any) {
     imageEditorState.tool = markupMode ? "brush" : "crop";
     updateEditorModeControls();
     renderImageEditor();
+    setImageEditorStatus(editorModeHint());
+    if (options.mask && !markupMode) {
+      const anchor = document.querySelector<HTMLElement>('[data-image-editor-mode="markup"]');
+      if (maskEditor && anchor) requestEditorMode(true, anchor);
+      else setImageEditorStatus(translate("imageEditor.maskUnsupported"), "error");
+    }
   } catch {
     if (sessionId !== imageEditorState.sessionId || imageEditorState.source !== source) return;
     closeImageEditor();
@@ -1140,7 +1212,7 @@ async function resetImageEdit() {
     imageEditorState.tool = markupMode ? "brush" : "crop";
     initializeImageEditorCanvases(image);
     renderImageEditor();
-    setImageEditorStatus(translate("imageEditor.resetDone"));
+    setImageEditorStatus(maskEditor && markupMode ? editorModeHint() : translate("imageEditor.resetDone"));
   } catch {
     if (
       sessionId !== imageEditorState.sessionId

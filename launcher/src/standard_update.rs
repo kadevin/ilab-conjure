@@ -252,7 +252,11 @@ pub fn verify_sha256_file(path: &Path, expected_sha256: &str) -> Result<()> {
         }
         hasher.update(&buffer[..count]);
     }
-    let actual = format!("{:x}", hasher.finalize());
+    use std::fmt::Write as _;
+    let mut actual = String::with_capacity(64);
+    for byte in hasher.finalize() {
+        write!(actual, "{byte:02x}")?;
+    }
     if !actual.eq_ignore_ascii_case(expected_sha256) {
         bail!("update package SHA256 mismatch: expected {expected_sha256}, got {actual}");
     }

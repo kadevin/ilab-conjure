@@ -1163,7 +1163,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertNotIn("来源选择", html)
         self.assertNotIn("最多支持 16 张图片", html)
         self.assertNotIn("最多支持多张参考图；编辑模式至少需要 1 张图片。", script)
-    def test_mask_input_is_removed_from_webui(self) -> None:
+    def test_mask_is_attached_only_through_the_native_nano_banana_editor(self) -> None:
         html = Path("codex_image/webui/static/index.html").read_text(encoding="utf-8")
         script = self._frontend_script_source()
 
@@ -1175,7 +1175,10 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertNotIn("maskInput", script)
         self.assertNotIn("maskName", script)
         self.assertNotIn("setMask", script)
-        self.assertNotIn('form.append("mask"', script)
+        self.assertIn('if (masks[0]) form.append("mask", masks[0].maskFile, "mask.png")', script)
+        self.assertIn('masks.length !== 1 || state.images[0] !== masks[0] || state.mode !== "edit"', script)
+        self.assertIn('selection.canonicalModelId !== NANO_BANANA_3 || !isNanoBananaProfile(', script)
+
     def test_image_input_uses_quick_gallery_dock(self) -> None:
         html = Path("codex_image/webui/static/index.html").read_text(encoding="utf-8")
         script = self._frontend_script_source()
@@ -3430,7 +3433,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn("imageEditorToolFill: document.querySelector(\"#imageEditorToolFill\")", script)
         self.assertIn("originalFile: file", script)
         self.assertIn("edited: false", script)
-        self.assertIn("function openImageEditor(index)", script)
+        self.assertIn("function openImageEditor(index, options: { mask?: boolean } = {})", script)
         self.assertIn("function closeImageEditor()", script)
         self.assertIn("function setImageEditorTool(tool)", script)
         self.assertIn("function renderImageEditor()", script)
@@ -3662,7 +3665,7 @@ class WebUIStaticLayoutTests(WebUIStaticTestCase):
         self.assertIn("globalCompositeOperation = \"destination-out\"", drawing_source)
         self.assertIn('if (!["select", "brush", "arrow", "crop", "fill", "eraser"].includes(tool)) return;', script)
         self.assertRegex(script, r"function resetForm\(\)\s*\{[\s\S]*closeGallery\(\);[\s\S]*closeImageEditor\(\);")
-        self.assertIn("openImageEditor(index)", script)
+        self.assertIn('legacyMethod("openImageEditor", index)', script)
         self.assertIn("editable-thumb", script)
         self.assertNotIn('className = "thumb-edit"', script)
         self.assertIn("thumb-edited-badge", script)

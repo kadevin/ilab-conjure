@@ -202,6 +202,15 @@ def _validate_provider(raw: Mapping[str, Any], *, index: int) -> dict[str, Any]:
         "concurrency": normalize_v2_concurrency(raw.get("concurrency")),
         "bindings": bindings,
     }
+    profiles = {binding["protocol_profile"] for binding in bindings}
+    if "gemini_vertex_generate_content" in profiles:
+        from codex_image.providers.gemini_advanced import valid_vertex_base_url
+        if len(profiles) != 1 or not valid_vertex_base_url(provider["base_url"]):
+            raise ValueError("invalid_vertex_base_url")
+    if "gemini_interactions" in profiles:
+        from codex_image.providers.gemini_advanced import valid_interactions_base_url
+        if not valid_interactions_base_url(provider["base_url"]):
+            raise ValueError("invalid_interactions_base_url")
     icon_emoji = normalize_provider_icon_emoji(raw.get("icon_emoji"))
     if icon_emoji:
         provider["icon_emoji"] = icon_emoji
@@ -234,6 +243,7 @@ def _validate_binding(raw: Mapping[str, Any], *, fallback_id: str) -> dict[str, 
         raise ValueError("unknown_parameter_codec")
     if (protocol, codec) not in pairs:
         raise ValueError("invalid_protocol_codec_pair")
+    provider_capabilities.validate_protocol_model(protocol, canonical_model_id)
     raw_operations = raw.get("operations")
     if not isinstance(raw_operations, (list, tuple, set, frozenset)):
         raise ValueError("invalid_operations")

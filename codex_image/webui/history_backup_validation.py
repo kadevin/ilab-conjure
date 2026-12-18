@@ -5,7 +5,7 @@ from pathlib import Path, PureWindowsPath
 import stat
 import unicodedata
 import zipfile
-from codex_image.raster_validation import MAX_RASTER_BYTES
+from codex_image.raster_validation import LARGE_RASTER_LIMITS, MAX_LARGE_RASTER_BYTES, MAX_RASTER_BYTES
 from .history_backup_format import BackupFileEntry, BackupManifest, parse_backup_manifest
 from .image_uploads import InvalidRasterImage, validate_raster_image
 from .reference_files import MAX_REFERENCE_FILE_BYTES, validate_reference_file
@@ -14,7 +14,7 @@ from .reference_files import MAX_REFERENCE_FILE_BYTES, validate_reference_file
 _JSON_ROLES = frozenset({"metadata", "request", "organization"})
 
 
-_RASTER_ROLES = frozenset({"output", "input", "mask", "markup", "reference_asset", "gallery_reference"})
+_RASTER_ROLES = frozenset({"output", "attachment", "input", "mask", "markup", "reference_asset", "gallery_reference"})
 
 
 _SUPPORTED_COMPRESSION = frozenset({zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED})
@@ -168,7 +168,9 @@ class HistoryBackupArchiveValidator:
         task_json: dict[str, dict[str, object]] = {task.task_id: {} for task in manifest.tasks}
         invalid_reasons: dict[str, str] = {}
         expanded = 0
-        for path, entry in entries.items():
+        # Read JSON first so opt-in limits stay scoped to the original output mode,
+        # even when members are not listed in archive order.
+        for path, entry in sorted(entries.items(), key=lambda pair: pair[1].role not in _JSON_ROLES):
             info = infos[path]
             digest = hashlib.sha256()
             actual_size = 0
@@ -178,7 +180,15 @@ class HistoryBackupArchiveValidator:
                 if not collect_member:
                     invalid_reasons.setdefault(task_for_path[path], "backup_import_task_json_too_large")
             elif entry.role in _RASTER_ROLES:
-                collect_member = entry.size_bytes <= MAX_RASTER_BYTES
+                metadata = task_json[task_for_path[path]].get("metadata")
+                snapshot = metadata.get("generation_snapshot") if isinstance(metadata, dict) else None
+                params = snapshot.get("requested_parameters") if isinstance(snapshot, dict) else None
+                nb3_output = (
+                    entry.role in {"output", "attachment"} and isinstance(params, dict)
+                    and snapshot.get("canonical_model_id") == "nano-banana-3"
+                )
+                large = nb3_output and params.get("canvas.resolution") == "8K"
+                collect_member = entry.size_bytes <= (MAX_LARGE_RASTER_BYTES if large else MAX_RASTER_BYTES)
                 if not collect_member:
                     invalid_reasons.setdefault(task_for_path[path], "backup_import_raster_invalid")
             elif entry.role == "reference_file":
@@ -230,11 +240,15 @@ class HistoryBackupArchiveValidator:
                 task_json[task_id][entry.role] = parsed
             elif entry.role in _RASTER_ROLES:
                 try:
-                    if entry.role == "output" and Path(path).suffix.lower() == ".svg":
+                    if entry.role in {"output", "attachment"} and Path(path).suffix.lower() == ".svg":
                         from codex_image.svg_validation import inspect_static_svg
-                        inspect_static_svg(payload)
+                        inspect_static_svg(payload, allow_embedded_raster=nb3_output and params.get("gemini.task") == "svg")
                     else:
-                        validate_raster_image(payload, filename=Path(path).name)
+                        validated = validate_raster_image(
+                            payload, filename=Path(path).name, **(LARGE_RASTER_LIMITS if large else {}),
+                        )
+                        if entry.role == "attachment" and validated.filename != Path(path).name:
+                            raise ValueError("Attachment type mismatch")
                 except (InvalidRasterImage, ValueError):
                     invalid_reasons.setdefault(task_id, "backup_import_raster_invalid")
             elif entry.role == "reference_file":

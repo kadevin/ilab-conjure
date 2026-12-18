@@ -1,3 +1,4 @@
+import { nanoBananaTaskTitle } from "./nano-banana";
 import { historyCardTagsHtml, historyFavoriteButtonHtml } from "./history-organization";
 import { escapeHtml, facetDisplayValue, formatDate, formatHistorySizeLabel, historyTaskAccessibleLabel, historyTaskGeneratedCount, historyTaskSourceLabel, historyTaskStackDepth, historyTaskStackLayers, historyThumbnailRatioStyle, historyThumbnailUrl } from "./history-presentation";
 import type { HistoryTask } from "./history-types";
@@ -62,7 +63,7 @@ export function historyTaskCardHtml(task: HistoryTask, selection: { selectedTask
           <span class="history-task-thumb-frame">${thumb}</span>
         </span>
         <span class="history-task-copy">
-          <span class="history-task-title">${escapeHtml(task.prompt_preview || task.mode || task.task_id)}</span>
+          <span class="history-task-title">${escapeHtml(task.prompt_preview || nanoBananaTaskTitle(task) || task.mode || task.task_id)}</span>
           ${tagChips}
           <span class="history-task-meta">
             ${metaItems.map((item) => `<span data-history-meta-kind="${escapeHtml(item.kind)}">${escapeHtml(item.value)}</span>`).join("")}

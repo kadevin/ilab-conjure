@@ -76,6 +76,7 @@ from .reference_file_capabilities import (
     reference_file_capability_key_for_resolved_backend,
 )
 from .prompt_ratio import append_ratio_prompt_instruction
+from .provider_settings import uses_vertex_oauth
 from .provider_validation import provider_url_origin
 from .storage import utc_now
 
@@ -442,6 +443,22 @@ def _validated_snapshot_plan(
             ) == provider_url_origin(configured.get("base_url"))
         except ValueError:
             origin_matches = False
+        vertex_snapshot = snapshot.get("protocol_profile") == "gemini_vertex_generate_content"
+        if vertex_snapshot or uses_vertex_oauth(configured):
+            origin_matches = (
+                vertex_snapshot and uses_vertex_oauth(configured)
+                and snapshot.get("provider_base_url") == configured.get("base_url")
+            )
+        if snapshot.get("protocol_profile") == "gemini_interactions":
+            origin_matches = (
+                snapshot.get("provider_base_url") == configured.get("base_url")
+                and any(
+                    binding.get("id") == snapshot.get("binding_id")
+                    and binding.get("protocol_profile") == "gemini_interactions"
+                    and binding.get("remote_model_id") == snapshot.get("remote_model_id")
+                    for binding in configured.get("bindings", ())
+                )
+            )
         if not origin_matches:
             raise provider_error(
                 "provider_credentials_origin_changed",
@@ -536,9 +553,15 @@ def _validated_snapshot_plan(
     mask_data_url = None
     mask_name = metadata.get("mask_file")
     if isinstance(mask_name, str) and mask_name:
-        mask_path = ctx.storage.input_path(mask_name)
-        if mask_path.exists():
+        if snapshot.get("canonical_model_id") == "nano-banana-3":
+            mask_path = ctx.storage.task_owned_input_path(str(metadata.get("task_id") or ""), mask_name)
+            if not mask_path.is_file():
+                raise ValueError("mask_input_missing")
             mask_data_url = _file_to_data_url(mask_path)
+        else:
+            mask_path = ctx.storage.input_path(mask_name)
+            if mask_path.exists():
+                mask_data_url = _file_to_data_url(mask_path)
     markup_data_url = None
     markup_name = metadata.get("markup_file")
     if isinstance(markup_name, str) and markup_name:
@@ -667,7 +690,9 @@ def _queue_execution_contract(
             client=ExecutionPlanImageClient(
                 snapshot_plan,
                 client,
-                registry=None if client_factory_overridden else registry,
+                # A legacy client override must not discard the injected transport
+                # for codecs that execute through a protocol adapter.
+                registry=registry,
             ),
             backend=backend,
             reference_file_capability_key=reference_file_capability_key_for_resolved_backend(

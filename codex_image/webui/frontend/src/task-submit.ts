@@ -1,3 +1,5 @@
+import { NANO_BANANA_3, isNanoBananaProfile, nanoBananaPromptOptional } from "./nano-banana";
+import { restoreNanoBananaParameters } from "./model-parameters";
 import { captureImageMentions, imageMentionPayload, imageMentionsValid } from "./prompt-image-mentions";
 import { composerFingerprint, markComposerSubmitted } from "./composer-draft";
 import { isGptImageModel } from "./gpt-image-models";
@@ -81,6 +83,11 @@ function selectedRoutingFields(): { authSource: "codex" | "api"; requestedBacken
 }
 
 const REQUEST_ERROR_KEYS: Record<string, string> = {
+  nano_banana_upscale_8k_source: "gemini.upscale8K",
+  nano_banana_upscale_single_image: "gemini.upscaleHint",
+  nano_banana_custom_size: "canvas.customSizeHint",
+  nano_banana_mask_size: "canvas.customSizeHint",
+  nano_banana_mask_base_transparency: "imageEditor.maskOpaque",
   openai_gif_edit_frame_limit_exceeded: "taskSubmit.openAiGifEditFrameLimit",
   gif_output_does_not_support_mask: "taskSubmit.gifMaskUnsupported",
   gif_output_does_not_support_compression: "taskSubmit.gifCompressionUnsupported",
@@ -140,6 +147,14 @@ function referenceImageOrder() {
 export function applyTaskOutputParams(task: any): void {
   const params = task.params || {};
   const request = task.request || {};
+  const snapshot = task.generation_snapshot || {};
+  if (state.selectedModelId === NANO_BANANA_3 && (snapshot.canonical_model_id || request.canonical_model_id) === NANO_BANANA_3) {
+    if (params.canonical_model_id === NANO_BANANA_3 && !snapshot.provider_id && !request.provider_id) return;
+    restoreNanoBananaParameters(snapshot.requested_parameters || request.parameters || {},
+      snapshot.provider_id || request.provider_id || "",
+      snapshot.binding_id || request.binding_id || "");
+    return;
+  }
   const output = taskOutputControlValues(task);
   const usesResponses = params.api_mode === "responses"
     || params.codex_mode === "responses"
@@ -208,9 +223,10 @@ function buildPreviewRequest() {
   const isApi = authSource === "api";
   const isCodex = authSource === "codex";
   const codexMode = isCodex ? currentCodexMode() : null;
-  const parameters = currentCanonicalParameters();
   const selection = currentGenerationSelection();
-  const galleryContext = galleryPrompt();
+  const parameters = selection.parameters;
+  const upscale = parameters["gemini.task"] === "upscale";
+  const galleryContext = upscale ? null : galleryPrompt();
   const payload: Record<string, any> = {
     mode: state.mode,
     auth_source: authSource,
@@ -220,10 +236,11 @@ function buildPreviewRequest() {
     binding_id: selection.bindingId,
     parameters,
     ui_language: currentLocaleCode(),
-    prompt: getPromptText(),
-    prompt_for_model: currentPromptForModel(),
+    prompt: upscale ? "" : getPromptText(),
+    prompt_for_model: upscale ? "" : currentPromptForModel(),
     ...(galleryContext ? { gallery_prompt: galleryContext } : {}),
-    ...(imageMentionPayload() ? { prompt_image_mentions: imageMentionPayload() } : {}),
+    ...(state.images[0]?.maskFile ? { mask: "mask.png" } : {}),
+    ...(!upscale && imageMentionPayload() ? { prompt_image_mentions: imageMentionPayload() } : {}),
     images: uploads.map((source: any) => source.name),
     gallery_image_ids: galleries.map((source: any) => source.id),
     reference_asset_ids: assets.map((source: any) => source.id),
@@ -269,8 +286,8 @@ function createPendingTask() {
     started_at: now,
     mode: state.mode,
     status: "submitting",
-    prompt: getPromptText(),
-    prompt_for_model: currentPromptForModel(),
+    prompt: request.prompt,
+    prompt_for_model: request.prompt_for_model,
     requested_backend: request.requested_backend,
     api_provider_id: request.api_provider_id,
     api_provider_name: request.api_provider_name,
@@ -294,17 +311,28 @@ async function runTask() {
   if (taskSubmissionPending) return;
   syncPromptFromEditor();
   syncGalleryInputsFromPrompt();
-  const prompt = getPromptText();
-  const promptForModel = currentPromptForModel();
+  const selection = currentGenerationSelection();
+  const task = selection.parameters["gemini.task"];
+  const upscale = task === "upscale";
+  const prompt = upscale ? "" : getPromptText();
+  const promptForModel = upscale ? "" : currentPromptForModel();
+  const usesGpt = !state.generationCatalog || isGptImageModel(state.selectedModelId);
   const uploads = uploadInputs();
   const galleries = galleryInputs();
   const assets = referenceAssetInputs();
   const fileUploads = referenceFileUploads();
   const storedFiles = storedReferenceFileInputs();
   updateCompression();
-  if (els.outputFormat?.value === "gif" && [els.frameCount, els.frameDuration].some((input: HTMLInputElement) => input && !input.checkValidity())) {
+  if (usesGpt && els.outputFormat?.value === "gif" && [els.frameCount, els.frameDuration].some((input: HTMLInputElement) => input && !input.checkValidity())) {
     getLegacyBridge().methods.openCompressionPopover?.();
     [els.frameCount, els.frameDuration].find((input: HTMLInputElement) => input && !input.checkValidity())?.reportValidity();
+    return;
+  }
+  const masks = state.images.filter((source: any) => source.maskFile);
+  if (masks.length && (masks.length !== 1 || state.images[0] !== masks[0] || state.mode !== "edit"
+    || selection.canonicalModelId !== NANO_BANANA_3 || !isNanoBananaProfile(selectedProviderBinding()?.protocol_profile)
+    || task === "svg" || upscale)) {
+    setStatus(translate("imageEditor.maskUnsupported"), "error");
     return;
   }
   const marked = state.images.filter((source: any) => source.markupFile);
@@ -317,7 +345,7 @@ async function runTask() {
       setStatus(translate("imageEditor.markupFirstOnly"), "error"); return;
     }
   }
-  if (!imageMentionsValid()) {
+  if (!upscale && !imageMentionsValid()) {
     setStatus(translate("promptMention.missing"), "error");
     return;
   }
@@ -333,7 +361,15 @@ async function runTask() {
     setStatus(translate("referenceFiles.errorMissing"), "error");
     return;
   }
-  if (!prompt) {
+  if (upscale && state.images.length !== 1) {
+    setStatus(translate("gemini.upscaleHint"), "error");
+    return;
+  }
+  if (nanoBananaPromptOptional(task) && !state.images.length) {
+    setStatus(translate("status.editNeedsImage"), "error");
+    return;
+  }
+  if (!prompt && !nanoBananaPromptOptional(task)) {
     const fieldError = document.getElementById("promptValidationError");
     if (fieldError) { fieldError.hidden = false; fieldError.textContent = translate("status.emptyPrompt"); }
     els.promptEditor?.setAttribute("aria-invalid", "true");
@@ -350,7 +386,11 @@ async function runTask() {
     setStatus(translate("status.editNeedsImage"), "error");
     return;
   }
-  const customSizeError = els.size?.value === "custom" ? customSizeValidationMessage() : "";
+  if (selection.parameters["canvas.resolution"] === "custom" && state.parameterValidationErrorsByModel[NANO_BANANA_3]?.["canvas.custom_size"]) {
+    setStatus(translate("canvas.customSizeHint"), "error");
+    return;
+  }
+  const customSizeError = usesGpt && els.size?.value === "custom" ? customSizeValidationMessage() : "";
   if (customSizeError) {
     updateCustomSize();
     els.customWidth?.focus();
@@ -361,9 +401,9 @@ async function runTask() {
   const form = new FormData();
   form.append("prompt", prompt);
   form.append("prompt_for_model", promptForModel);
-  const imageMentions = imageMentionPayload();
+  const imageMentions = upscale ? null : imageMentionPayload();
   if (imageMentions) form.append("prompt_image_mentions", JSON.stringify(imageMentions));
-  const galleryContext = galleryPrompt();
+  const galleryContext = upscale ? null : galleryPrompt();
   if (galleryContext) form.append("gallery_prompt", JSON.stringify(galleryContext));
   form.append("ui_language", currentLocaleCode());
   appendCanonicalGenerationFields(form, currentGenerationSelection());
@@ -374,6 +414,7 @@ async function runTask() {
   galleries.forEach((source: any) => form.append("gallery_image_ids", source.id));
   assets.forEach((source: any) => form.append("reference_asset_ids", source.id));
   form.append("reference_image_order", JSON.stringify(referenceImageOrder()));
+  if (masks[0]) form.append("mask", masks[0].maskFile, "mask.png");
   if (marked[0]?.markupFile) form.append("markup", marked[0].markupFile, "markup.png");
   fileUploads.forEach((source: any) => form.append("reference_files", source.file));
   storedFiles.forEach((source: any) => form.append("reference_file_ids", source.id));
@@ -385,7 +426,7 @@ async function runTask() {
   }
 
   const submittedComposer = composerFingerprint();
-  const pendingTask = { ...createPendingTask(), prompt_image_mentions: captureImageMentions() };
+  const pendingTask = { ...createPendingTask(), prompt_image_mentions: upscale ? null : captureImageMentions() };
   addPendingTask(pendingTask);
   if (els.requestJson) {
     els.requestJson.textContent = JSON.stringify(pendingTask.request, null, 2);
@@ -406,7 +447,7 @@ async function runTask() {
       throw new Error(responseErrorMessage(data.detail));
     }
     addQueuedTask(data.task);
-    markComposerSubmitted(submittedComposer);
+    if (!upscale || !getPromptText()) markComposerSubmitted(submittedComposer);
     if (els.requestJson) {
       els.requestJson.textContent = JSON.stringify(data.request || {}, null, 2);
     }

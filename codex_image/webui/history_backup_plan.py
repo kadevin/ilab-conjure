@@ -18,6 +18,7 @@ from .history_backup_format import (
     safe_backup_member_path,
 )
 from .history_query import HistoryFilter
+from .output_attachments import attachment_paths, backup_attachment_layout
 from .reference_assets import ReferenceAssetStorage
 from .reference_files import ReferenceFileStorage
 from .storage import TaskStorage
@@ -171,6 +172,17 @@ class TaskBackupPlanner:
             if not path.name.startswith(f"{task_id}-"):
                 raise ValueError("task_output_not_owned")
             files.append(self._path_file(task_id, "output", path, source_index))
+        attached = {}
+        for ordinal, (record, item, _) in enumerate(backup_attachment_layout(task_id, metadata), start=1):
+            slot = record["index"]
+            if slot not in attached:
+                attached[slot] = {
+                    part["index"]: path for part, path in attachment_paths(self.task_storage, task_id, record)
+                }
+            path = attached[slot].get(item["index"])
+            if path is None:
+                raise ValueError("backup_source_missing")
+            files.append(self._path_file(task_id, "attachment", path, ordinal))
         missing_input_files = 0
         for source_index, filename in enumerate(_string_list(metadata.get("input_files")), start=1):
             path = self.task_storage.task_owned_input_path(task_id, filename)

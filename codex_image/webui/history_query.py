@@ -19,7 +19,7 @@ _HISTORY_SELECT_SQL = (
     "terminal_at, status, mode, size, quality, prompt_mode, "
     "ratio, orientation, backend, provider, archived_at, "
     "generated_count, failed_count, total_count, thumbnail_url, "
-    "prompt_preview from task_index"
+    "prompt_preview, case when prompt_preview = '' then summary_json end as untitled_summary from task_index"
 )
 
 
@@ -673,7 +673,18 @@ def _fts_query(query: str) -> str:
 
 
 def _history_row_response(row: sqlite3.Row) -> dict[str, Any]:
+    # Prompt-free image operations still need a localized title in the history grid.
+    operation = None
+    if row["untitled_summary"]:
+        try:
+            summary = json.loads(row["untitled_summary"])
+            snapshot = summary.get("generation_snapshot", {})
+            if snapshot.get("canonical_model_id") == "nano-banana-3":
+                operation = snapshot.get("requested_parameters", {}).get("gemini.task")
+        except (AttributeError, TypeError, ValueError):
+            pass
     return {
+        **({"gemini_task": operation} if operation in ("layers", "upscale", "depth", "normals", "segmentation") else {}),
         "task_id": str(row["task_id"]),
         "created_at": str(row["created_at"]),
         "updated_at": str(row["updated_at"]),

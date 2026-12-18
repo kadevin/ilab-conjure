@@ -1,3 +1,4 @@
+import { nanoBananaOptionLabel } from "./nano-banana";
 import { isGptImageModel } from "./gpt-image-models";
 import { LOCALE_CHANGE_EVENT, translate } from "./i18n";
 import { getLegacyBridge } from "./state";
@@ -97,7 +98,7 @@ function hasOwn(source: Record<string, unknown>, key: string): boolean {
 
 export function normalizeOutputSettingsSnapshot(params: any): OutputSettingsSnapshot {
   const parameters = record(params?.parameters);
-  const sizeValue = parameters["canvas.size"] || params?.size;
+  const sizeValue = parameters["canvas.size"] || parameters["canvas.custom_size"] || params?.size;
   const [width, height] = normalizedDimensions(sizeValue);
   const divisor = greatestCommonDivisor(width, height);
   const fidelity = String(params?.prompt_fidelity || "strict");
@@ -110,7 +111,7 @@ export function normalizeOutputSettingsSnapshot(params: any): OutputSettingsSnap
     main_model: String(params?.main_model || ""),
     model: String(params?.model || "gpt-image-2"),
     size: `${width}x${height}`,
-    ratio: String(parameters["canvas.aspect_ratio"] || params?.ratio || `${width / divisor}:${height / divisor}`),
+    ratio: String(parameters["canvas.aspect_ratio"] || (!parameters["canvas.custom_size"] && params?.ratio) || `${width / divisor}:${height / divisor}`),
     n: Math.max(1, Math.min(4, Math.round(Number(parameters["output.count"] ?? params?.n) || 1))),
     prompt_fidelity: fidelity === "original" || fidelity === "off" ? fidelity : "strict",
     quality: String(parameters["gpt.quality"] || params?.quality || "auto"),
@@ -197,6 +198,13 @@ export function buildOutputSettingsSummaryModel(
         : snapshot.moderation === "low" ? translate("ux.moderationLow") : snapshot.moderation,
     });
   } else {
+    for (const [id, key] of [["gemini.task", "gemini.task"], ["gemini.background", "output.background"], ["gemini.thinking", "gemini.thinking"]] as const) {
+      const value = snapshot.parameters[id];
+      if (value) details.push({ label: translate(key), value: nanoBananaOptionLabel(id, value) });
+    }
+    if (snapshot.parameters["gemini.store_interaction"]) {
+      details.push({ label: translate("gemini.storeInteraction"), value: translate("output.lock.enabled") });
+    }
     const safety = geminiSafetyLabel(snapshot.safety_settings, snapshot.has_safety_settings);
     if (safety) details.push({ label: translate("gemini.safetySettings"), value: safety });
     if (snapshot.google_search !== null) {
@@ -216,7 +224,7 @@ export function buildOutputSettingsSummaryModel(
     : {
         kind: "resolution" as const,
         label: translate("canvas.resolution"),
-        value: snapshot.resolution || "—",
+        value: String(snapshot.parameters["canvas.custom_size"] || snapshot.resolution || "—"),
         meta: "",
       };
   return {
@@ -290,7 +298,7 @@ function snapshotFromCurrentSelection(): OutputSettingsSnapshot {
   const bridge = getLegacyBridge();
   const legacy = legacyMethod("currentTaskParams");
   const model = bridge.state.generationCatalog?.models.find((item: any) => item.id === bridge.state.selectedModelId);
-    const parameters = model && !isGptImageModel(model.id) && typeof bridge.methods.activeParameterValues === "function"
+  const parameters = model && !isGptImageModel(model.id) && typeof bridge.methods.activeParameterValues === "function"
     ? bridge.methods.activeParameterValues(model)
     : typeof bridge.methods.currentCanonicalParameters === "function"
       ? bridge.methods.currentCanonicalParameters()
@@ -327,7 +335,7 @@ function renderRatioCard(model: OutputSettingsSummaryModel): HTMLDivElement {
   const frame = createElement("div", "output-settings-ratio-frame");
   frame.style.setProperty("--output-settings-ratio", String(ratio));
   frame.classList.toggle("is-portrait", ratio < 1);
-  frame.append(createElement("strong", "output-settings-ratio-value", model.ratio));
+  frame.append(createElement("strong", "output-settings-ratio-value", nanoBananaOptionLabel("canvas.aspect_ratio", model.ratio)));
   visual.append(frame);
   card.append(visual);
   if (model.pixels) card.append(createElement("span", "output-settings-card-meta", model.pixels));
@@ -354,6 +362,9 @@ function renderCountCard(model: OutputSettingsSummaryModel): HTMLDivElement {
 function renderThirdCard(model: OutputSettingsSummaryModel): HTMLDivElement {
   const card = createSummaryCard(model.thirdCard.label);
   const visual = createElement("div", `output-settings-${model.thirdCard.kind}-visual`, model.thirdCard.value);
+  if (model.thirdCard.kind === "resolution" && /^\d+x\d+$/.test(model.thirdCard.value)) {
+    visual.classList.add("custom-resolution");
+  }
   card.append(visual);
   if (model.thirdCard.meta) card.append(createElement("span", "output-settings-card-meta", model.thirdCard.meta));
   return card;
@@ -434,7 +445,10 @@ function persistLockState(): void {
       localStorage.removeItem(STORAGE_KEY);
       return;
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ locked: true, snapshot: lockedSnapshot }));
+    const parameters = { ...lockedSnapshot.parameters };
+    delete parameters["gemini.store_interaction"];
+    delete parameters["gemini.previous_interaction_id"];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ locked: true, snapshot: { ...lockedSnapshot, parameters } }));
   } catch {
     // Persistence is a convenience; the in-memory lock remains usable.
   }

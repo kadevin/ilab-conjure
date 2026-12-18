@@ -8,7 +8,9 @@ export function submittedPromptForTask(task: any): string {
 
 export function requestedTransparentBackground(task: any): boolean {
   return (task?.generation_snapshot?.requested_parameters?.["gpt.background"]
+    ?? task?.generation_snapshot?.requested_parameters?.["gemini.background"]
     ?? task?.request?.parameters?.["gpt.background"]
+    ?? task?.request?.parameters?.["gemini.background"]
     ?? task?.params?.background) === "transparent";
 }
 

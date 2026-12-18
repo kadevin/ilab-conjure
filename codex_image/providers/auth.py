@@ -11,6 +11,8 @@ _AUTH_BY_PROTOCOL: dict[str, AuthScheme] = {
     "codex_responses": "codex_login",
     "openai_images": "bearer",
     "openai_responses": "bearer",
+    "gemini_vertex_generate_content": "bearer",
+    "gemini_interactions": "x-goog-api-key",
     "gemini_generate_content": "x-goog-api-key",
     "gemini_change2pro_generate_content": "x-goog-api-key",
     "t8_images": "bearer",

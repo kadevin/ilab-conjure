@@ -1,6 +1,6 @@
 import { isGptImageModel } from "./gpt-image-models";
 import { canonicalControlValues } from "./model-parameter-drafts";
-import { activeParameterValuesFor } from "./model-parameters";
+import { activeParameterValues } from "./model-parameters";
 import { selectedProviderBinding } from "./provider-selection";
 import { getLegacyBridge } from "./state";
 
@@ -33,7 +33,7 @@ export function currentGenerationSelection(): CanonicalGenerationSelection {
     canonicalModelId: model.id,
     providerId: state.selectedProviderId,
     bindingId: selectedProviderBinding()?.id || "",
-    parameters: activeParameterValuesFor(model, state.mode, draft),
+    parameters: activeParameterValues(model),
   };
 }
 

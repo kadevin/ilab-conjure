@@ -6,6 +6,7 @@ import json
 from typing import Any, Mapping
 from urllib.parse import quote
 
+from codex_image.generation.nano_banana_3 import nano_banana_3_prompt, validate_nano_banana_3
 from codex_image.generation.types import GenerationCommand, GenerationOperation, ModelManifest
 from codex_image.providers.contracts import ProtocolRequest, ProviderModelBinding
 
@@ -14,6 +15,12 @@ GEMINI_PARAMETER_IDS = frozenset(
     {
         "canvas.aspect_ratio",
         "canvas.resolution",
+        "canvas.custom_size",
+        "gemini.task",
+        "gemini.background",
+        "gemini.thinking",
+        "gemini.store_interaction",
+        "gemini.previous_interaction_id",
         "output.modalities",
         "gemini.safety_settings",
         "gemini.google_search",
@@ -111,15 +118,18 @@ def _inline_parts(
     *,
     camel_case: bool = False,
 ) -> list[dict[str, Any]]:
-    parts: list[dict[str, Any]] = [{"text": command.prompt}]
-    for image in command.image_inputs:
-        mime_type, image_bytes = _decode_data_url(image.data_url)
-        encoded = base64.b64encode(image_bytes).decode("ascii")
-        if camel_case:
-            parts.append({"inlineData": {"mimeType": mime_type, "data": encoded}})
-        else:
-            parts.append({"inline_data": {"mime_type": mime_type, "data": encoded}})
-    return parts
+    return [
+        {"text": command.prompt},
+        *(_inline_image(image.data_url, camel_case=camel_case) for image in command.image_inputs),
+    ]
+
+
+def _inline_image(data_url: str, *, camel_case: bool = True) -> dict[str, Any]:
+    mime_type, image_bytes = _decode_data_url(data_url)
+    encoded = base64.b64encode(image_bytes).decode("ascii")
+    if camel_case:
+        return {"inlineData": {"mimeType": mime_type, "data": encoded}}
+    return {"inline_data": {"mime_type": mime_type, "data": encoded}}
 
 
 def _multipart_files(command: GenerationCommand) -> tuple[tuple[str, str, str, bytes], ...]:
@@ -135,6 +145,67 @@ def _multipart_files(command: GenerationCommand) -> tuple[tuple[str, str, str, b
     return tuple(files)
 
 
+def _nano_banana_3_request(command: GenerationCommand, binding: ProviderModelBinding) -> ProtocolRequest:
+    validate_nano_banana_3(command, binding)
+    params = command.parameters
+    task = params.get("gemini.task", "standard")
+    resolution = params.get("canvas.resolution", "2K" if task == "upscale" else "1K")
+    image: dict[str, Any] = {
+        "imageSize": params["canvas.custom_size"] if resolution == "custom" else resolution,
+    }
+    config: dict[str, Any] = {
+        "responseModalities": ["TEXT", "IMAGE"] if task in ("layers", "svg") else ["IMAGE"],
+        "imageConfig": image,
+        "candidateCount": 1,
+    }
+    if task == "upscale":
+        image["task"] = "UPSCALE"
+    else:
+        if task == "svg":
+            image["task"] = "SVG_LAYERING"
+        if params.get("canvas.aspect_ratio", "auto") != "auto":
+            image["aspectRatio"] = params["canvas.aspect_ratio"]
+        image["background"] = params.get("gemini.background", "auto").upper()
+        config["thinkingConfig"] = {"thinkingLevel": params.get("gemini.thinking", "medium").upper()}
+        if binding.protocol_profile == "gemini_vertex_generate_content" and (
+            task == "layers" or image["background"] == "TRANSPARENT"
+        ):
+            image["imageOutputOptions"] = {"mimeType": "image/png"}
+
+    parts = [_inline_image(source.data_url) for source in command.image_inputs]
+    if command.mask_image:
+        parts[0]["imageMetadata"] = {"referenceType": "BASE_IMAGE"}
+        parts.append({**_inline_image(command.mask_image), "imageMetadata": {"referenceType": "MASK"}})
+    prompt = nano_banana_3_prompt(command)
+    if prompt:
+        parts.append({"text": prompt})
+    body: dict[str, Any] = {
+        "contents": [{"role": "user", "parts": parts}],
+        "generationConfig": config,
+    }
+    if params.get("gemini.google_search"):
+        body["tools"] = [{"googleSearch": {"searchTypes": {"webSearch": {}}}}]
+    if settings := _safety_settings(params.get("gemini.safety_settings")):
+        body["safetySettings"] = settings
+    return ProtocolRequest(
+        method="POST",
+        path=f"/models/{quote(binding.remote_model_id, safe='')}:generateContent",
+        content_type="application/json",
+        json_body=body,
+        # A candidate may contain multiple registered layers or a vector/preview pair.
+        repeat_count=params.get("output.count", 1),
+    )
+
+
+def _relay_parameters(command: GenerationCommand, binding: ProviderModelBinding) -> dict[str, Any]:
+    params = _parameters(command)
+    if command.canonical_model_id == "nano-banana-3":
+        validate_nano_banana_3(command, binding)
+        if params.get("canvas.aspect_ratio") == "auto":
+            params.pop("canvas.aspect_ratio")
+    return params
+
+
 class GeminiGenerateContentImageCodec(_GeminiImageCodec):
     def encode(
         self,
@@ -142,7 +213,8 @@ class GeminiGenerateContentImageCodec(_GeminiImageCodec):
         model: ModelManifest,
         binding: ProviderModelBinding,
     ) -> ProtocolRequest:
-        del model
+        if model.id == "nano-banana-3":
+            return _nano_banana_3_request(command, binding)
         params = _parameters(command)
         body: dict[str, Any] = {
             "contents": [{"role": "user", "parts": _inline_parts(command)}],
@@ -173,7 +245,8 @@ class GeminiGenerateContentImageConfigCodec(_GeminiImageCodec):
         model: ModelManifest,
         binding: ProviderModelBinding,
     ) -> ProtocolRequest:
-        del model
+        if model.id == "nano-banana-3":
+            return _nano_banana_3_request(command, binding)
         params = _parameters(command)
         body: dict[str, Any] = {
             "contents": [
@@ -212,7 +285,7 @@ class GeminiOpenAIImagesCodec(_GeminiImageCodec):
         binding: ProviderModelBinding,
     ) -> ProtocolRequest:
         del model
-        params = _parameters(command)
+        params = _relay_parameters(command, binding)
         generation_config = _generation_config(params, native=False)
         tools = _tools(params)
         safety_settings = _safety_settings(params.get("gemini.safety_settings"))
@@ -265,8 +338,8 @@ class GeminiT8ImagesCodec(_GeminiImageCodec):
         model: ModelManifest,
         binding: ProviderModelBinding,
     ) -> ProtocolRequest:
-        del model
-        params = _parameters(command)
+        params = _relay_parameters(command, binding)
+        count = params.get("output.count", 1) if model.id == "nano-banana-3" else 1
         common: dict[str, Any] = {
             "model": binding.remote_model_id,
             "prompt": command.prompt,
@@ -286,14 +359,14 @@ class GeminiT8ImagesCodec(_GeminiImageCodec):
                 content_type="multipart/form-data",
                 form_fields=common,
                 files=_multipart_files(command),
-                repeat_count=1,
+                repeat_count=count,
             )
         return ProtocolRequest(
             method="POST",
             path="/images/generations?async=true",
             content_type="application/json",
             json_body=common,
-            repeat_count=1,
+            repeat_count=count,
         )
 
 
@@ -306,12 +379,15 @@ class GeminiOpenRouterImagesCodec(_GeminiImageCodec):
         model: ModelManifest,
         binding: ProviderModelBinding,
     ) -> ProtocolRequest:
-        del model
-        params = _parameters(command)
+        params = _relay_parameters(command, binding)
+        # OpenRouter's image catalog caps Nano Banana 3 at one image per
+        # request. Keep the requested output count in the execution plan.
+        count = int(params.get("output.count") or 1)
+        single_image = model.id == "nano-banana-3"
         body: dict[str, Any] = {
             "model": binding.remote_model_id,
             "prompt": command.prompt,
-            "n": int(params.get("output.count") or 1),
+            "n": 1 if single_image else count,
         }
         aspect_ratio = params.get("canvas.aspect_ratio")
         resolution = params.get("canvas.resolution")
@@ -332,7 +408,7 @@ class GeminiOpenRouterImagesCodec(_GeminiImageCodec):
             path="/images",
             content_type="application/json",
             json_body=body,
-            repeat_count=1,
+            repeat_count=count if single_image else 1,
         )
 
 

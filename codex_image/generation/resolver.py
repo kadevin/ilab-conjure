@@ -4,7 +4,7 @@ import math
 from collections.abc import Mapping
 from typing import Any
 
-from codex_image.providers.capabilities import openai_gif_edit_frame_limit
+from codex_image.providers.capabilities import openai_gif_edit_frame_limit, validate_protocol_model
 from codex_image.providers.contracts import (
     ExecutionPlan,
     ProviderConnection,
@@ -37,7 +37,8 @@ class BindingResolver:
 
         provider = self._provider(command.provider_id)
         binding = self._binding(provider, model, command)
-        self._validate_parameters(command, model)
+        validate_protocol_model(binding.protocol_profile, model.id)
+        self.validate_parameters(command, model)
 
         # Resolving both declarations here makes missing explicit registrations fail
         # before transport work begins. Protocol execution remains a later boundary.
@@ -120,7 +121,7 @@ class BindingResolver:
         return operation_bindings[0]
 
     @classmethod
-    def _validate_parameters(
+    def validate_parameters(
         cls,
         command: GenerationCommand,
         model: ModelManifest,

@@ -114,7 +114,7 @@ def _drop_untrusted_local_paths(value: Any, key: str = "") -> Any:
             if name in {
                 "input_files", "mask_file", "markup_file", "output_file", "output_files", "file",
                 "thumbnail_file", "thumbnail_url", "input_urls", "input_thumbnail_urls",
-                "url", "output_url", "output_urls", "input_sources",
+                "attachments_zip_url", "url", "output_url", "output_urls", "input_sources",
             }:
                 continue
             if name.endswith("_path") or name.endswith("_paths"):

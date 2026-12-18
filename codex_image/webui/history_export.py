@@ -354,6 +354,12 @@ class HistoryExportService:
                         arcname=image_name,
                         compress_type=zipfile.ZIP_STORED,
                     )
+                    for companion in output.attachments:
+                        archive.write(
+                            companion,
+                            arcname=f"{task.task_id}/{stem}/{companion.name}",
+                            compress_type=zipfile.ZIP_STORED,
+                        )
                     if mode != "images_with_prompts":
                         continue
                     prompt = (

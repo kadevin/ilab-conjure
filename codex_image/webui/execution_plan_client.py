@@ -218,12 +218,31 @@ class ExecutionPlanImageClient:
                 self._condition.wait()
 
         try:
-            result = self._service.execute_plan_once(self._plan_for_remaining_outputs())
+            plan = self._plan_for_remaining_outputs()
+            result = self._service.execute_plan_once(plan)
             if not result.assets and not result.asset_outcomes:
                 raise RuntimeError("The provider returned no image asset.")
+            outcomes = result.asset_outcomes or result.assets
+            remaining = max(1, self._expected_outputs - self._delivered_outputs)
+            if plan.model.id == "nano-banana-3":
+                # The request size can be 'auto', or a tier that the model adjusts.
+                # Let the decoded pixel dimensions drive history and the preview.
+                kwargs.pop("size", None)
+                task = plan.command.parameters.get("gemini.task", "standard")
+                if task in {"svg", "layers"} and remaining == 1 and len(outcomes) > 1:
+                    # Candidates are separate works. Never mix their layers or
+                    # pair a preview with a different candidate's SVG.
+                    valid = [item for item in outcomes if isinstance(item, GeneratedAsset)]
+                    if valid:
+                        outcomes = (next((item for item in valid if not item.attachment_warning), valid[0]),)
+                elif task == "standard" and len(outcomes) > remaining:
+                    # OpenAI-compatible relays may return more images than requested.
+                    # Preserve real batch slots, then attach any surplus to the last.
+                    from codex_image.providers.gemini_artwork import raster_artwork
+                    outcomes = (*outcomes[:remaining - 1], raster_artwork(list(outcomes[remaining - 1:])))
             converted = [
                 item if isinstance(item, Exception) else self._image_result(result, item, kwargs)
-                for item in (result.asset_outcomes or result.assets)
+                for item in outcomes
             ]
         except BaseException:
             with self._condition:
@@ -275,6 +294,8 @@ class ExecutionPlanImageClient:
             str(metadata.get("quality") or kwargs.get("quality") or "auto"),
             dict(result.usage),
             tool_usage,
+            attachments=asset.attachments,
+            attachment_warning=asset.attachment_warning,
         )
 
 

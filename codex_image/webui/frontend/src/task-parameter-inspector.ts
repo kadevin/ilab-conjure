@@ -3,7 +3,7 @@ import { formatTranslation, translate } from "./i18n";
 import { migrateParameterValues, renderParameterDefinitionsInto, renderCurrentModelParameters } from "./model-parameters";
 import { selectConcreteModel } from "./model-selection";
 import { restoreCurrentModelParameterDraft } from "./model-parameter-drafts";
-import { eligibleProviders, selectGenerationProvider } from "./provider-selection";
+import { eligibleProviderBindings, eligibleProviders, providerBindingSelectionKey, selectGenerationProvider } from "./provider-selection";
 import { getLegacyBridge } from "./state";
 import { modelsShareParameterEditor, taskModelFamilyId, taskOutputSettingsView } from "./task-model-summary";
 import type { CatalogModel, GenerationCatalog, GenerationSnapshotView, ParameterMigrationReport, WebUITask } from "./types";
@@ -163,6 +163,7 @@ export function taskParameterInspectorModel(
   const gptImage = isGptImageModel(snapshot.canonical_model_id);
   const parameters = model.parameters
     .filter((definition) => taskParameterVisibleInInspector(snapshot, definition.id))
+    .filter((definition) => model.id !== "nano-banana-3" || definition.id in snapshot.requested_parameters)
     .map((definition) => {
       if (gptImage && definition.id === "gpt.moderation") {
         return { ...definition, group: "generation" as const };
@@ -307,10 +308,15 @@ export function adoptTaskParameters(task: WebUITask): ParameterMigrationReport {
   if (!keepGptBinding) selectConcreteModel(model.id);
   const providers = eligibleProviders(state.generationCatalog!, model.id, state.mode);
   if (!keepGptBinding && providers.some((provider) => provider.id === snapshot.provider_id)) {
-    selectGenerationProvider(snapshot.provider_id);
+    const binding = model.id === "nano-banana-3" && eligibleProviderBindings(state.generationCatalog!, model.id, state.mode)
+      .find(entry => entry.provider.id === snapshot.provider_id && entry.binding.id === snapshot.binding_id);
+    selectGenerationProvider(binding ? binding.selectionKey : snapshot.provider_id);
   }
   // Routing updates can read the previous controls into the draft. Apply the
   // historical values after routing settles, then restore controls and preview.
+  if (model.id === "nano-banana-3") {
+    state.interactionBindingKey = providerBindingSelectionKey(snapshot.provider_id, snapshot.binding_id);
+  }
   state.parameterDraftsByModel[model.id] = report.values;
   state.parameterDraftVersionsByModel[model.id] = model.version;
   state.inspectedGenerationSnapshot = null;

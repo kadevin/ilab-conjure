@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Literal, Mapping
 
-from codex_image.client_types import ResponsesInputFile
+from codex_image.client_types import ImageAttachment, ResponsesInputFile
 
 GenerationOperation = Literal["generate", "edit"]
 ParameterControl = Literal[
@@ -133,6 +133,8 @@ class GeneratedAsset:
     height: int | None = None
     revised_prompt: str = ""
     metadata: Mapping[str, Any] = field(default_factory=dict)
+    attachments: tuple[ImageAttachment, ...] = ()
+    attachment_warning: str = ""
 
 
 @dataclass(frozen=True)

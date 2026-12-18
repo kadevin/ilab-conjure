@@ -7,6 +7,7 @@ from urllib.parse import urlencode
 from codex_image.client_types import OPENAI_COMPATIBLE_USER_AGENT
 from codex_image.http import HTTPResponseTooLarge
 from codex_image.webui.context import WebUIContext
+from codex_image.webui.provider_settings import uses_vertex_oauth
 from codex_image.webui.provider_validation import normalize_v2_base_url, provider_url_origin
 
 MODEL_DISCOVERY_TIMEOUT_SECONDS = 10.0
@@ -30,6 +31,8 @@ def _discovery_connection(
         if base_url.endswith(suffix):
             base_url = base_url.removesuffix(suffix).rstrip("/")
             break
+    if provider_url_origin(base_url)[1] == "aiplatform.googleapis.com":
+        raise ModelDiscoveryError("model_discovery_not_supported", status_code=400)
     protocol = payload.get("protocol")
     if not isinstance(protocol, str) or protocol not in {"gemini", "openai_images", "openai_responses"}:
         raise ModelDiscoveryError("model_discovery_protocol_unsupported", status_code=400)
@@ -43,6 +46,8 @@ def _discovery_connection(
             None,
         )
         if source is not None:
+            if uses_vertex_oauth(source):
+                raise ModelDiscoveryError("model_discovery_not_supported", status_code=400)
             if provider_url_origin(source["base_url"]) != provider_url_origin(base_url):
                 raise ModelDiscoveryError("api_key_origin_mismatch", status_code=400)
             api_key = str(source.get("api_key") or "").strip()

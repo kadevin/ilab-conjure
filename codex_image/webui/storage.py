@@ -303,6 +303,13 @@ class TaskStorage:
                     prefix = f"{task_id}-{binary.role}-{binary.source_index:02d}-"
                     safe_name = _safe_filename(binary.filename, max_bytes=255 - len(prefix.encode("utf-8")))
                     final = self.input_root / f"{prefix}{safe_name}"
+                elif binary.role == "attachment":
+                    if not re.fullmatch(
+                        rf"{re.escape(task_id)}-image-[0-9]+-[0-9]+-(?:background|layer|svg|image)\.(?:jpg|png|svg|gif|webp)",
+                        binary.filename,
+                    ):
+                        raise ValueError("backup_restore_binary_role_invalid")
+                    final = self.output_root / _task_date_directory(task_id) / binary.filename
                 elif binary.role == "output":
                     suffix = _safe_extension(Path(binary.filename).suffix.lstrip("."))
                     final = self.output_root / _task_date_directory(task_id) / f"{task_id}-image-{binary.source_index}.{suffix}"

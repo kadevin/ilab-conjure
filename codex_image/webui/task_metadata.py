@@ -69,6 +69,9 @@ class TaskOutputRecord(TypedDict, total=False):
     tool_usage: dict[str, Any]
     error: str
     attempts: int
+    attachments: list[dict[str, Any]]
+    attachments_zip_url: str
+    attachment_warning: str
 
 
 class TaskMetadata(TypedDict, total=False):

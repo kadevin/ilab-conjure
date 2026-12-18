@@ -6,6 +6,7 @@ import { formatTranslation, LOCALE_CHANGE_EVENT, translate } from "./i18n";
 import { uploadThumbnailUrl } from "./upload-thumbnails";
 
 let imageStripFeatureInitialized = false;
+let firstImageMasked = false;
 
 function legacyMethod(name: string, ...args: any[]) {
   return getLegacyBridge().methods[name]?.(...args);
@@ -97,6 +98,14 @@ function renderImageStrip() {
   const state = getState();
   const els = getEls();
   const hasImages = Boolean(state.images.length);
+  const masked = Boolean(state.images[0]?.maskFile);
+  if (firstImageMasked !== masked) {
+    firstImageMasked = masked;
+    if (state.selectedModelId === "nano-banana-3") {
+      legacyMethod("renderCurrentModelParameters");
+      legacyMethod("refreshOutputSettingsLock");
+    }
+  }
   const thumbItems = els.imageThumbItems;
   updateImageStripDensity();
   if (!thumbItems) return;
@@ -198,10 +207,10 @@ function renderImageStrip() {
       });
       wrapper.append(addToGallery);
     }
-    if (source.edited) {
+    if (source.edited || source.maskFile) {
       const editedBadge = document.createElement("span");
       editedBadge.className = "thumb-edited-badge";
-      editedBadge.textContent = translate("imageInput.editedBadge");
+      editedBadge.textContent = translate(source.maskFile ? "imageEditor.mask" : "imageInput.editedBadge");
       wrapper.append(editedBadge);
     }
     thumbItems.append(wrapper);

@@ -500,3 +500,63 @@ for (const mode of ["generate", "edit"]) {
     });
   }
 }
+
+test("Nano Banana 3 uses the edit mask, ignores prompt text only for upscale and enforces its single input", async () => {
+  resetSubmissionState();
+  const id = "nano-banana-3";
+  const original = { catalog: state.generationCatalog, selected: state.selectedModelId, fetch: globalThis.fetch };
+  const parameters = Object.entries({ "gemini.task": "standard", "canvas.resolution": "1K", "canvas.aspect_ratio": "auto", "output.count": 4 })
+    .map(([id, value]) => ({ id, default: value, value_type: typeof value === "number" ? "integer" : "string",
+      operations: ["edit"], allowed_values: [], visible_when: [], minimum: null, maximum: null, step: null }));
+  const image = { kind: "upload", name: "base.png", file: new File(["base"], "base.png") };
+  const maskFile = new File(["mask"], "mask.png", { type: "image/png" });
+  try {
+    state.mode = "edit";
+    state.selectedModelId = id;
+    state.generationCatalog = { models: [{ id, parameters }], providers: [{ id: "provider-a", bindings: [
+      { id: "binding-a", canonical_model_id: id, operations: ["edit"], protocol_profile: "gemini_generate_content" },
+    ] }] };
+    state.images = [{ ...image, maskFile }];
+    methods.uploadInputs = () => state.images;
+    const sent: FormData[] = [];
+    globalThis.fetch = async (url, init) => {
+      assert.equal(url, "/api/edit");
+      sent.push(init!.body as FormData);
+      return new Response(JSON.stringify({ task: { task_id: "test", status: "queued" } }));
+    };
+    await methods.runTask();
+    assert.equal(await (sent[0].get("mask") as File).text(), "mask");
+    assert.equal(sent[0].has("markup"), false);
+    assert.equal(sent[0].get("prompt"), "测试提示词");
+    state.parameterDraftsByModel[id] = { "gemini.task": "upscale" };
+    await methods.runTask();
+    assert.equal(sent.length, 1);
+    state.images = [image, image];
+    await methods.runTask();
+    assert.equal(sent.length, 1);
+    state.images = [image];
+    assert.equal(methods.buildPreviewRequest().prompt, "");
+    await methods.runTask();
+    assert.equal(sent[1].get("prompt"), "");
+    assert.equal(sent[1].get("prompt_for_model"), "");
+    assert.equal(sent[1].has("gallery_prompt"), false);
+    assert.equal(sent[1].has("prompt_image_mentions"), false);
+    assert.equal(sent[1].has("main_model"), false);
+    assert.equal(sent[1].has("mask"), false);
+    const params = JSON.parse(String(sent[1].get("parameters_json")));
+    assert.equal(params["output.count"], 1);
+    assert.equal(params["canvas.resolution"], "2K");
+    assert.equal(methods.getPromptText(), "测试提示词");
+    methods.getPromptText = methods.currentPromptForModel = () => "";
+    state.parameterDraftsByModel[id] = { "gemini.task": "depth" };
+    await methods.runTask();
+    assert.equal(sent.length, 3);
+    assert.equal(sent[2].get("prompt"), "");
+  } finally {
+    globalThis.fetch = original.fetch;
+    state.generationCatalog = original.catalog;
+    state.selectedModelId = original.selected;
+    delete state.parameterDraftsByModel[id];
+    resetSubmissionState();
+  }
+});

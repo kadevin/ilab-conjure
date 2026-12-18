@@ -17,6 +17,7 @@ from codex_image.generation.partial_results import PartialGenerationError
 from codex_image.http import UrllibTransport
 from codex_image.providers.auth import auth_scheme_for_protocol
 from codex_image.providers.contracts import ExecutionPlan
+from codex_image.providers.gemini_artwork import ArtworkBudget, gemini_artwork
 from codex_image.providers.result_assets import (
     AssetLoadError,
     LoadedAsset,
@@ -75,15 +76,17 @@ def _grounding_entry(value: Any) -> dict[str, Any] | None:
 
 
 def parse_gemini_generate_content_response(
-    body: bytes,
+    body: bytes | Mapping[str, Any],
     *,
     provider_id: str,
     canonical_model_id: str,
     protocol_profile: str,
     url_loader: Callable[[str], LoadedAsset | bytes] | None = None,
+    task: str = "standard",
+    large_image: bool = False,
 ) -> GenerationResult:
     try:
-        payload = json.loads(body.decode("utf-8"))
+        payload = body if isinstance(body, Mapping) else json.loads(body.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError) as exc:
         raise provider_error(
             "upstream_error",
@@ -93,14 +96,44 @@ def parse_gemini_generate_content_response(
             retryable=False,
         ) from exc
 
-    assets: list[GeneratedAsset] = []
+    # NB3 native requests use candidateCount=1 and repeat the request for n.
+    # A model-provided extra image belongs to this call, not the next slot.
+    grouped = canonical_model_id == "nano-banana-3" or task in {"layers", "svg"}
+    budget = ArtworkBudget() if grouped else None
+    candidate_parts: list[GeneratedAsset | Exception] = []
     outcomes: list[GeneratedAsset | Exception] = []
     completed_at: list[float] = []
 
+    def append_outcome(outcome: GeneratedAsset | Exception) -> None:
+        if grouped:
+            candidate_parts.append(outcome)
+        else:
+            outcomes.append(outcome)
+            completed_at.append(time.monotonic())
+
+    def finish_candidate() -> None:
+        if candidate_parts:
+            outcomes.append(gemini_artwork(task, candidate_parts))
+            completed_at.append(time.monotonic())
+            candidate_parts.clear()
+
     def append_asset(item: dict[str, Any]) -> None:
+        if budget is not None and not budget.reserve_part():
+            if not candidate_parts or not isinstance(candidate_parts[-1], Exception):
+                append_outcome(AssetLoadError("Too many generated attachments"))
+            return
         try:
-            loaded = load_response_asset(item, url_loader=url_loader)
+            loaded = load_response_asset(
+                item, url_loader=url_loader, allow_svg=task == "svg",
+                allow_embedded_raster=task == "svg", large_image=large_image,
+            )
+            if budget is not None:
+                budget.account(loaded, task)
         except CancelledError as exc:
+            if candidate_parts:
+                candidate_parts.append(exc)
+                finish_candidate()
+            assets = [part for part in outcomes if isinstance(part, GeneratedAsset)]
             if assets:
                 raise PartialGenerationError(GenerationResult(
                     assets=tuple(assets), asset_outcomes=tuple(outcomes), text_parts=tuple(text_parts),
@@ -110,31 +143,32 @@ def parse_gemini_generate_content_response(
         except Exception as exc:
             failure = AssetLoadError("generated asset could not be loaded")
             failure.__cause__ = exc
-            outcomes.append(failure)
-            completed_at.append(time.monotonic())
+            append_outcome(failure)
             return
         asset = GeneratedAsset(image_bytes=loaded.image_bytes, mime_type=loaded.mime_type,
                                width=loaded.width, height=loaded.height)
-        assets.append(asset)
-        outcomes.append(asset)
-        completed_at.append(time.monotonic())
+        append_outcome(asset)
 
     text_parts: list[str] = []
     grounding: list[dict[str, Any]] = []
-    candidates = payload.get("candidates") if isinstance(payload, dict) else None
+    candidates = payload.get("candidates") if isinstance(payload, Mapping) else None
     if isinstance(candidates, list):
-        for candidate in candidates:
+        for candidate_index, candidate in enumerate(candidates):
+            if budget is not None and candidate_index >= budget.max_candidates:
+                if candidate_parts:
+                    append_outcome(AssetLoadError("Too many generated candidates"))
+                break
             candidate_value = _mapping(candidate)
             content = _mapping(_field(candidate_value, "content"))
             parts = _field(content, "parts")
             if isinstance(parts, list):
                 for part in parts:
                     part_value = _mapping(part)
+                    if _field(part_value, "thought") is True:
+                        continue
                     text = _field(part_value, "text")
                     if isinstance(text, str) and text:
                         text_parts.append(text)
-                    if _field(part_value, "thought") is True:
-                        continue
                     inline_data = _mapping(_field(part_value, "inlineData", "inline_data"))
                     encoded = _field(inline_data, "data")
                     mime_type = str(
@@ -152,12 +186,16 @@ def parse_gemini_generate_content_response(
                         continue
                     if not file_mime_type or file_mime_type.lower().startswith("image/"):
                         append_asset({"url": str(file_uri or ""), "mime_type": file_mime_type})
+            if task in {"layers", "svg"}:
+                finish_candidate()
             item = _grounding_entry(
                 _field(candidate_value, "groundingMetadata", "grounding_metadata")
             )
             if item:
                 grounding.append(item)
 
+    finish_candidate()
+    assets = [part for part in outcomes if isinstance(part, GeneratedAsset)]
     if not assets and outcomes:
         raise provider_error(
             "asset_download_failed", provider_id=provider_id,
@@ -212,17 +250,20 @@ class GeminiGenerateContentAdapter:
     def __init__(self, *, transport=None) -> None:
         self._transport = transport or UrllibTransport()
 
-    def execute(self, plan: ExecutionPlan) -> GenerationResult:
+    def _auth_headers(self, plan: ExecutionPlan) -> dict[str, str]:
         scheme = auth_scheme_for_protocol(plan.binding.protocol_profile)
         if scheme != "x-goog-api-key":
             raise ValueError("Gemini generateContent requires x-goog-api-key authentication")
+        return {"x-goog-api-key": plan.provider.api_key}
+
+    def execute(self, plan: ExecutionPlan) -> GenerationResult:
         request = plan.protocol_request
         body = json.dumps(request.json_body or {}, separators=(",", ":")).encode("utf-8")
         headers = {
             "Accept": "application/json",
             "Content-Type": "application/json",
             "User-Agent": OPENAI_COMPATIBLE_USER_AGENT,
-            "x-goog-api-key": plan.provider.api_key,
+            **self._auth_headers(plan),
         }
         try:
             response = self._transport.request(
@@ -243,20 +284,29 @@ class GeminiGenerateContentAdapter:
         if response.status < 200 or response.status >= 300:
             raise _http_error(plan, response.status)
 
+        return self._parse_response(plan, response.body)
+
+    def _parse_response(self, plan: ExecutionPlan, body: bytes | Mapping[str, Any]) -> GenerationResult:
+        task = str(plan.command.parameters.get("gemini.task", "standard"))
+        large_image = plan.model.id == "nano-banana-3" and plan.command.parameters.get("canvas.resolution") == "8K"
+
         def load_url(url: str) -> LoadedAsset:
             return download_asset_url(
                 url,
                 transport=self._transport,
                 provider_base_url=plan.provider.base_url,
                 authorization=None,
+                allow_svg=task == "svg", allow_embedded_raster=task == "svg",
+                large_image=large_image,
             )
 
         return parse_gemini_generate_content_response(
-            response.body,
+            body,
             provider_id=plan.provider.id,
             canonical_model_id=plan.model.id,
             protocol_profile=plan.binding.protocol_profile,
             url_loader=load_url,
+            task=task, large_image=large_image,
         )
 
     def _request_url(self, plan: ExecutionPlan) -> str:

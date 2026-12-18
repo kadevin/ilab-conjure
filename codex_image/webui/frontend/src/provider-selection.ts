@@ -253,6 +253,10 @@ export function selectGenerationProvider(selectionOrProviderId: string): void {
   state.selectedProviderBindingId = selected.binding.id;
   getLegacyBridge().methods.persistModelSelection?.();
   renderProviderSelection();
+  if (modelId === "nano-banana-3") {
+    getLegacyBridge().methods.renderCurrentModelParameters?.();
+    getLegacyBridge().methods.refreshOutputSettingsLock?.();
+  }
   getLegacyBridge().methods.updateModeSpecificSettings?.();
   getLegacyBridge().methods.updateCompression?.();
   getLegacyBridge().methods.updateRequestPreview?.();

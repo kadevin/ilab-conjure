@@ -161,7 +161,20 @@ export interface ParameterMigrationReport {
   dropped: Array<{ id: string; previous: unknown }>;
 }
 
+export interface OutputAttachment {
+  index: number;
+  role: "background" | "layer" | "svg" | "image";
+  format: "png" | "jpeg" | "webp" | "gif" | "svg";
+  width: number;
+  height: number;
+  url?: string;
+  file?: string;
+}
+
 export interface TaskOutputRecord {
+  attachments?: OutputAttachment[];
+  attachments_zip_url?: string;
+  attachment_warning?: "incomplete_layers" | "missing_svg" | "missing_preview" | "incomplete_files";
   index?: number;
   status?: OutputStatus;
   file?: string;

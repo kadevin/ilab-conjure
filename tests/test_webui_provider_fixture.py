@@ -42,6 +42,7 @@ class ProviderFixtureTests(unittest.TestCase):
         self.assertEqual(second_page.json()["models"], [
             {"name": "models/gemini-3.1-flash-image"},
             {"name": "models/gemini-nano-banana-2.1"},
+            {"name": "models/gemini-nano-banana-3"},
         ])
 
     def test_fixture_png_is_fully_decodable_for_thumbnail_generation(self) -> None:
@@ -81,6 +82,7 @@ class ProviderFixtureTests(unittest.TestCase):
                 mega_models,
                 {
                     "gpt-image-2",
+                    "nano-banana-3",
                     "nano-banana-pro",
                     "nano-banana-2.1",
                     "nano-banana-2",

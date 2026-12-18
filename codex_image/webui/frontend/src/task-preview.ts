@@ -1,3 +1,4 @@
+import { artworkPreviewKey, syncArtworkTools } from "./artwork-tools";
 import { taskRecoveryKind, taskRecoveryMessage } from "./task-recovery";
 import { requestedTransparentBackground, submittedPromptForTask, transparencyStatus } from "./transparency-status";
 import { getLegacyBridge } from "./state";
@@ -87,7 +88,7 @@ function renderPreview(task: any = null) {
   const status = taskPreviewStatus(selected);
   syncGroundingAttribution(els.previewGrid, selected, "preview");
   updatePreviewDownloadActions(selected);
-  const nextPreviewKey = previewStructureKey(selected);
+  const nextPreviewKey = previewStructureKey(selected) + (selected?.outputs?.length ? artworkPreviewKey(selected) : "");
   if (state.previewRenderKey === nextPreviewKey) {
     return updatePreviewElapsedDisplay();
   }
@@ -344,6 +345,7 @@ function updatePreviewOutputCard(card: HTMLElement, task: any, url: any, index: 
   const outputIndex = taskOutputIndex(task, url, index);
   const outputUrl = String(url || "");
   const output = task.outputs?.find((item: any) => Number(item.index) === Number(outputIndex));
+  syncArtworkTools(card, task, Number(outputIndex), outputUrl);
   const transparency = transparencyStatus(output?.has_transparency, requestedTransparentBackground(task));
   const badge = card.querySelector<HTMLElement>(".output-transparency-status");
   if (badge) {

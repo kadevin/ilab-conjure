@@ -41,6 +41,7 @@ export type HistoryTask = HistoryOrganization & {
   total_count: number;
   thumbnail_url: string;
   prompt_preview: string;
+  gemini_task?: string;
 };
 
 export type HistoryFilterKey = (typeof HISTORY_FILTER_QUERY_KEYS)[number];

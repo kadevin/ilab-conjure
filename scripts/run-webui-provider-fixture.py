@@ -19,6 +19,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse, Response
 
 from codex_image.webui.app import create_app
+from scripts.nano_banana_fixture import synthetic_response
 
 
 PNG_B64 = (
@@ -64,7 +65,7 @@ def fixture_settings(base_url: str) -> dict[str, Any]:
                 "openai_images",
                 "gemini_openai_images",
             )
-            for model_id in ("nano-banana-pro", "nano-banana-2.1", "nano-banana-2", "nano-banana-2-lite")
+            for model_id in ("nano-banana-3", "nano-banana-pro", "nano-banana-2.1", "nano-banana-2", "nano-banana-2-lite")
         ],
     ]
     native_gemini_bindings = [
@@ -75,7 +76,7 @@ def fixture_settings(base_url: str) -> dict[str, Any]:
             "gemini_generate_content",
             "gemini_generate_content_image",
         )
-        for model_id in ("nano-banana-pro", "nano-banana-2.1", "nano-banana-2", "nano-banana-2-lite")
+        for model_id in ("nano-banana-3", "nano-banana-pro", "nano-banana-2.1", "nano-banana-2", "nano-banana-2-lite")
     ]
     openai_gemini_bindings = [
         _binding(
@@ -85,7 +86,7 @@ def fixture_settings(base_url: str) -> dict[str, Any]:
             "openai_images",
             "gemini_openai_images",
         )
-        for model_id in ("nano-banana-pro", "nano-banana-2.1", "nano-banana-2", "nano-banana-2-lite")
+        for model_id in ("nano-banana-3", "nano-banana-pro", "nano-banana-2.1", "nano-banana-2", "nano-banana-2-lite")
     ]
     providers = [
         {
@@ -134,8 +135,9 @@ def fixture_settings(base_url: str) -> dict[str, Any]:
         "codex_mode": "images",
         "active_provider_id": "mega-relay",
         "default_provider_by_model": {
-            model_id: "mega-relay"
+            model_id: "google-native" if model_id == "nano-banana-3" else "mega-relay"
             for model_id in (
+                "nano-banana-3",
                 "gpt-image-2",
                 "nano-banana-pro",
                 "nano-banana-2.1",
@@ -333,6 +335,11 @@ def build_fixture_app(root: Path, *, host: str, port: int, auto_start_queue: boo
         json.dumps(fixture_settings(base_url), indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
+    # Only the fixture's loopback server is needed. A system proxy or a
+    # malformed NO_PROXY entry must never intercept synthetic test requests.
+    (root / "network-egress-settings.json").write_text(
+        json.dumps({"mode": "direct", "image_request_retry_count": 0}), encoding="utf-8",
+    )
     (root / "auth-settings.json").write_text(
         json.dumps({"source": "codex"}, indent=2),
         encoding="utf-8",
@@ -405,6 +412,7 @@ def build_fixture_app(root: Path, *, host: str, port: int, auto_start_queue: boo
                 "models": [
                     {"name": "models/gemini-3.1-flash-image"},
                     {"name": "models/gemini-nano-banana-2.1"},
+                    {"name": "models/gemini-nano-banana-3"},
                 ],
             }
         return {
@@ -454,6 +462,11 @@ def build_fixture_app(root: Path, *, host: str, port: int, auto_start_queue: boo
         record(request, payload, status)
         if status == 400:
             return JSONResponse({"error": {"message": "fixture invalid parameters"}}, status_code=400)
+        if model_path.endswith("nano-banana-3:generateContent"):
+            try:
+                return synthetic_response(payload)
+            except (KeyError, ValueError, IndexError):
+                return JSONResponse({"error": {"message": "invalid test payload"}}, status_code=400)
         count = max(1, min(4, int((payload.get("generationConfig") or {}).get("candidateCount") or 1)))
         candidates = []
         for index in range(count):

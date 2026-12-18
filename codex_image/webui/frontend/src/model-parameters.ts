@@ -1,3 +1,5 @@
+import { NANO_BANANA_3, nanoBananaControls, nanoBananaOptionLabel, nanoBananaPromptOptional, validNanoBananaSize } from "./nano-banana";
+import { providerBindingSelectionKey, selectedProviderBinding } from "./provider-selection";
 import { syncGptModelControls } from "./gpt-model-controls";
 import { setCustomSizeModeLayout } from "./output-size-layout";
 import { isGptImageModel } from "./gpt-image-models";
@@ -50,6 +52,7 @@ function gptSizeValid(value: unknown, animation = false): boolean {
 }
 
 export function parameterValueValid(definition: CatalogParameterDefinition, value: unknown): boolean {
+  if (definition.id === "canvas.custom_size") return validNanoBananaSize(value);
   if (definition.id === "canvas.size" && definition.allowed_values.length === 0) {
     return gptSizeValid(value);
   }
@@ -172,10 +175,19 @@ export function migrateParameterValues(
   model: CatalogModel,
   previous: Record<string, unknown>,
 ): ParameterMigrationReport {
+  // Loading or adopting a past task cannot opt a new request into cloud storage.
+  // Explicit continuation sets both values separately on the current draft.
+  if (model.id === NANO_BANANA_3) {
+    const reusable = { ...previous };
+    delete reusable["gemini.store_interaction"];
+    delete reusable["gemini.previous_interaction_id"];
+    return initializeParameterDraft(model, reusable);
+  }
   return initializeParameterDraft(model, previous);
 }
 
 export function parameterAffectsVisibility(model: CatalogModel, parameterId: string): boolean {
+  if (model.id === NANO_BANANA_3 && parameterId === "gemini.task") return true;
   return model.parameters.some((definition) => definition.visible_when.some(
     (condition) => condition.parameter_id === parameterId,
   ));
@@ -199,11 +211,33 @@ export function activeParameterValuesFor(
 
 export function activeParameterValues(model: CatalogModel): Record<string, unknown> {
   const { state } = getLegacyBridge();
-  return activeParameterValuesFor(
+  const values = activeParameterValuesFor(
     model,
     state.mode as GenerationOperation,
     state.parameterDraftsByModel[model.id] || {},
   );
+  return model.id === NANO_BANANA_3 ? currentNanoBananaControls(values).values : values;
+}
+
+function currentNanoBananaControls(values: Record<string, unknown>) {
+  const { state } = getLegacyBridge();
+  const binding = selectedProviderBinding();
+  const currentKey = providerBindingSelectionKey(state.selectedProviderId || "", binding?.id || "");
+  const scoped = currentKey === state.interactionBindingKey ? values
+    : { ...values, "gemini.store_interaction": false, "gemini.previous_interaction_id": "" };
+  return nanoBananaControls(scoped, binding?.protocol_profile || "", Boolean(state.images?.[0]?.maskFile));
+}
+
+export function restoreNanoBananaParameters(values: Record<string, unknown>, providerId: string, bindingId: string): void {
+  const { state, methods } = getLegacyBridge();
+  const model = state.generationCatalog?.models.find(item => item.id === NANO_BANANA_3);
+  if (!model || state.selectedModelId !== model.id) return;
+  const report = migrateParameterValues(model, values);
+  state.parameterDraftsByModel[model.id] = report.values;
+  state.interactionBindingKey = providerBindingSelectionKey(providerId, bindingId);
+  renderCurrentModelParameters();
+  methods.persistModelSelection?.();
+  methods.updateRequestPreview?.();
 }
 
 function fieldShell(definition: CatalogParameterDefinition): HTMLDivElement {
@@ -237,7 +271,16 @@ function commitValue(context: RenderContext, definition: CatalogParameterDefinit
   const currentDefinition = model.parameters.find((item) => item.id === definition.id);
   if (!currentDefinition) return;
   setParameterValue(model.id, currentDefinition.id, value);
-  if (rerender) renderModelParameters(model, { readOnly: false });
+  if (rerender) {
+    const focused = document.activeElement;
+    const restore = focused && context.root.contains(focused);
+    renderModelParameters(model, { readOnly: false });
+    if (restore) {
+      const field = Array.from(context.root.querySelectorAll<HTMLElement>("[data-parameter-id]"))
+        .find(item => item.dataset.parameterId === definition.id);
+      field?.querySelector<HTMLElement>('select, input, button[aria-pressed="true"]')?.focus({ preventScroll: true });
+    }
+  }
 }
 
 function renderSelect(
@@ -252,7 +295,7 @@ function renderSelect(
   definition.allowed_values.forEach((allowed) => {
     const option = document.createElement("option");
     option.value = String(allowed);
-    option.textContent = String(allowed);
+    option.textContent = nanoBananaOptionLabel(definition.id, allowed);
     select.append(option);
   });
   select.value = String(value);
@@ -290,7 +333,8 @@ function renderSegmented(
     const button = document.createElement("button");
     button.type = "button";
     button.className = `radio-btn${allowed === value ? " active" : ""}`;
-    button.textContent = String(allowed);
+    button.textContent = nanoBananaOptionLabel(definition.id, allowed);
+    button.title = button.textContent;
     button.disabled = context.readOnly;
     button.tabIndex = context.readOnly ? -1 : 0;
     button.setAttribute("aria-pressed", allowed === value ? "true" : "false");
@@ -468,11 +512,14 @@ function renderText(
   const handle = () => {
     if (context.readOnly) return;
     if (definition.value_type !== "object") {
-      const message = parameterValueValid(definition, input.value) ? "" : translate("modelParameters.invalidValue");
+      const custom = definition.id === "canvas.custom_size";
+      const next = custom ? input.value.trim().replace(/\s*[X×x]\s*/, "x") : input.value;
+      const message = parameterValueValid(definition, next) ? "" : translate(custom ? "canvas.customSizeHint" : "modelParameters.invalidValue");
+      input.setAttribute("aria-invalid", String(Boolean(message)));
       error.textContent = message;
       error.classList.toggle("hidden", !message);
       setValidationError(interactiveModel(context).id, definition.id, message);
-      if (!message) commitValue(context, definition, input.value);
+      if (!message) commitValue(context, definition, next);
       return;
     }
     let parsed: unknown;
@@ -488,6 +535,10 @@ function renderText(
     setValidationError(interactiveModel(context).id, definition.id, message);
     if (!message) commitValue(context, definition, parsed);
   };
+  if (definition.id === "canvas.custom_size") {
+    input.placeholder = "1024x1024";
+    input.title = translate("canvas.customSizeHint");
+  }
   input.addEventListener("input", handle);
   input.addEventListener("blur", handle);
   field.append(input, error);
@@ -605,6 +656,7 @@ function renderAspectRatioGrid(
   const field = fieldShell(definition);
   const group = document.createElement("div");
   group.className = "radio-group model-aspect-ratio-grid";
+  if (!context.readOnly && context.model.id === NANO_BANANA_3) group.classList.add("nano-banana-ratios");
   group.setAttribute("role", "group");
   group.setAttribute("aria-label", translate(definition.label_key));
   aspectRatioSlots(definition.allowed_values.map(String)).forEach((ratioSlot) => {
@@ -622,7 +674,7 @@ function renderAspectRatioGrid(
       const icon = createAspectRatioIcon(allowed);
       const label = document.createElement("span");
       label.className = "aspect-ratio-label";
-      label.textContent = allowed;
+      label.textContent = nanoBananaOptionLabel(definition.id, allowed);
       if (icon) button.append(icon, label);
       else {
         button.classList.add("aspect-ratio-no-icon");
@@ -677,6 +729,7 @@ export function legacyParameterVisibility(modelId: string, sizeMode: unknown): {
 function parameterTranslations(definition: CatalogParameterDefinition): string[] {
   return [
     translate(definition.label_key),
+    ...definition.allowed_values.map(option => nanoBananaOptionLabel(definition.id, option)),
     ...(definition.object_choices || []).flatMap((choice) => [
       translate(choice.label_key),
       ...choice.label_keys.map((key) => translate(key)),
@@ -823,7 +876,28 @@ export function renderModelParameters(
   els.transparentBackgroundField?.classList.toggle("hidden", !legacyGpt);
   root.classList.toggle("hidden", legacyGpt);
   if (legacyGpt) root.replaceChildren();
-  else renderInteractiveParameterDefinitionsInto(
+  else if (model.id === NANO_BANANA_3) {
+    const controls = currentNanoBananaControls(state.parameterDraftsByModel[model.id] || {});
+    const filtered = { ...model, parameters: controls.definitions(model.parameters) };
+    renderInteractiveParameterDefinitionsInto(root, filtered, controls.values, state.mode);
+    const custom = root.querySelector<HTMLInputElement>('[data-parameter-id="canvas.custom_size"] input');
+    if (custom?.getAttribute("aria-invalid") !== "true") setValidationError(model.id, "canvas.custom_size", "");
+    if (nanoBananaPromptOptional(controls.task)) {
+      const fieldError = document.getElementById("promptValidationError");
+      if (fieldError) fieldError.hidden = true;
+      els.promptEditor?.removeAttribute("aria-invalid");
+      if (els.promptEditor?.getAttribute("aria-describedby") === "promptValidationError") {
+        els.promptEditor.removeAttribute("aria-describedby");
+      }
+      const hint = document.createElement("p");
+      hint.className = "model-parameter-notice full-width";
+      hint.textContent = translate(controls.task === "upscale" ? "gemini.upscaleHint" : "gemini.referenceHint");
+      if (controls.task === "upscale" && controls.values["canvas.resolution"] === "8K") {
+        hint.textContent += " " + translate("gemini.upscale8K");
+      }
+      root.querySelector('[data-parameter-id="gemini.task"]')?.after(hint);
+    }
+  } else renderInteractiveParameterDefinitionsInto(
     root,
     model,
     state.parameterDraftsByModel[model.id] || {},
@@ -836,9 +910,19 @@ export function setParameterValue(modelId: string, parameterId: string, value: u
   const model = state.generationCatalog?.models.find((item) => item.id === modelId);
   const definition = model?.parameters.find((item) => item.id === parameterId);
   if (!model || !definition || !modelParameterValueValid(model, definition, value, state.parameterDraftsByModel[modelId] || {})) return;
+  if (parameterId === "gemini.store_interaction" || parameterId === "gemini.previous_interaction_id") {
+    const key = providerBindingSelectionKey(state.selectedProviderId || "", selectedProviderBinding()?.id || "");
+    if (state.interactionBindingKey !== key) {
+      state.parameterDraftsByModel[modelId] = {
+        ...state.parameterDraftsByModel[modelId], "gemini.store_interaction": false, "gemini.previous_interaction_id": "",
+      };
+    }
+    state.interactionBindingKey = key;
+  }
   state.parameterDraftsByModel[modelId] = {
     ...(state.parameterDraftsByModel[modelId] || {}),
     [parameterId]: cloneValue(value),
+    ...(parameterId === "gemini.store_interaction" && !value ? { "gemini.previous_interaction_id": "" } : {}),
   };
   if (definition.scope === "application") {
     state.generationCatalog?.models.forEach((item) => {

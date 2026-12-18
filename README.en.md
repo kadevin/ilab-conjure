@@ -50,7 +50,9 @@ Click the color dot beside the top-bar light/dark switch to choose a skin, prima
 <details>
 <summary>Models and channels</summary>
 
-GPT Image supports Image 2 and the 2.5/2.6 Flare and Sunburst models with separate remote model bindings. Existing bindings do not upgrade automatically; Codex channels remain on Image 2. Gemini includes Nano Banana Pro, 2.1, 2, and 2 Lite; 2.1 supports 1K/2K/4K, up to 14 reference images, and Google Search.
+GPT Image supports Image 2 and the 2.5/2.6 Flare and Sunburst models with separate remote model bindings. Existing bindings do not upgrade automatically; Codex channels remain on Image 2. Gemini includes Nano Banana 3, Pro, 2.1, 2, and 2 Lite. Version 2.1 supports 1K/2K/4K, up to 14 reference images, and Google Search.
+
+Native Nano Banana 3 bindings support transparency, masks, layered artwork, SVG, and upscaling up to 8K. From a source checkout, run `.venv/bin/python scripts/check-nano-banana-3.py` for synthetic offline checks without an API key. See the [setup and offline demo guide in Chinese](docs/nano-banana-3.md).
 
 Responses channels offer a main model, defaulting to `gpt-6-luna`, with `gpt-6.2-sol`, `gpt-6.2-astra`, and `gpt-6.1-terra` among the choices when supported by the provider. Saved choices are preserved; switch older `gpt-5.4-mini` selections manually. Direct Image channels do not use a main model. Fetching a provider's model list only helps fill the form; it neither saves settings nor verifies image generation support.
 

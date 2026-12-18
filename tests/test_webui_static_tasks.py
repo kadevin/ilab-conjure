@@ -1987,6 +1987,7 @@ console.log(JSON.stringify({{
                 self._extract_javascript_function(output_source, "updateRangeProgress"),
                 self._extract_javascript_function(output_source, "updateQuantity"),
                 self._extract_javascript_function(output_source, "syncRadioButtons"),
+                'const NANO_BANANA_3 = "nano-banana-3";',
                 self._extract_javascript_function(script, "applyTaskOutputParams"),
                 self._extract_javascript_function(script, "applyTaskToForm"),
                 """
@@ -2053,6 +2054,7 @@ console.log(JSON.stringify({{
                 self._extract_javascript_function(output_source, "updateRangeProgress"),
                 self._extract_javascript_function(output_source, "updateQuantity"),
                 self._extract_javascript_function(output_source, "syncRadioButtons"),
+                'const NANO_BANANA_3 = "nano-banana-3";',
                 self._extract_javascript_function(script, "applyTaskOutputParams"),
                 self._extract_javascript_function(script, "applyTaskToForm"),
                 """

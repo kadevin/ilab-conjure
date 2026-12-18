@@ -74,6 +74,17 @@
   flex-wrap: nowrap;
 }
 
+.model-parameter-field:is([data-parameter-id="gemini.background"], [data-parameter-id="gemini.thinking"]) .radio-btn {
+  padding-inline: 4px;
+  overflow-wrap: anywhere;
+}
+
+@container output-settings (max-width: 660px) {
+  .model-parameter-field:is([data-parameter-id="gemini.background"], [data-parameter-id="gemini.thinking"]):not(:lang(zh), :lang(ja), :lang(ko)) {
+    grid-column: 1 / -1;
+  }
+}
+
 .model-parameter-boolean-segmented {
   width: 100%;
 }
@@ -236,6 +247,31 @@
   gap: 4px;
   min-width: 0;
   padding: 3px;
+}
+
+/* Seven paired ratios and one automatic option. Keep the last column with
+   its neighbours instead of stretching Auto into an otherwise empty row. */
+.model-aspect-ratio-grid.nano-banana-ratios {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.nano-banana-ratios .aspect-ratio-slot > .radio-btn {
+  padding-inline: 2px;
+}
+
+@container output-settings (max-width: 463px) {
+  .model-aspect-ratio-grid.nano-banana-ratios {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container output-settings (max-width: 390px) {
+  .model-aspect-ratio-grid.nano-banana-ratios {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .nano-banana-ratios .aspect-ratio-slot { display: contents; }
+  .nano-banana-ratios .aspect-ratio-slot > .radio-btn:only-child { grid-row: auto; }
 }
 
 .aspect-ratio-slot {
@@ -634,6 +670,11 @@
 .output-settings-resolution-visual {
   font-variant-numeric: tabular-nums;
   text-transform: none;
+}
+
+.output-settings-resolution-visual.custom-resolution {
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .output-settings-card-meta {

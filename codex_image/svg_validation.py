@@ -1,11 +1,13 @@
 """Validate generated SVG as a bounded, self-contained static image."""
 from __future__ import annotations
 
+import base64
+import binascii
 import math
 import re
 from xml.etree import ElementTree  # nosec B405 — DTD/entities rejected before parsing
 
-from codex_image.raster_validation import MAX_RASTER_BYTES, RasterInspection
+from codex_image.raster_validation import MAX_RASTER_BYTES, MAX_RASTER_PIXELS, RasterInspection, inspect_raster_image
 
 
 _ELEMENTS = frozenset({
@@ -23,7 +25,21 @@ _NAMESPACE = "http://www.w3.org/2000/svg"
 _XLINK = "http://www.w3.org/1999/xlink"
 
 
-def inspect_static_svg(data: bytes) -> RasterInspection:
+def _embedded_pixels(value: str, remaining: int) -> int:
+    header, _, encoded = value.partition(",")
+    if header not in {"data:image/png;base64", "data:image/jpeg;base64", "data:image/webp;base64"}:
+        raise ValueError("SVG image must be an embedded PNG, JPEG or WebP")
+    try:
+        raster = base64.b64decode(encoded, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError("Invalid SVG image data") from exc
+    inspection = inspect_raster_image(raster, max_frames=1, max_pixels=min(remaining, 16 * 1024 * 1024))
+    if inspection.mime_type != header[5:-7]:
+        raise ValueError("SVG embedded image MIME mismatch")
+    return inspection.width * inspection.height
+
+
+def inspect_static_svg(data: bytes, *, allow_embedded_raster: bool = False) -> RasterInspection:
     if not data or len(data) > MAX_RASTER_BYTES:
         raise ValueError("SVG exceeds the byte limit")
     source = data.decode("utf-8-sig")
@@ -37,13 +53,20 @@ def inspect_static_svg(data: bytes) -> RasterInspection:
         raise ValueError("Expected an SVG document")
     stack = [(root, 0)]
     count = 0
+    images = 0
+    remaining = MAX_RASTER_PIXELS
     while stack:
         element, depth = stack.pop()
         count += 1
         if count > 100_000 or depth > 64:
             raise ValueError("SVG exceeds the structural limit")
         name = element.tag.removeprefix(f"{{{_NAMESPACE}}}")
-        if name not in _ELEMENTS:
+        embedded = allow_embedded_raster and element.tag == f"{{{_NAMESPACE}}}image"
+        if embedded:
+            images += 1
+            if images > 32 or sum(k in element.attrib for k in ("href", f"{{{_XLINK}}}href")) != 1:
+                raise ValueError("Invalid SVG image reference count")
+        elif name not in _ELEMENTS:
             raise ValueError("SVG contains unsupported active or embedded content")
         if name == "style":
             _validate_css(element.text or "")
@@ -53,6 +76,9 @@ def inspect_static_svg(data: bytes) -> RasterInspection:
             local = key.removeprefix(f"{{{_XLINK}}}")
             if local.lower().startswith("on") or local in {"base", "src"} or "}" in local:
                 raise ValueError("SVG contains an unsafe attribute")
+            if embedded and local == "href":
+                remaining -= _embedded_pixels(value, remaining)
+                continue
             if local == "href" and not re.fullmatch(r"#[\w.:-]+", value.strip()):
                 raise ValueError("SVG references must stay inside the image")
             _validate_css(value)

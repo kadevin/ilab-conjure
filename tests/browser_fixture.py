@@ -32,6 +32,7 @@ STATIC = ROOT / "codex_image/webui/static"
 BROWSER_SUITES = {
     "appearance": "appearance.browser",
     "image26": "image26.browser",
+    "nano-banana-3": "nano_banana_controls.browser",
     "svg-reference": "svg_reference.browser",
     "history": "history_page.browser",
     "image-mentions": "image_mentions.browser",

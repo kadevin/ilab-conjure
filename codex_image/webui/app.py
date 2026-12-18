@@ -801,7 +801,8 @@ def _slim_request_payload(
 def _redact_request_data(value: Any, *, key: str | None = None) -> Any:
     if isinstance(value, dict):
         return {
-            str(item_key): _redact_request_data(item_value, key=str(item_key))
+            str(item_key): "<redacted>" if item_key == "data" and value.get("type") == "image"
+            else _redact_request_data(item_value, key=str(item_key))
             for item_key, item_value in value.items()
         }
     if isinstance(value, list):

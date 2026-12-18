@@ -115,6 +115,17 @@
 
   // codex_image/webui/frontend/src/i18n/en.ts
   var EN_DICTIONARY = {
+    "artwork.process": "Image tools",
+    "artwork.cutout": "Cut out",
+    "artwork.continue": "Continue chat",
+    "artwork.draftHint": "Start a draft with this image. Nothing is sent until you generate.",
+    "artwork.cutoutPrompt": "Keep the subject and its details intact. Remove the background and return a transparent image.",
+    "artwork.svgPrompt": "Preserve the original layout in separate layers and keep the text editable.",
+    "artwork.extras": "Extra images",
+    "artwork.reset": "Reset layers",
+    "artwork.noSvg": "No usable SVG returned",
+    "artwork.noPreview": "PNG preview missing",
+    "artwork.incomplete": "Some files or layers are incomplete",
     "appearance.open": "Customize colors",
     "appearance.skin": "Color theme",
     "appearance.default": "Original",
@@ -1379,6 +1390,10 @@
     "apiSettings.save": "Save API settings",
     "apiSettings.loadFailed": "Failed to load API settings",
     "apiSettings.savedKeyPlaceholder": "API key is saved on the backend. Enter a new key to replace it.",
+    "gemini.storeInteraction": "Let Google store inputs and results for follow-ups",
+    "gemini.previousInteractionId": "Previous interaction ID (optional)",
+    "apiSettings.vertexHint": "Use a separate Vertex AI provider. Replace PROJECT_ID with your project ID. Enter a short-lived OAuth access token in API Key and replace it when it expires.",
+    "apiSettings.interactionsHint": "Use a Gemini API key. Only the official Google endpoint is supported \xB7 https://generativelanguage.googleapis.com/v1beta",
     "apiSettings.apiKeyRequired": "Enter an API key before saving this provider.",
     "apiSettings.originChangeTitle": "\u26A0\uFE0F Base URL origin changed",
     "apiSettings.originChangeMessage": "Keeping the existing key will send it to the new address. A mistyped address could expose the key.",
@@ -1535,6 +1550,30 @@
     "modelSelection.catalogUnavailable": "Model catalog is unavailable",
     "output.background": "Background",
     "canvas.aspectRatio": "Aspect ratio",
+    "gemini.task": "Task",
+    "gemini.task.standard": "Standard",
+    "gemini.task.layers": "Separate layers",
+    "gemini.task.upscale": "Upscale",
+    "gemini.task.depth": "Depth map",
+    "gemini.task.normals": "Normal map",
+    "gemini.task.segmentation": "Segmentation mask",
+    "gemini.thinking": "Thinking",
+    "gemini.minimal": "Minimal",
+    "gemini.background.transparent": "Transparent",
+    "gemini.background.opaque": "Opaque",
+    "canvas.customSize": "Width \xD7 height (px)",
+    "gemini.upscaleHint": "Add one image. Upscaling does not send your prompt.",
+    "gemini.referenceHint": "Add a reference image. The prompt is optional.",
+    "imageEditor.mask": "Mask",
+    "imageEditor.saveMask": "Save mask",
+    "imageEditor.clearMask": "Clear mask",
+    "imageEditor.maskHint": "Paint the area to edit. The rest stays unchanged.",
+    "imageEditor.replacesMask": "Saving image changes removes the mask.",
+    "imageEditor.maskOpaque": "Choose a source image with no transparent pixels.",
+    "imageEditor.maskMissing": "The original mask is missing. To edit this image, add it again and draw a new mask.",
+    "imageEditor.maskUnsupported": "Use a supported task with a mask on the first image, or clear the mask.",
+    "gemini.upscale8K": "8K needs more than 2,097,152 pixels or a side of at least 4096 px.",
+    "canvas.customSizeHint": "1024x1024 \xB7 262144\u20134194304 px \xB7 \u2264 8\u22361",
     "canvas.resolution": "Resolution",
     "gemini.googleSearch": "Google Search",
     "gemini.googleImageSearch": "Google Image Search",
@@ -1564,6 +1603,17 @@
 
   // codex_image/webui/frontend/src/i18n/de.ts
   var DE_DICTIONARY = {
+    "artwork.process": "Bildwerkzeuge",
+    "artwork.cutout": "Freistellen",
+    "artwork.continue": "Chat fortsetzen",
+    "artwork.draftHint": "Erstellt einen Entwurf mit diesem Bild. Versand erst bei der Generierung.",
+    "artwork.cutoutPrompt": "Erhalte das Motiv mit allen Details und entferne den Hintergrund. Gib ein transparentes Bild aus.",
+    "artwork.svgPrompt": "Trenne die Ebenen im urspr\xFCnglichen Layout und erhalte die Bearbeitbarkeit des Textes.",
+    "artwork.extras": "Weitere Bilder",
+    "artwork.reset": "Ebenen zur\xFCcksetzen",
+    "artwork.noSvg": "Keine g\xFCltige SVG-Datei",
+    "artwork.noPreview": "PNG-Vorschau fehlt",
+    "artwork.incomplete": "Dateien oder Ebenen sind unvollst\xE4ndig",
     "appearance.open": "Farben anpassen",
     "appearance.skin": "Farbschema",
     "appearance.default": "Original",
@@ -2666,6 +2716,10 @@
     "apiSettings.save": "Speichern Sie die API-Einstellungen",
     "apiSettings.loadFailed": "Die Einstellungen f\xFCr API konnten nicht geladen werden",
     "apiSettings.savedKeyPlaceholder": "Der Schl\xFCssel API wird im Backend gespeichert. Geben Sie einen neuen Schl\xFCssel ein, um ihn zu ersetzen.",
+    "gemini.storeInteraction": "Eingaben und Ergebnisse f\xFCr R\xFCckfragen bei Google speichern",
+    "gemini.previousInteractionId": "Vorherige Interaktions-ID (optional)",
+    "apiSettings.vertexHint": "Eigenen Vertex AI-Anbieter anlegen und PROJECT_ID durch die Projekt-ID ersetzen. Kurzlebiges OAuth-Zugriffstoken unter API Key eintragen und nach Ablauf erneuern.",
+    "apiSettings.interactionsHint": "Gemini-API-Schl\xFCssel verwenden. Nur der offizielle Google-Endpunkt wird unterst\xFCtzt \xB7 https://generativelanguage.googleapis.com/v1beta",
     "apiSettings.apiKeyRequired": "Geben Sie vor dem Speichern des Anbieters einen API-Key ein.",
     "apiSettings.originChangeTitle": "\u26A0\uFE0F Base-URL-Ursprung ge\xE4ndert",
     "apiSettings.originChangeMessage": "Wenn Sie den vorhandenen Key behalten, wird er an die neue Adresse gesendet. Eine falsche Adresse k\xF6nnte den Key offenlegen.",
@@ -2821,6 +2875,30 @@
     "modelSelection.catalogUnavailable": "Der Modellkatalog ist nicht verf\xFCgbar",
     "output.background": "Hintergrund",
     "canvas.aspectRatio": "Seitenverh\xE4ltnis",
+    "gemini.task": "Aufgabe",
+    "gemini.task.standard": "Standard",
+    "gemini.task.layers": "Ebenen trennen",
+    "gemini.task.upscale": "Vergr\xF6\xDFern",
+    "gemini.task.depth": "Tiefenkarte",
+    "gemini.task.normals": "Normalenkarte",
+    "gemini.task.segmentation": "Segmentierungsmaske",
+    "gemini.thinking": "Denktiefe",
+    "gemini.minimal": "Minimal",
+    "gemini.background.transparent": "Transparent",
+    "gemini.background.opaque": "Deckend",
+    "canvas.customSize": "Breite \xD7 H\xF6he (px)",
+    "gemini.upscaleHint": "F\xFCge ein Bild hinzu. Beim Vergr\xF6\xDFern wird kein Prompt gesendet.",
+    "gemini.referenceHint": "F\xFCge ein Referenzbild hinzu. Der Prompt ist optional.",
+    "imageEditor.mask": "Maske",
+    "imageEditor.saveMask": "Maske speichern",
+    "imageEditor.clearMask": "Maske leeren",
+    "imageEditor.maskHint": "\xDCbermale den zu \xE4ndernden Bereich. Der Rest bleibt erhalten.",
+    "imageEditor.replacesMask": "Beim Speichern der Bild\xE4nderungen wird die Maske entfernt.",
+    "imageEditor.maskOpaque": "W\xE4hle ein Bild ohne transparente Pixel.",
+    "imageEditor.maskMissing": "Die urspr\xFCngliche Maske fehlt. F\xFCge das Bild erneut hinzu und zeichne eine neue Maske.",
+    "imageEditor.maskUnsupported": "W\xE4hle eine Aufgabe mit Maskenunterst\xFCtzung f\xFCr das erste Bild oder l\xF6sche die Maske.",
+    "gemini.upscale8K": "8K erfordert mehr als 2.097.152 Pixel oder eine Seitenl\xE4nge von mindestens 4096 px.",
+    "canvas.customSizeHint": "1024x1024 \xB7 262144\u20134194304 px \xB7 \u2264 8\u22361",
     "canvas.resolution": "Aufl\xF6sung",
     "gemini.googleSearch": "Google-Suche",
     "gemini.googleImageSearch": "Google-Bildersuche",
@@ -3013,6 +3091,17 @@
 
   // codex_image/webui/frontend/src/i18n/es.ts
   var ES_DICTIONARY = {
+    "artwork.process": "Herramientas",
+    "artwork.cutout": "Quitar fondo",
+    "artwork.continue": "Continuar chat",
+    "artwork.draftHint": "Crea un borrador con esta imagen. Solo se enviar\xE1 al generar.",
+    "artwork.cutoutPrompt": "Conserva el sujeto y sus detalles. Elimina el fondo y devuelve una imagen con transparencia.",
+    "artwork.svgPrompt": "Separa las capas respetando la composici\xF3n original y mant\xE9n el texto editable.",
+    "artwork.extras": "Im\xE1genes extra",
+    "artwork.reset": "Restaurar capas",
+    "artwork.noSvg": "No se recibi\xF3 un SVG v\xE1lido",
+    "artwork.noPreview": "Falta la vista previa PNG",
+    "artwork.incomplete": "Faltan archivos o capas",
     "appearance.open": "Personalizar colores",
     "appearance.skin": "Tema de colores",
     "appearance.default": "Original",
@@ -4115,6 +4204,10 @@
     "apiSettings.save": "Guardar la configuraci\xF3n de API",
     "apiSettings.loadFailed": "No se pudo cargar la configuraci\xF3n API",
     "apiSettings.savedKeyPlaceholder": "La clave API se guarda en el backend. Ingrese una nueva clave para reemplazarla.",
+    "gemini.storeInteraction": "Guardar entradas y resultados en Google para continuar",
+    "gemini.previousInteractionId": "ID de interacci\xF3n anterior (opcional)",
+    "apiSettings.vertexHint": "Usa un proveedor exclusivo para Vertex AI. Sustituye PROJECT_ID por el ID del proyecto. Introduce un token de acceso OAuth temporal en API Key y renu\xE9valo al caducar.",
+    "apiSettings.interactionsHint": "Usa una clave de API de Gemini. Solo se admite la direcci\xF3n oficial de Google \xB7 https://generativelanguage.googleapis.com/v1beta",
     "apiSettings.apiKeyRequired": "Introduce una API Key antes de guardar este proveedor.",
     "apiSettings.originChangeTitle": "\u26A0\uFE0F Cambi\xF3 el origen de la Base URL",
     "apiSettings.originChangeMessage": "Conservar la clave actual har\xE1 que se env\xEDe a la nueva direcci\xF3n. Una direcci\xF3n incorrecta podr\xEDa exponerla.",
@@ -4270,6 +4363,30 @@
     "modelSelection.catalogUnavailable": "El cat\xE1logo de modelos no est\xE1 disponible",
     "output.background": "Fondo",
     "canvas.aspectRatio": "Relaci\xF3n de aspecto",
+    "gemini.task": "Tarea",
+    "gemini.task.standard": "Est\xE1ndar",
+    "gemini.task.layers": "Separar capas",
+    "gemini.task.upscale": "Ampliar",
+    "gemini.task.depth": "Mapa de profundidad",
+    "gemini.task.normals": "Mapa de normales",
+    "gemini.task.segmentation": "M\xE1scara de segmentaci\xF3n",
+    "gemini.thinking": "Razonamiento",
+    "gemini.minimal": "M\xEDnimo",
+    "gemini.background.transparent": "Transparente",
+    "gemini.background.opaque": "Opaco",
+    "canvas.customSize": "Ancho \xD7 alto (px)",
+    "gemini.upscaleHint": "A\xF1ade una imagen. Al ampliar no se enviar\xE1 el texto.",
+    "gemini.referenceHint": "A\xF1ade una imagen de referencia. El texto es opcional.",
+    "imageEditor.mask": "M\xE1scara",
+    "imageEditor.saveMask": "Guardar m\xE1scara",
+    "imageEditor.clearMask": "Borrar m\xE1scara",
+    "imageEditor.maskHint": "Pinta la zona que quieras editar. El resto se conserva.",
+    "imageEditor.replacesMask": "Guardar los cambios de imagen eliminar\xE1 la m\xE1scara.",
+    "imageEditor.maskOpaque": "Elige una imagen sin p\xEDxeles transparentes.",
+    "imageEditor.maskMissing": "Falta la m\xE1scara original. Vuelve a a\xF1adir la imagen y dibuja una m\xE1scara nueva.",
+    "imageEditor.maskUnsupported": "Elige una tarea compatible con la m\xE1scara en la primera imagen o b\xF3rrala.",
+    "gemini.upscale8K": "Para 8K se necesitan m\xE1s de 2.097.152 p\xEDxeles o un lado de al menos 4096 px.",
+    "canvas.customSizeHint": "1024x1024 \xB7 262144\u20134194304 px \xB7 \u2264 8\u22361",
     "canvas.resolution": "Resoluci\xF3n",
     "gemini.googleSearch": "B\xFAsqueda de Google",
     "gemini.googleImageSearch": "B\xFAsqueda de im\xE1genes de Google",
@@ -4462,6 +4579,17 @@
 
   // codex_image/webui/frontend/src/i18n/fr.ts
   var FR_DICTIONARY = {
+    "artwork.process": "Outils d\u2019image",
+    "artwork.cutout": "D\xE9tourer",
+    "artwork.continue": "Continuer le chat",
+    "artwork.draftHint": "Cr\xE9ez un brouillon avec cette image. L\u2019envoi a lieu \xE0 la g\xE9n\xE9ration.",
+    "artwork.cutoutPrompt": "Pr\xE9serve le sujet et ses d\xE9tails. Supprime le fond et renvoie une image transparente.",
+    "artwork.svgPrompt": "Conserve la mise en page d\u2019origine sur des calques s\xE9par\xE9s et laisse le texte modifiable.",
+    "artwork.extras": "Images en plus",
+    "artwork.reset": "R\xE9tablir les calques",
+    "artwork.noSvg": "Aucun SVG valide re\xE7u",
+    "artwork.noPreview": "Aper\xE7u PNG manquant",
+    "artwork.incomplete": "Fichiers ou calques incomplets",
     "appearance.open": "Personnaliser les couleurs",
     "appearance.skin": "Th\xE8me de couleurs",
     "appearance.default": "Original",
@@ -5564,6 +5692,10 @@
     "apiSettings.save": "Enregistrer les param\xE8tres API",
     "apiSettings.loadFailed": "\xC9chec du chargement des param\xE8tres API",
     "apiSettings.savedKeyPlaceholder": "La cl\xE9 API est enregistr\xE9e sur le backend. Entrez une nouvelle cl\xE9 pour la remplacer.",
+    "gemini.storeInteraction": "Autoriser Google \xE0 conserver les entr\xE9es et r\xE9sultats pour la suite",
+    "gemini.previousInteractionId": "ID d\u2019interaction pr\xE9c\xE9dent (facultatif)",
+    "apiSettings.vertexHint": "Cr\xE9ez un fournisseur d\xE9di\xE9 \xE0 Vertex AI. Remplacez PROJECT_ID par votre ID de projet. Saisissez un jeton d\u2019acc\xE8s OAuth temporaire dans API Key et renouvelez-le \xE0 expiration.",
+    "apiSettings.interactionsHint": "Utilisez une cl\xE9 API Gemini. Seule l\u2019adresse officielle de Google est prise en charge \xB7 https://generativelanguage.googleapis.com/v1beta",
     "apiSettings.apiKeyRequired": "Saisissez une cl\xE9 API avant d\u2019enregistrer ce fournisseur.",
     "apiSettings.originChangeTitle": "\u26A0\uFE0F Origine de la Base URL modifi\xE9e",
     "apiSettings.originChangeMessage": "Conserver la cl\xE9 actuelle l\u2019enverra \xE0 la nouvelle adresse. Une adresse erron\xE9e pourrait exposer la cl\xE9.",
@@ -5719,6 +5851,30 @@
     "modelSelection.catalogUnavailable": "Le catalogue de mod\xE8les n\u2019est pas disponible",
     "output.background": "Arri\xE8re-plan",
     "canvas.aspectRatio": "Format d\u2019image",
+    "gemini.task": "T\xE2che",
+    "gemini.task.standard": "Standard",
+    "gemini.task.layers": "S\xE9parer les calques",
+    "gemini.task.upscale": "Agrandir",
+    "gemini.task.depth": "Carte de profondeur",
+    "gemini.task.normals": "Carte de normales",
+    "gemini.task.segmentation": "Masque de segmentation",
+    "gemini.thinking": "R\xE9flexion",
+    "gemini.minimal": "Minimale",
+    "gemini.background.transparent": "Transparent",
+    "gemini.background.opaque": "Opaque",
+    "canvas.customSize": "Largeur \xD7 hauteur (px)",
+    "gemini.upscaleHint": "Ajoutez une image. L\u2019agrandissement n\u2019envoie pas le prompt.",
+    "gemini.referenceHint": "Ajoutez une image de r\xE9f\xE9rence. Le prompt est facultatif.",
+    "imageEditor.mask": "Masque",
+    "imageEditor.saveMask": "Enregistrer le masque",
+    "imageEditor.clearMask": "Effacer le masque",
+    "imageEditor.maskHint": "Peignez la zone \xE0 modifier. Le reste sera pr\xE9serv\xE9.",
+    "imageEditor.replacesMask": "Enregistrer les modifications de l\u2019image supprimera le masque.",
+    "imageEditor.maskOpaque": "Choisissez une image sans pixels transparents.",
+    "imageEditor.maskMissing": "Le masque d\u2019origine est introuvable. Ajoutez \xE0 nouveau l\u2019image et dessinez un nouveau masque.",
+    "imageEditor.maskUnsupported": "Utilisez une t\xE2che compatible avec le masque de la premi\xE8re image ou effacez-le.",
+    "gemini.upscale8K": "La 8K exige plus de 2 097 152 pixels ou un c\xF4t\xE9 d\u2019au moins 4096 px.",
+    "canvas.customSizeHint": "1024x1024 \xB7 262144\u20134194304 px \xB7 \u2264 8\u22361",
     "canvas.resolution": "R\xE9solution",
     "gemini.googleSearch": "Recherche Google",
     "gemini.googleImageSearch": "Recherche d\u2019images Google",
@@ -5911,6 +6067,17 @@
 
   // codex_image/webui/frontend/src/i18n/ja.ts
   var JA_DICTIONARY = {
+    "artwork.process": "\u753B\u50CF\u30C4\u30FC\u30EB",
+    "artwork.cutout": "\u80CC\u666F\u3092\u524A\u9664",
+    "artwork.continue": "\u4F1A\u8A71\u3092\u7D9A\u3051\u308B",
+    "artwork.draftHint": "\u3053\u306E\u753B\u50CF\u3067\u4E0B\u66F8\u304D\u3092\u4F5C\u6210\u3057\u307E\u3059\u3002\u751F\u6210\u3059\u308B\u307E\u3067\u9001\u4FE1\u3055\u308C\u307E\u305B\u3093\u3002",
+    "artwork.cutoutPrompt": "\u88AB\u5199\u4F53\u306E\u5916\u89B3\u3068\u7D30\u90E8\u3092\u4FDD\u3061\u3001\u80CC\u666F\u3092\u524A\u9664\u3057\u3066\u900F\u660E\u306A\u753B\u50CF\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+    "artwork.svgPrompt": "\u5143\u306E\u914D\u7F6E\u3092\u4FDD\u3063\u305F\u307E\u307E\u30EC\u30A4\u30E4\u30FC\u306B\u5206\u5272\u3057\u3001\u30C6\u30AD\u30B9\u30C8\u3092\u7DE8\u96C6\u53EF\u80FD\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+    "artwork.extras": "\u8FFD\u52A0\u753B\u50CF",
+    "artwork.reset": "\u30EC\u30A4\u30E4\u30FC\u3092\u30EA\u30BB\u30C3\u30C8",
+    "artwork.noSvg": "\u6709\u52B9\u306A SVG \u304C\u3042\u308A\u307E\u305B\u3093",
+    "artwork.noPreview": "PNG \u30D7\u30EC\u30D3\u30E5\u30FC\u304C\u3042\u308A\u307E\u305B\u3093",
+    "artwork.incomplete": "\u4E00\u90E8\u306E\u30D5\u30A1\u30A4\u30EB\u307E\u305F\u306F\u30EC\u30A4\u30E4\u30FC\u304C\u4E0D\u5B8C\u5168\u3067\u3059",
     "appearance.open": "\u914D\u8272\u3092\u8ABF\u6574",
     "appearance.skin": "\u914D\u8272",
     "appearance.default": "\u6A19\u6E96",
@@ -7013,6 +7180,10 @@
     "apiSettings.save": "API\u8A2D\u5B9A\u3092\u4FDD\u5B58",
     "apiSettings.loadFailed": "API\u8A2D\u5B9A\u306E\u30ED\u30FC\u30C9\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
     "apiSettings.savedKeyPlaceholder": "API Key\u306F\u30D0\u30C3\u30AF\u30A8\u30F3\u30C9\u306B\u4FDD\u5B58\u3055\u308C\u307E\u3059\u3002\u65B0\u3057\u3044\u30AD\u30FC\u3092\u5165\u529B\u3057\u3066\u7F6E\u304D\u63DB\u3048\u307E\u3059\u3002",
+    "gemini.storeInteraction": "\u7D9A\u304D\u306E\u305F\u3081\u306B\u5165\u529B\u3068\u7D50\u679C\u3092 Google \u306B\u4FDD\u5B58",
+    "gemini.previousInteractionId": "\u524D\u56DE\u306E\u30A4\u30F3\u30BF\u30E9\u30AF\u30B7\u30E7\u30F3 ID\uFF08\u4EFB\u610F\uFF09",
+    "apiSettings.vertexHint": "Vertex AI \u5C02\u7528\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3092\u4F5C\u6210\u3057\u3001PROJECT_ID \u3092\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8 ID \u306B\u7F6E\u63DB\u3057\u3066\u304F\u3060\u3055\u3044\u3002API Key \u6B04\u306B\u77ED\u671F OAuth \u30A2\u30AF\u30BB\u30B9\u30C8\u30FC\u30AF\u30F3\u3092\u5165\u529B\u3057\u3001\u671F\u9650\u5207\u308C\u6642\u306B\u624B\u52D5\u3067\u66F4\u65B0\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+    "apiSettings.interactionsHint": "Gemini API \u30AD\u30FC\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044\u3002Google \u516C\u5F0F\u30A8\u30F3\u30C9\u30DD\u30A4\u30F3\u30C8\u306E\u307F\u5BFE\u5FDC \xB7 https://generativelanguage.googleapis.com/v1beta",
     "apiSettings.apiKeyRequired": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3092\u4FDD\u5B58\u3059\u308B\u524D\u306B API Key \u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
     "apiSettings.originChangeTitle": "\u26A0\uFE0F Base URL \u306E\u30AA\u30EA\u30B8\u30F3\u304C\u5909\u66F4\u3055\u308C\u307E\u3057\u305F",
     "apiSettings.originChangeMessage": "\u65E2\u5B58\u306E Key \u3092\u4FDD\u6301\u3059\u308B\u3068\u3001\u65B0\u3057\u3044\u30A2\u30C9\u30EC\u30B9\u3078\u9001\u4FE1\u3055\u308C\u307E\u3059\u3002\u5165\u529B\u30DF\u30B9\u304C\u3042\u308B\u3068 Key \u304C\u6F0F\u3048\u3044\u3059\u308B\u53EF\u80FD\u6027\u304C\u3042\u308A\u307E\u3059\u3002",
@@ -7168,6 +7339,30 @@
     "modelSelection.catalogUnavailable": "\u30E2\u30C7\u30EB\u30AB\u30BF\u30ED\u30B0\u3092\u5229\u7528\u3067\u304D\u307E\u305B\u3093",
     "output.background": "\u80CC\u666F",
     "canvas.aspectRatio": "\u30A2\u30B9\u30DA\u30AF\u30C8\u6BD4",
+    "gemini.task": "\u30BF\u30B9\u30AF",
+    "gemini.task.standard": "\u6A19\u6E96",
+    "gemini.task.layers": "\u30EC\u30A4\u30E4\u30FC\u5206\u96E2",
+    "gemini.task.upscale": "\u62E1\u5927",
+    "gemini.task.depth": "\u6DF1\u5EA6\u30DE\u30C3\u30D7",
+    "gemini.task.normals": "\u6CD5\u7DDA\u30DE\u30C3\u30D7",
+    "gemini.task.segmentation": "\u9818\u57DF\u5206\u5272\u30DE\u30B9\u30AF",
+    "gemini.thinking": "\u601D\u8003\u30EC\u30D9\u30EB",
+    "gemini.minimal": "\u6700\u5C0F",
+    "gemini.background.transparent": "\u900F\u660E",
+    "gemini.background.opaque": "\u4E0D\u900F\u660E",
+    "canvas.customSize": "\u5E45 \xD7 \u9AD8\u3055\uFF08px\uFF09",
+    "gemini.upscaleHint": "\u753B\u50CF\u30921\u679A\u8FFD\u52A0\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u62E1\u5927\u6642\u306F\u30D7\u30ED\u30F3\u30D7\u30C8\u3092\u9001\u4FE1\u3057\u307E\u305B\u3093\u3002",
+    "gemini.referenceHint": "\u53C2\u7167\u753B\u50CF\u3092\u8FFD\u52A0\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30D7\u30ED\u30F3\u30D7\u30C8\u306F\u4EFB\u610F\u3067\u3059\u3002",
+    "imageEditor.mask": "\u30DE\u30B9\u30AF",
+    "imageEditor.saveMask": "\u30DE\u30B9\u30AF\u3092\u4FDD\u5B58",
+    "imageEditor.clearMask": "\u30DE\u30B9\u30AF\u3092\u6D88\u53BB",
+    "imageEditor.maskHint": "\u7DE8\u96C6\u3059\u308B\u7BC4\u56F2\u3092\u5857\u308A\u307E\u3059\u3002\u4ED6\u306E\u90E8\u5206\u306F\u4FDD\u6301\u3055\u308C\u307E\u3059\u3002",
+    "imageEditor.replacesMask": "\u753B\u50CF\u306E\u5909\u66F4\u3092\u4FDD\u5B58\u3059\u308B\u3068\u30DE\u30B9\u30AF\u306F\u524A\u9664\u3055\u308C\u307E\u3059\u3002",
+    "imageEditor.maskOpaque": "\u900F\u660E\u306A\u30D4\u30AF\u30BB\u30EB\u3092\u542B\u307E\u306A\u3044\u753B\u50CF\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+    "imageEditor.maskMissing": "\u5143\u306E\u30DE\u30B9\u30AF\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3002\u753B\u50CF\u3092\u8FFD\u52A0\u3057\u76F4\u3057\u3066\u3001\u65B0\u3057\u3044\u30DE\u30B9\u30AF\u3092\u63CF\u3044\u3066\u304F\u3060\u3055\u3044\u3002",
+    "imageEditor.maskUnsupported": "\u5148\u982D\u753B\u50CF\u306E\u30DE\u30B9\u30AF\u306B\u5BFE\u5FDC\u3057\u305F\u30BF\u30B9\u30AF\u3092\u4F7F\u3046\u304B\u3001\u30DE\u30B9\u30AF\u3092\u6D88\u53BB\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+    "gemini.upscale8K": "8K \u306B\u306F 2,097,152 \u30D4\u30AF\u30BB\u30EB\u3092\u8D85\u3048\u308B\u304B\u3001\u9577\u8FBA\u304C 4096 px \u4EE5\u4E0A\u306E\u753B\u50CF\u304C\u5FC5\u8981\u3067\u3059\u3002",
+    "canvas.customSizeHint": "1024x1024 \xB7 262144\u20134194304 px \xB7 \u2264 8\u22361",
     "canvas.resolution": "\u89E3\u50CF\u5EA6",
     "gemini.googleSearch": "Google \u691C\u7D22",
     "gemini.googleImageSearch": "Google \u753B\u50CF\u691C\u7D22",
@@ -7360,6 +7555,17 @@
 
   // codex_image/webui/frontend/src/i18n/ko.ts
   var KO_DICTIONARY = {
+    "artwork.process": "\uC774\uBBF8\uC9C0 \uB3C4\uAD6C",
+    "artwork.cutout": "\uBC30\uACBD \uC81C\uAC70",
+    "artwork.continue": "\uB300\uD654 \uACC4\uC18D",
+    "artwork.draftHint": "\uC774 \uC774\uBBF8\uC9C0\uB85C \uCD08\uC548\uC744 \uB9CC\uB4ED\uB2C8\uB2E4. \uC0DD\uC131\uD560 \uB54C\uB9CC \uC804\uC1A1\uB429\uB2C8\uB2E4.",
+    "artwork.cutoutPrompt": "\uD53C\uC0AC\uCCB4\uC758 \uBAA8\uC2B5\uACFC \uC138\uBD80 \uC0AC\uD56D\uC744 \uC720\uC9C0\uD558\uACE0 \uBC30\uACBD\uC744 \uC81C\uAC70\uD55C \uD22C\uBA85 \uC774\uBBF8\uC9C0\uB97C \uB9CC\uB4E4\uC5B4 \uC8FC\uC138\uC694.",
+    "artwork.svgPrompt": "\uC6D0\uB798 \uBC30\uCE58\uB97C \uC720\uC9C0\uD558\uBA74\uC11C \uB808\uC774\uC5B4\uB97C \uBD84\uB9AC\uD558\uACE0 \uD14D\uC2A4\uD2B8\uB97C \uD3B8\uC9D1\uD560 \uC218 \uC788\uAC8C \uD574 \uC8FC\uC138\uC694.",
+    "artwork.extras": "\uCD94\uAC00 \uC774\uBBF8\uC9C0",
+    "artwork.reset": "\uB808\uC774\uC5B4 \uCD08\uAE30\uD654",
+    "artwork.noSvg": "\uC720\uD6A8\uD55C SVG \uC5C6\uC74C",
+    "artwork.noPreview": "PNG \uBBF8\uB9AC\uBCF4\uAE30 \uC5C6\uC74C",
+    "artwork.incomplete": "\uC77C\uBD80 \uD30C\uC77C\uC774\uB098 \uB808\uC774\uC5B4\uAC00 \uBD88\uC644\uC804\uD569\uB2C8\uB2E4",
     "appearance.open": "\uC0C9\uC0C1 \uC870\uC815",
     "appearance.skin": "\uC0C9\uC0C1 \uD14C\uB9C8",
     "appearance.default": "\uAE30\uBCF8",
@@ -8462,6 +8668,10 @@
     "apiSettings.save": "API \uC124\uC815 \uC800\uC7A5",
     "apiSettings.loadFailed": "API\uC124\uC815\uC744 \uB85C\uB4DC\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.",
     "apiSettings.savedKeyPlaceholder": "API Key\uAC00 \uBC31\uC5D4\uB4DC\uC5D0 \uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uAD50\uCCB4\uD558\uB824\uBA74 \uC0C8 \uD0A4\uB97C \uC785\uB825\uD558\uC138\uC694.",
+    "gemini.storeInteraction": "\uD6C4\uC18D \uB300\uD654\uB97C \uC704\uD574 Google\uC5D0 \uC785\uB825\uACFC \uACB0\uACFC \uC800\uC7A5",
+    "gemini.previousInteractionId": "\uC774\uC804 \uC0C1\uD638\uC791\uC6A9 ID(\uC120\uD0DD)",
+    "apiSettings.vertexHint": "Vertex AI \uC804\uC6A9 \uACF5\uAE09\uC790\uB97C \uB9CC\uB4E4\uACE0 PROJECT_ID\uB97C \uD504\uB85C\uC81D\uD2B8 ID\uB85C \uBC14\uAFB8\uC138\uC694. API Key\uC5D0 \uB2E8\uAE30 OAuth \uC561\uC138\uC2A4 \uD1A0\uD070\uC744 \uC785\uB825\uD558\uACE0 \uB9CC\uB8CC \uC2DC \uC9C1\uC811 \uAC31\uC2E0\uD558\uC138\uC694.",
+    "apiSettings.interactionsHint": "Gemini API \uD0A4\uB97C \uC0AC\uC6A9\uD558\uC138\uC694. Google \uACF5\uC2DD \uC8FC\uC18C\uB9CC \uC9C0\uC6D0\uD569\uB2C8\uB2E4 \xB7 https://generativelanguage.googleapis.com/v1beta",
     "apiSettings.apiKeyRequired": "\uACF5\uAE09\uC790\uB97C \uC800\uC7A5\uD558\uAE30 \uC804\uC5D0 API Key\uB97C \uC785\uB825\uD558\uC138\uC694.",
     "apiSettings.originChangeTitle": "\u26A0\uFE0F Base URL \uC6D0\uBCF8\uC774 \uBCC0\uACBD\uB428",
     "apiSettings.originChangeMessage": "\uAE30\uC874 Key\uB97C \uC720\uC9C0\uD558\uBA74 \uC0C8 \uC8FC\uC18C\uB85C \uC804\uC1A1\uB429\uB2C8\uB2E4. \uC8FC\uC18C\uB97C \uC798\uBABB \uC785\uB825\uD558\uBA74 Key\uAC00 \uB178\uCD9C\uB420 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
@@ -8617,6 +8827,30 @@
     "modelSelection.catalogUnavailable": "\uBAA8\uB378 \uCE74\uD0C8\uB85C\uADF8\uB97C \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
     "output.background": "\uBC30\uACBD",
     "canvas.aspectRatio": "\uD654\uBA74 \uBE44\uC728",
+    "gemini.task": "\uC791\uC5C5",
+    "gemini.task.standard": "\uAE30\uBCF8",
+    "gemini.task.layers": "\uB808\uC774\uC5B4 \uBD84\uB9AC",
+    "gemini.task.upscale": "\uD655\uB300",
+    "gemini.task.depth": "\uAE4A\uC774 \uB9F5",
+    "gemini.task.normals": "\uB178\uBA40 \uB9F5",
+    "gemini.task.segmentation": "\uBD84\uD560 \uB9C8\uC2A4\uD06C",
+    "gemini.thinking": "\uC0AC\uACE0 \uC218\uC900",
+    "gemini.minimal": "\uCD5C\uC18C",
+    "gemini.background.transparent": "\uD22C\uBA85",
+    "gemini.background.opaque": "\uBD88\uD22C\uBA85",
+    "canvas.customSize": "\uB108\uBE44 \xD7 \uB192\uC774(px)",
+    "gemini.upscaleHint": "\uC774\uBBF8\uC9C0 \uD55C \uC7A5\uC744 \uCD94\uAC00\uD558\uC138\uC694. \uD655\uB300\uD560 \uB54C\uB294 \uD504\uB86C\uD504\uD2B8\uB97C \uBCF4\uB0B4\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+    "gemini.referenceHint": "\uCC38\uC870 \uC774\uBBF8\uC9C0\uB97C \uCD94\uAC00\uD558\uC138\uC694. \uD504\uB86C\uD504\uD2B8\uB294 \uC120\uD0DD \uC0AC\uD56D\uC785\uB2C8\uB2E4.",
+    "imageEditor.mask": "\uB9C8\uC2A4\uD06C",
+    "imageEditor.saveMask": "\uB9C8\uC2A4\uD06C \uC800\uC7A5",
+    "imageEditor.clearMask": "\uB9C8\uC2A4\uD06C \uC9C0\uC6B0\uAE30",
+    "imageEditor.maskHint": "\uD3B8\uC9D1\uD560 \uC601\uC5ED\uC744 \uCE60\uD558\uC138\uC694. \uB098\uBA38\uC9C0 \uBD80\uBD84\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4.",
+    "imageEditor.replacesMask": "\uC774\uBBF8\uC9C0 \uBCC0\uACBD \uC0AC\uD56D\uC744 \uC800\uC7A5\uD558\uBA74 \uB9C8\uC2A4\uD06C\uAC00 \uC81C\uAC70\uB429\uB2C8\uB2E4.",
+    "imageEditor.maskOpaque": "\uD22C\uBA85 \uD53D\uC140\uC774 \uC5C6\uB294 \uC774\uBBF8\uC9C0\uB97C \uC120\uD0DD\uD558\uC138\uC694.",
+    "imageEditor.maskMissing": "\uC6D0\uB798 \uB9C8\uC2A4\uD06C\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4. \uC774\uBBF8\uC9C0\uB97C \uB2E4\uC2DC \uCD94\uAC00\uD558\uACE0 \uC0C8 \uB9C8\uC2A4\uD06C\uB97C \uADF8\uB824 \uC8FC\uC138\uC694.",
+    "imageEditor.maskUnsupported": "\uCCAB \uC774\uBBF8\uC9C0\uC758 \uB9C8\uC2A4\uD06C\uB97C \uC9C0\uC6D0\uD558\uB294 \uC791\uC5C5\uC744 \uC0AC\uC6A9\uD558\uAC70\uB098 \uB9C8\uC2A4\uD06C\uB97C \uC9C0\uC6B0\uC138\uC694.",
+    "gemini.upscale8K": "8K\uC5D0\uB294 2,097,152\uD53D\uC140 \uCD08\uACFC \uB610\uB294 \uAE34 \uBCC0\uC774 4096px \uC774\uC0C1\uC778 \uC774\uBBF8\uC9C0\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4.",
+    "canvas.customSizeHint": "1024x1024 \xB7 262144\u20134194304 px \xB7 \u2264 8\u22361",
     "canvas.resolution": "\uD574\uC0C1\uB3C4",
     "gemini.googleSearch": "Google \uAC80\uC0C9",
     "gemini.googleImageSearch": "Google \uC774\uBBF8\uC9C0 \uAC80\uC0C9",
@@ -8809,6 +9043,17 @@
 
   // codex_image/webui/frontend/src/i18n/pt.ts
   var PT_DICTIONARY = {
+    "artwork.process": "Ferramentas",
+    "artwork.cutout": "Remover fundo",
+    "artwork.continue": "Continuar conversa",
+    "artwork.draftHint": "Crie um rascunho com esta imagem. O envio s\xF3 ocorre ao gerar.",
+    "artwork.cutoutPrompt": "Preserve o objeto e seus detalhes. Remova o fundo e retorne uma imagem transparente.",
+    "artwork.svgPrompt": "Separe as camadas preservando o layout original e mantenha o texto edit\xE1vel.",
+    "artwork.extras": "Imagens extras",
+    "artwork.reset": "Restaurar camadas",
+    "artwork.noSvg": "Nenhum SVG v\xE1lido recebido",
+    "artwork.noPreview": "Pr\xE9via PNG ausente",
+    "artwork.incomplete": "Arquivos ou camadas incompletos",
     "appearance.open": "Personalizar cores",
     "appearance.skin": "Tema de cores",
     "appearance.default": "Original",
@@ -9911,6 +10156,10 @@
     "apiSettings.save": "Salvar configura\xE7\xF5es de API",
     "apiSettings.loadFailed": "Falha ao carregar configura\xE7\xF5es de API",
     "apiSettings.savedKeyPlaceholder": "A chave API \xE9 salva no backend. Insira uma nova chave para substitu\xED-la.",
+    "gemini.storeInteraction": "Permitir que o Google salve entradas e resultados para continuar",
+    "gemini.previousInteractionId": "ID da intera\xE7\xE3o anterior (opcional)",
+    "apiSettings.vertexHint": "Crie um provedor exclusivo para o Vertex AI. Troque PROJECT_ID pelo ID do projeto. Informe um token de acesso OAuth tempor\xE1rio em API Key e renove-o ao expirar.",
+    "apiSettings.interactionsHint": "Use uma chave da API Gemini. Apenas o endere\xE7o oficial do Google \xE9 aceito \xB7 https://generativelanguage.googleapis.com/v1beta",
     "apiSettings.apiKeyRequired": "Insira uma API Key antes de salvar este provedor.",
     "apiSettings.originChangeTitle": "\u26A0\uFE0F Origem da Base URL alterada",
     "apiSettings.originChangeMessage": "Manter a chave existente far\xE1 com que ela seja enviada ao novo endere\xE7o. Um endere\xE7o incorreto pode expor a chave.",
@@ -10066,6 +10315,30 @@
     "modelSelection.catalogUnavailable": "O cat\xE1logo de modelos n\xE3o est\xE1 dispon\xEDvel",
     "output.background": "Fundo",
     "canvas.aspectRatio": "Propor\xE7\xE3o",
+    "gemini.task": "Tarefa",
+    "gemini.task.standard": "Padr\xE3o",
+    "gemini.task.layers": "Separar camadas",
+    "gemini.task.upscale": "Ampliar",
+    "gemini.task.depth": "Mapa de profundidade",
+    "gemini.task.normals": "Mapa de normais",
+    "gemini.task.segmentation": "M\xE1scara de segmenta\xE7\xE3o",
+    "gemini.thinking": "Racioc\xEDnio",
+    "gemini.minimal": "M\xEDnimo",
+    "gemini.background.transparent": "Transparente",
+    "gemini.background.opaque": "Opaco",
+    "canvas.customSize": "Largura \xD7 altura (px)",
+    "gemini.upscaleHint": "Adicione uma imagem. A amplia\xE7\xE3o n\xE3o envia o prompt.",
+    "gemini.referenceHint": "Adicione uma imagem de refer\xEAncia. O prompt \xE9 opcional.",
+    "imageEditor.mask": "M\xE1scara",
+    "imageEditor.saveMask": "Salvar m\xE1scara",
+    "imageEditor.clearMask": "Limpar m\xE1scara",
+    "imageEditor.maskHint": "Pinte a \xE1rea a editar. O restante ser\xE1 mantido.",
+    "imageEditor.replacesMask": "Salvar as altera\xE7\xF5es na imagem remover\xE1 a m\xE1scara.",
+    "imageEditor.maskOpaque": "Escolha uma imagem sem pixels transparentes.",
+    "imageEditor.maskMissing": "A m\xE1scara original est\xE1 em falta. Adicione a imagem novamente e desenhe uma nova m\xE1scara.",
+    "imageEditor.maskUnsupported": "Use uma tarefa compat\xEDvel com m\xE1scara na primeira imagem ou limpe a m\xE1scara.",
+    "gemini.upscale8K": "8K exige mais de 2.097.152 pixels ou um lado de pelo menos 4096 px.",
+    "canvas.customSizeHint": "1024x1024 \xB7 262144\u20134194304 px \xB7 \u2264 8\u22361",
     "canvas.resolution": "Resolu\xE7\xE3o",
     "gemini.googleSearch": "Pesquisa Google",
     "gemini.googleImageSearch": "Pesquisa de imagens Google",
@@ -10258,6 +10531,17 @@
 
   // codex_image/webui/frontend/src/i18n/ru.ts
   var RU_DICTIONARY = {
+    "artwork.process": "\u0418\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B",
+    "artwork.cutout": "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0444\u043E\u043D",
+    "artwork.continue": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C \u0447\u0430\u0442",
+    "artwork.draftHint": "\u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u0441 \u044D\u0442\u0438\u043C \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435\u043C. \u041E\u0442\u043F\u0440\u0430\u0432\u043A\u0430 \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0440\u0438 \u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u0438.",
+    "artwork.cutoutPrompt": "\u0421\u043E\u0445\u0440\u0430\u043D\u0438 \u043E\u0431\u044A\u0435\u043A\u0442 \u0438 \u0432\u0441\u0435 \u0435\u0433\u043E \u0434\u0435\u0442\u0430\u043B\u0438. \u0423\u0434\u0430\u043B\u0438 \u0444\u043E\u043D \u0438 \u0432\u0435\u0440\u043D\u0438 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0441 \u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u043E\u0441\u0442\u044C\u044E.",
+    "artwork.svgPrompt": "\u0420\u0430\u0437\u0434\u0435\u043B\u0438 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u043D\u0430 \u0441\u043B\u043E\u0438, \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0432 \u0438\u0441\u0445\u043E\u0434\u043D\u0443\u044E \u043A\u043E\u043C\u043F\u043E\u043D\u043E\u0432\u043A\u0443 \u0438 \u0440\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u0443\u0435\u043C\u044B\u0439 \u0442\u0435\u043A\u0441\u0442.",
+    "artwork.extras": "\u0414\u0440\u0443\u0433\u0438\u0435 \u0444\u043E\u0442\u043E",
+    "artwork.reset": "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0441\u043B\u043E\u0438",
+    "artwork.noSvg": "\u041D\u0435\u0442 \u043F\u0440\u0438\u0433\u043E\u0434\u043D\u043E\u0433\u043E SVG",
+    "artwork.noPreview": "\u041D\u0435\u0442 \u043F\u0440\u0435\u0432\u044C\u044E PNG",
+    "artwork.incomplete": "\u041D\u0435 \u0432\u0441\u0435 \u0444\u0430\u0439\u043B\u044B \u0438\u043B\u0438 \u0441\u043B\u043E\u0438 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B",
     "appearance.open": "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u0446\u0432\u0435\u0442\u0430",
     "appearance.skin": "\u0426\u0432\u0435\u0442\u043E\u0432\u0430\u044F \u0442\u0435\u043C\u0430",
     "appearance.default": "\u0418\u0441\u0445\u043E\u0434\u043D\u0430\u044F",
@@ -11360,6 +11644,10 @@
     "apiSettings.save": "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 API",
     "apiSettings.loadFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 API.",
     "apiSettings.savedKeyPlaceholder": "\u041A\u043B\u044E\u0447 API \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u0442\u0441\u044F \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435. \u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043D\u043E\u0432\u044B\u0439 \u043A\u043B\u044E\u0447 \u0434\u043B\u044F \u0435\u0433\u043E \u0437\u0430\u043C\u0435\u043D\u044B.",
+    "gemini.storeInteraction": "\u0421\u043E\u0445\u0440\u0430\u043D\u044F\u0442\u044C \u0432\u0432\u043E\u0434 \u0438 \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u0432 Google \u0434\u043B\u044F \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F",
+    "gemini.previousInteractionId": "ID \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0435\u0433\u043E \u0432\u0437\u0430\u0438\u043C\u043E\u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F (\u043D\u0435\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E)",
+    "apiSettings.vertexHint": "\u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E\u0433\u043E \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 Vertex AI. \u0417\u0430\u043C\u0435\u043D\u0438\u0442\u0435 PROJECT_ID \u043D\u0430 ID \u043F\u0440\u043E\u0435\u043A\u0442\u0430. \u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0432\u0440\u0435\u043C\u0435\u043D\u043D\u044B\u0439 \u0442\u043E\u043A\u0435\u043D \u0434\u043E\u0441\u0442\u0443\u043F\u0430 OAuth \u0432 \u043F\u043E\u043B\u0435 API Key \u0438 \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0435\u0433\u043E \u043F\u043E \u0438\u0441\u0442\u0435\u0447\u0435\u043D\u0438\u0438 \u0441\u0440\u043E\u043A\u0430 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F.",
+    "apiSettings.interactionsHint": "\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u043A\u043B\u044E\u0447 API Gemini. \u041F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043E\u0444\u0438\u0446\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0430\u0434\u0440\u0435\u0441 Google \xB7 https://generativelanguage.googleapis.com/v1beta",
     "apiSettings.apiKeyRequired": "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 API Key \u043F\u0435\u0440\u0435\u0434 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435\u043C \u043F\u043E\u0441\u0442\u0430\u0432\u0449\u0438\u043A\u0430.",
     "apiSettings.originChangeTitle": "\u26A0\uFE0F \u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A Base URL \u0438\u0437\u043C\u0435\u043D\u0451\u043D",
     "apiSettings.originChangeMessage": "\u0415\u0441\u043B\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0442\u0435\u043A\u0443\u0449\u0438\u0439 \u043A\u043B\u044E\u0447, \u043E\u043D \u0431\u0443\u0434\u0435\u0442 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0442\u044C\u0441\u044F \u043D\u0430 \u043D\u043E\u0432\u044B\u0439 \u0430\u0434\u0440\u0435\u0441. \u041E\u0448\u0438\u0431\u043A\u0430 \u0432 \u0430\u0434\u0440\u0435\u0441\u0435 \u043C\u043E\u0436\u0435\u0442 \u0440\u0430\u0441\u043A\u0440\u044B\u0442\u044C \u043A\u043B\u044E\u0447.",
@@ -11515,6 +11803,30 @@
     "modelSelection.catalogUnavailable": "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043C\u043E\u0434\u0435\u043B\u0435\u0439 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D",
     "output.background": "\u0424\u043E\u043D",
     "canvas.aspectRatio": "\u0421\u043E\u043E\u0442\u043D\u043E\u0448\u0435\u043D\u0438\u0435 \u0441\u0442\u043E\u0440\u043E\u043D",
+    "gemini.task": "\u0417\u0430\u0434\u0430\u0447\u0430",
+    "gemini.task.standard": "\u041E\u0431\u044B\u0447\u043D\u0430\u044F",
+    "gemini.task.layers": "\u0420\u0430\u0437\u0434\u0435\u043B\u0438\u0442\u044C \u043D\u0430 \u0441\u043B\u043E\u0438",
+    "gemini.task.upscale": "\u0423\u0432\u0435\u043B\u0438\u0447\u0438\u0442\u044C",
+    "gemini.task.depth": "\u041A\u0430\u0440\u0442\u0430 \u0433\u043B\u0443\u0431\u0438\u043D\u044B",
+    "gemini.task.normals": "\u041A\u0430\u0440\u0442\u0430 \u043D\u043E\u0440\u043C\u0430\u043B\u0435\u0439",
+    "gemini.task.segmentation": "\u041C\u0430\u0441\u043A\u0430 \u0441\u0435\u0433\u043C\u0435\u043D\u0442\u0430\u0446\u0438\u0438",
+    "gemini.thinking": "\u0420\u0430\u0437\u043C\u044B\u0448\u043B\u0435\u043D\u0438\u0435",
+    "gemini.minimal": "\u041C\u0438\u043D\u0438\u043C\u0443\u043C",
+    "gemini.background.transparent": "\u041F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0439",
+    "gemini.background.opaque": "\u041D\u0435\u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0439",
+    "canvas.customSize": "\u0428\u0438\u0440\u0438\u043D\u0430 \xD7 \u0432\u044B\u0441\u043E\u0442\u0430 (\u043F\u043A\u0441)",
+    "gemini.upscaleHint": "\u0414\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u043E\u0434\u043D\u043E \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435. \u041F\u0440\u0438 \u0443\u0432\u0435\u043B\u0438\u0447\u0435\u043D\u0438\u0438 \u0437\u0430\u043F\u0440\u043E\u0441 \u043D\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0441\u044F.",
+    "gemini.referenceHint": "\u0414\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u043E\u0431\u0440\u0430\u0437\u0435\u0446. \u0422\u0435\u043A\u0441\u0442 \u0437\u0430\u043F\u0440\u043E\u0441\u0430 \u043D\u0435\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u0435\u043D.",
+    "imageEditor.mask": "\u041C\u0430\u0441\u043A\u0430",
+    "imageEditor.saveMask": "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043C\u0430\u0441\u043A\u0443",
+    "imageEditor.clearMask": "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u043C\u0430\u0441\u043A\u0443",
+    "imageEditor.maskHint": "\u0417\u0430\u043A\u0440\u0430\u0441\u044C\u0442\u0435 \u043E\u0431\u043B\u0430\u0441\u0442\u044C \u0434\u043B\u044F \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F. \u041E\u0441\u0442\u0430\u043B\u044C\u043D\u043E\u0435 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F.",
+    "imageEditor.replacesMask": "\u041F\u0440\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0438 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u0439 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u043C\u0430\u0441\u043A\u0430 \u0431\u0443\u0434\u0435\u0442 \u0443\u0434\u0430\u043B\u0435\u043D\u0430.",
+    "imageEditor.maskOpaque": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0431\u0435\u0437 \u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0445 \u043F\u0438\u043A\u0441\u0435\u043B\u0435\u0439.",
+    "imageEditor.maskMissing": "\u0418\u0441\u0445\u043E\u0434\u043D\u0430\u044F \u043C\u0430\u0441\u043A\u0430 \u043E\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442. \u0421\u043D\u043E\u0432\u0430 \u0434\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0438 \u043D\u0430\u0440\u0438\u0441\u0443\u0439\u0442\u0435 \u043D\u043E\u0432\u0443\u044E \u043C\u0430\u0441\u043A\u0443.",
+    "imageEditor.maskUnsupported": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0437\u0430\u0434\u0430\u0447\u0443 \u0441 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u043E\u0439 \u043C\u0430\u0441\u043A\u0438 \u043F\u0435\u0440\u0432\u043E\u0433\u043E \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u0438\u043B\u0438 \u043E\u0447\u0438\u0441\u0442\u0438\u0442\u0435 \u043C\u0430\u0441\u043A\u0443.",
+    "gemini.upscale8K": "\u0414\u043B\u044F 8K \u043D\u0443\u0436\u043D\u043E \u0431\u043E\u043B\u0435\u0435 2 097 152 \u043F\u0438\u043A\u0441\u0435\u043B\u0435\u0439 \u0438\u043B\u0438 \u0441\u0442\u043E\u0440\u043E\u043D\u0430 \u043D\u0435 \u043C\u0435\u043D\u0435\u0435 4096 \u043F\u043A\u0441.",
+    "canvas.customSizeHint": "1024x1024 \xB7 262144\u20134194304 px \xB7 \u2264 8\u22361",
     "canvas.resolution": "\u0420\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0435",
     "gemini.googleSearch": "\u041F\u043E\u0438\u0441\u043A Google",
     "gemini.googleImageSearch": "\u041F\u043E\u0438\u0441\u043A \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0439 Google",
@@ -11707,6 +12019,17 @@
 
   // codex_image/webui/frontend/src/i18n/it.ts
   var IT_DICTIONARY = {
+    "artwork.process": "Strumenti immagine",
+    "artwork.cutout": "Rimuovi sfondo",
+    "artwork.continue": "Continua chat",
+    "artwork.draftHint": "Crea una bozza con questa immagine. Viene inviata solo alla generazione.",
+    "artwork.cutoutPrompt": "Mantieni intatto il soggetto con i suoi dettagli. Rimuovi lo sfondo e restituisci un\u2019immagine trasparente.",
+    "artwork.svgPrompt": "Mantieni il layout originale su livelli separati e lascia il testo modificabile.",
+    "artwork.extras": "Altre immagini",
+    "artwork.reset": "Ripristina livelli",
+    "artwork.noSvg": "Nessun SVG valido ricevuto",
+    "artwork.noPreview": "Anteprima PNG mancante",
+    "artwork.incomplete": "File o livelli incompleti",
     "appearance.open": "Personalizza colori",
     "appearance.skin": "Tema colori",
     "appearance.default": "Originale",
@@ -12809,6 +13132,10 @@
     "apiSettings.save": "Salva le impostazioni API",
     "apiSettings.loadFailed": "Impossibile caricare le impostazioni API",
     "apiSettings.savedKeyPlaceholder": "La chiave API viene salvata sul back-end. Immettere una nuova chiave per sostituirla.",
+    "gemini.storeInteraction": "Consenti a Google di salvare dati e risultati per continuare",
+    "gemini.previousInteractionId": "ID interazione precedente (facoltativo)",
+    "apiSettings.vertexHint": "Crea un provider dedicato a Vertex AI. Sostituisci PROJECT_ID con l\u2019ID del progetto. In API Key inserisci un token di accesso OAuth temporaneo e rinnovalo alla scadenza.",
+    "apiSettings.interactionsHint": "Usa una chiave API Gemini. \xC8 supportato solo l\u2019indirizzo ufficiale Google \xB7 https://generativelanguage.googleapis.com/v1beta",
     "apiSettings.apiKeyRequired": "Inserisci una API Key prima di salvare il fornitore.",
     "apiSettings.originChangeTitle": "\u26A0\uFE0F Origine della Base URL modificata",
     "apiSettings.originChangeMessage": "Mantenendo la chiave esistente, verr\xE0 inviata al nuovo indirizzo. Un indirizzo errato potrebbe esporla.",
@@ -12964,6 +13291,30 @@
     "modelSelection.catalogUnavailable": "Il catalogo dei modelli non \xE8 disponibile",
     "output.background": "Sfondo",
     "canvas.aspectRatio": "Proporzioni",
+    "gemini.task": "Attivit\xE0",
+    "gemini.task.standard": "Standard",
+    "gemini.task.layers": "Separa livelli",
+    "gemini.task.upscale": "Ingrandisci",
+    "gemini.task.depth": "Mappa di profondit\xE0",
+    "gemini.task.normals": "Mappa delle normali",
+    "gemini.task.segmentation": "Maschera di segmentazione",
+    "gemini.thinking": "Ragionamento",
+    "gemini.minimal": "Minimo",
+    "gemini.background.transparent": "Trasparente",
+    "gemini.background.opaque": "Opaco",
+    "canvas.customSize": "Larghezza \xD7 altezza (px)",
+    "gemini.upscaleHint": "Aggiungi un\u2019immagine. L\u2019ingrandimento non invia il prompt.",
+    "gemini.referenceHint": "Aggiungi un\u2019immagine di riferimento. Il prompt \xE8 facoltativo.",
+    "imageEditor.mask": "Maschera",
+    "imageEditor.saveMask": "Salva maschera",
+    "imageEditor.clearMask": "Cancella maschera",
+    "imageEditor.maskHint": "Colora l\u2019area da modificare. Il resto rimane invariato.",
+    "imageEditor.replacesMask": "Salvando le modifiche all\u2019immagine, la maschera verr\xE0 rimossa.",
+    "imageEditor.maskOpaque": "Scegli un\u2019immagine senza pixel trasparenti.",
+    "imageEditor.maskMissing": "La maschera originale non \xE8 disponibile. Aggiungi di nuovo l\u2019immagine e disegna una nuova maschera.",
+    "imageEditor.maskUnsupported": "Usa un\u2019attivit\xE0 compatibile con la maschera sulla prima immagine o cancellala.",
+    "gemini.upscale8K": "Per 8K servono pi\xF9 di 2.097.152 pixel o un lato di almeno 4096 px.",
+    "canvas.customSizeHint": "1024x1024 \xB7 262144\u20134194304 px \xB7 \u2264 8\u22361",
     "canvas.resolution": "Risoluzione",
     "gemini.googleSearch": "Ricerca Google",
     "gemini.googleImageSearch": "Ricerca immagini Google",
@@ -13156,6 +13507,17 @@
 
   // codex_image/webui/frontend/src/i18n/hi.ts
   var HI_DICTIONARY = {
+    "artwork.process": "\u091A\u093F\u0924\u094D\u0930 \u091F\u0942\u0932",
+    "artwork.cutout": "\u092A\u0943\u0937\u094D\u0920\u092D\u0942\u092E\u093F \u0939\u091F\u093E\u090F\u0901",
+    "artwork.continue": "\u091A\u0948\u091F \u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902",
+    "artwork.draftHint": "\u0907\u0938 \u091A\u093F\u0924\u094D\u0930 \u0938\u0947 \u0921\u094D\u0930\u093E\u092B\u093C\u094D\u091F \u092C\u0928\u093E\u090F\u0901\u0964 \u092F\u0939 \u091C\u0928\u0930\u0947\u091F \u0915\u0930\u0924\u0947 \u0938\u092E\u092F \u0939\u0940 \u092D\u0947\u091C\u093E \u091C\u093E\u090F\u0917\u093E\u0964",
+    "artwork.cutoutPrompt": "\u0935\u093F\u0937\u092F \u0914\u0930 \u0909\u0938\u0915\u093E \u0935\u093F\u0935\u0930\u0923 \u0938\u0941\u0930\u0915\u094D\u0937\u093F\u0924 \u0930\u0916\u0947\u0902\u0964 \u092A\u0943\u0937\u094D\u0920\u092D\u0942\u092E\u093F \u0939\u091F\u093E\u0915\u0930 \u092A\u093E\u0930\u0926\u0930\u094D\u0936\u0940 \u091A\u093F\u0924\u094D\u0930 \u0926\u0947\u0902\u0964",
+    "artwork.svgPrompt": "\u092E\u0942\u0932 \u0932\u0947\u0906\u0909\u091F \u0915\u094B \u0905\u0932\u0917-\u0905\u0932\u0917 \u092A\u0930\u0924\u094B\u0902 \u092E\u0947\u0902 \u0930\u0916\u0947\u0902 \u0914\u0930 \u091F\u0947\u0915\u094D\u0938\u094D\u091F \u0938\u0902\u092A\u093E\u0926\u0928 \u092F\u094B\u0917\u094D\u092F \u0930\u0916\u0947\u0902\u0964",
+    "artwork.extras": "\u0905\u0928\u094D\u092F \u091A\u093F\u0924\u094D\u0930",
+    "artwork.reset": "\u092A\u0930\u0924\u0947\u0902 \u0930\u0940\u0938\u0947\u091F \u0915\u0930\u0947\u0902",
+    "artwork.noSvg": "\u092E\u093E\u0928\u094D\u092F SVG \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E",
+    "artwork.noPreview": "PNG \u092A\u0942\u0930\u094D\u0935\u093E\u0935\u0932\u094B\u0915\u0928 \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E",
+    "artwork.incomplete": "\u0915\u0941\u091B \u092B\u093C\u093E\u0907\u0932\u0947\u0902 \u092F\u093E \u092A\u0930\u0924\u0947\u0902 \u0905\u0927\u0942\u0930\u0940 \u0939\u0948\u0902",
     "appearance.open": "\u0930\u0902\u0917 \u092C\u0926\u0932\u0947\u0902",
     "appearance.skin": "\u0930\u0902\u0917 \u0925\u0940\u092E",
     "appearance.default": "\u092E\u0942\u0932",
@@ -14258,6 +14620,10 @@
     "apiSettings.save": "API \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u0938\u0939\u0947\u091C\u0947\u0902",
     "apiSettings.loadFailed": "API \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u0932\u094B\u0921 \u0915\u0930\u0928\u0947 \u092E\u0947\u0902 \u0935\u093F\u092B\u0932",
     "apiSettings.savedKeyPlaceholder": "API \u0915\u0941\u0902\u091C\u0940 \u092C\u0948\u0915\u090F\u0902\u0921 \u092A\u0930 \u0938\u0939\u0947\u091C\u0940 \u0917\u0908 \u0939\u0948\u0964 \u0907\u0938\u0947 \u092C\u0926\u0932\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u090F\u0915 \u0928\u0908 \u0915\u0941\u0902\u091C\u0940 \u0926\u0930\u094D\u091C \u0915\u0930\u0947\u0902\u0964",
+    "gemini.storeInteraction": "\u092C\u093E\u0924\u091A\u0940\u0924 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F Google \u0915\u094B \u0907\u0928\u092A\u0941\u091F \u0914\u0930 \u0928\u0924\u0940\u091C\u0947 \u0938\u0947\u0935 \u0915\u0930\u0928\u0947 \u0926\u0947\u0902",
+    "gemini.previousInteractionId": "\u092A\u093F\u091B\u0932\u0947 \u0907\u0902\u091F\u0930\u0948\u0915\u094D\u0936\u0928 \u0915\u093E \u0906\u0908\u0921\u0940 (\u0935\u0948\u0915\u0932\u094D\u092A\u093F\u0915)",
+    "apiSettings.vertexHint": "Vertex AI \u0915\u0947 \u0932\u093F\u090F \u0905\u0932\u0917 \u092A\u094D\u0930\u0926\u093E\u0924\u093E \u092C\u0928\u093E\u090F\u0902\u0964 PROJECT_ID \u0915\u0940 \u091C\u0917\u0939 \u0905\u092A\u0928\u093E \u092A\u094D\u0930\u094B\u091C\u0947\u0915\u094D\u091F \u0906\u0908\u0921\u0940 \u0921\u093E\u0932\u0947\u0902\u0964 API Key \u092E\u0947\u0902 \u0905\u0938\u094D\u0925\u093E\u092F\u0940 OAuth \u0910\u0915\u094D\u0938\u0947\u0938 \u091F\u094B\u0915\u0928 \u0921\u093E\u0932\u0947\u0902 \u0914\u0930 \u0909\u0938\u0915\u0940 \u0905\u0935\u0927\u093F \u0916\u0924\u094D\u092E \u0939\u094B\u0928\u0947 \u092A\u0930 \u0909\u0938\u0947 \u092C\u0926\u0932\u0947\u0902\u0964",
+    "apiSettings.interactionsHint": "Gemini API \u0915\u0941\u0902\u091C\u0940 \u0915\u093E \u0907\u0938\u094D\u0924\u0947\u092E\u093E\u0932 \u0915\u0930\u0947\u0902\u0964 \u0915\u0947\u0935\u0932 Google \u0915\u093E \u0906\u0927\u093F\u0915\u093E\u0930\u093F\u0915 \u092A\u0924\u093E \u0938\u092E\u0930\u094D\u0925\u093F\u0924 \u0939\u0948 \xB7 https://generativelanguage.googleapis.com/v1beta",
     "apiSettings.apiKeyRequired": "\u092A\u094D\u0930\u0926\u093E\u0924\u093E \u0938\u0939\u0947\u091C\u0928\u0947 \u0938\u0947 \u092A\u0939\u0932\u0947 API Key \u0926\u0930\u094D\u091C \u0915\u0930\u0947\u0902\u0964",
     "apiSettings.originChangeTitle": "\u26A0\uFE0F Base URL \u0915\u093E \u092E\u0942\u0932 \u092C\u0926\u0932 \u0917\u092F\u093E",
     "apiSettings.originChangeMessage": "\u092E\u094C\u091C\u0942\u0926\u093E key \u0930\u0916\u0928\u0947 \u092A\u0930 \u0935\u0939 \u0928\u090F \u092A\u0924\u0947 \u092A\u0930 \u092D\u0947\u091C\u0940 \u091C\u093E\u090F\u0917\u0940\u0964 \u0917\u0932\u0924 \u092A\u0924\u093E key \u0915\u094B \u0909\u091C\u093E\u0917\u0930 \u0915\u0930 \u0938\u0915\u0924\u093E \u0939\u0948\u0964",
@@ -14413,6 +14779,30 @@
     "modelSelection.catalogUnavailable": "\u092E\u0949\u0921\u0932 \u0915\u0948\u091F\u0932\u0949\u0917 \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948",
     "output.background": "\u092A\u0943\u0937\u094D\u0920\u092D\u0942\u092E\u093F",
     "canvas.aspectRatio": "\u092A\u0939\u0932\u0942 \u0905\u0928\u0941\u092A\u093E\u0924",
+    "gemini.task": "\u0915\u093E\u0930\u094D\u092F",
+    "gemini.task.standard": "\u092E\u093E\u0928\u0915",
+    "gemini.task.layers": "\u092A\u0930\u0924\u0947\u0902 \u0905\u0932\u0917 \u0915\u0930\u0947\u0902",
+    "gemini.task.upscale": "\u092C\u0921\u093C\u093E \u0915\u0930\u0947\u0902",
+    "gemini.task.depth": "\u0921\u0947\u092A\u094D\u0925 \u092E\u0948\u092A",
+    "gemini.task.normals": "\u0928\u0949\u0930\u094D\u092E\u0932 \u092E\u0948\u092A",
+    "gemini.task.segmentation": "\u0938\u0947\u0917\u092E\u0947\u0902\u091F\u0947\u0936\u0928 \u092E\u093E\u0938\u094D\u0915",
+    "gemini.thinking": "\u0938\u094B\u091A \u0915\u093E \u0938\u094D\u0924\u0930",
+    "gemini.minimal": "\u0928\u094D\u092F\u0942\u0928\u0924\u092E",
+    "gemini.background.transparent": "\u092A\u093E\u0930\u0926\u0930\u094D\u0936\u0940",
+    "gemini.background.opaque": "\u0905\u092A\u093E\u0930\u0926\u0930\u094D\u0936\u0940",
+    "canvas.customSize": "\u091A\u094C\u0921\u093C\u093E\u0908 \xD7 \u090A\u0901\u091A\u093E\u0908 (px)",
+    "gemini.upscaleHint": "\u090F\u0915 \u091A\u093F\u0924\u094D\u0930 \u091C\u094B\u0921\u093C\u0947\u0902\u0964 \u092C\u0921\u093C\u093E \u0915\u0930\u0924\u0947 \u0938\u092E\u092F \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0928\u0939\u0940\u0902 \u092D\u0947\u091C\u093E \u091C\u093E\u090F\u0917\u093E\u0964",
+    "gemini.referenceHint": "\u0938\u0902\u0926\u0930\u094D\u092D \u091A\u093F\u0924\u094D\u0930 \u091C\u094B\u0921\u093C\u0947\u0902\u0964 \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F \u0935\u0948\u0915\u0932\u094D\u092A\u093F\u0915 \u0939\u0948\u0964",
+    "imageEditor.mask": "\u092E\u093E\u0938\u094D\u0915",
+    "imageEditor.saveMask": "\u092E\u093E\u0938\u094D\u0915 \u0938\u0939\u0947\u091C\u0947\u0902",
+    "imageEditor.clearMask": "\u092E\u093E\u0938\u094D\u0915 \u0938\u093E\u092B\u093C \u0915\u0930\u0947\u0902",
+    "imageEditor.maskHint": "\u092C\u0926\u0932\u0928\u0947 \u0935\u093E\u0932\u0947 \u0939\u093F\u0938\u094D\u0938\u0947 \u092A\u0930 \u0930\u0902\u0917 \u0932\u0917\u093E\u090F\u0901\u0964 \u092C\u093E\u0915\u0940 \u091A\u093F\u0924\u094D\u0930 \u0935\u0948\u0938\u093E \u0939\u0940 \u0930\u0939\u0947\u0917\u093E\u0964",
+    "imageEditor.replacesMask": "\u091A\u093F\u0924\u094D\u0930 \u0915\u0947 \u092C\u0926\u0932\u093E\u0935 \u0938\u0939\u0947\u091C\u0928\u0947 \u092A\u0930 \u092E\u093E\u0938\u094D\u0915 \u0939\u091F \u091C\u093E\u090F\u0917\u093E\u0964",
+    "imageEditor.maskOpaque": "\u092C\u093F\u0928\u093E \u092A\u093E\u0930\u0926\u0930\u094D\u0936\u0940 \u092A\u093F\u0915\u094D\u0938\u0947\u0932 \u0935\u093E\u0932\u093E \u091A\u093F\u0924\u094D\u0930 \u091A\u0941\u0928\u0947\u0902\u0964",
+    "imageEditor.maskMissing": "\u092E\u0942\u0932 \u092E\u093E\u0938\u094D\u0915 \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E\u0964 \u0907\u092E\u0947\u091C \u0926\u094B\u092C\u093E\u0930\u093E \u091C\u094B\u0921\u093C\u0947\u0902 \u0914\u0930 \u0928\u092F\u093E \u092E\u093E\u0938\u094D\u0915 \u092C\u0928\u093E\u090F\u0901\u0964",
+    "imageEditor.maskUnsupported": "\u0910\u0938\u093E \u0915\u093E\u0930\u094D\u092F \u091A\u0941\u0928\u0947\u0902 \u091C\u094B \u092A\u0939\u0932\u0947 \u091A\u093F\u0924\u094D\u0930 \u092A\u0930 \u092E\u093E\u0938\u094D\u0915 \u0915\u093E \u0938\u092E\u0930\u094D\u0925\u0928 \u0915\u0930\u0924\u093E \u0939\u094B \u092F\u093E \u092E\u093E\u0938\u094D\u0915 \u0939\u091F\u093E\u090F\u0901\u0964",
+    "gemini.upscale8K": "8K \u0915\u0947 \u0932\u093F\u090F 2,097,152 \u0938\u0947 \u091C\u093C\u094D\u092F\u093E\u0926\u093E \u092A\u093F\u0915\u094D\u0938\u0947\u0932 \u092F\u093E \u0915\u092E \u0938\u0947 \u0915\u092E 4096 px \u0915\u0940 \u090F\u0915 \u092D\u0941\u091C\u093E \u091A\u093E\u0939\u093F\u090F\u0964",
+    "canvas.customSizeHint": "1024x1024 \xB7 262144\u20134194304 px \xB7 \u2264 8\u22361",
     "canvas.resolution": "\u0930\u093F\u091C\u093C\u0949\u0932\u094D\u092F\u0942\u0936\u0928",
     "gemini.googleSearch": "Google \u0916\u094B\u091C",
     "gemini.googleImageSearch": "Google \u091B\u0935\u093F \u0916\u094B\u091C",
@@ -14605,6 +14995,17 @@
 
   // codex_image/webui/frontend/src/i18n/vi.ts
   var VI_DICTIONARY = {
+    "artwork.process": "C\xF4ng c\u1EE5 \u1EA3nh",
+    "artwork.cutout": "T\xE1ch n\u1EC1n",
+    "artwork.continue": "Ti\u1EBFp t\u1EE5c tr\xF2 chuy\u1EC7n",
+    "artwork.draftHint": "T\u1EA1o b\u1EA3n nh\xE1p v\u1EDBi \u1EA3nh n\xE0y. Ch\u1EC9 g\u1EEDi khi b\u1EA1n t\u1EA1o \u1EA3nh.",
+    "artwork.cutoutPrompt": "Gi\u1EEF nguy\xEAn ch\u1EE7 th\u1EC3 v\xE0 chi ti\u1EBFt. X\xF3a n\u1EC1n v\xE0 tr\u1EA3 v\u1EC1 \u1EA3nh c\xF3 n\u1EC1n trong su\u1ED1t.",
+    "artwork.svgPrompt": "T\xE1ch l\u1EDBp theo b\u1ED1 c\u1EE5c g\u1ED1c v\xE0 gi\u1EEF v\u0103n b\u1EA3n c\xF3 th\u1EC3 ch\u1EC9nh s\u1EEDa.",
+    "artwork.extras": "\u1EA2nh b\u1ED5 sung",
+    "artwork.reset": "\u0110\u1EB7t l\u1EA1i l\u1EDBp",
+    "artwork.noSvg": "Kh\xF4ng c\xF3 SVG h\u1EE3p l\u1EC7",
+    "artwork.noPreview": "Thi\u1EBFu b\u1EA3n xem tr\u01B0\u1EDBc PNG",
+    "artwork.incomplete": "Thi\u1EBFu t\u1EC7p ho\u1EB7c l\u1EDBp",
     "appearance.open": "T\xF9y ch\u1EC9nh m\xE0u",
     "appearance.skin": "Ch\u1EE7 \u0111\u1EC1 m\xE0u",
     "appearance.default": "G\u1ED1c",
@@ -15869,6 +16270,10 @@
     "apiSettings.save": "L\u01B0u c\xE0i \u0111\u1EB7t API",
     "apiSettings.loadFailed": "Kh\xF4ng t\u1EA3i \u0111\u01B0\u1EE3c c\xE0i \u0111\u1EB7t API",
     "apiSettings.savedKeyPlaceholder": "Backend \u0111\xE3 l\u01B0u API key. Nh\u1EADp key m\u1EDBi \u0111\u1EC3 thay th\u1EBF.",
+    "gemini.storeInteraction": "Cho ph\xE9p Google l\u01B0u \u0111\u1EA7u v\xE0o v\xE0 k\u1EBFt qu\u1EA3 \u0111\u1EC3 ti\u1EBFp t\u1EE5c",
+    "gemini.previousInteractionId": "ID t\u01B0\u01A1ng t\xE1c tr\u01B0\u1EDBc (kh\xF4ng b\u1EAFt bu\u1ED9c)",
+    "apiSettings.vertexHint": "T\u1EA1o nh\xE0 cung c\u1EA5p ri\xEAng cho Vertex AI. Thay PROJECT_ID b\u1EB1ng ID d\u1EF1 \xE1n. Nh\u1EADp m\xE3 truy c\u1EADp OAuth ng\u1EAFn h\u1EA1n v\xE0o API Key v\xE0 thay m\xE3 khi h\u1EBFt h\u1EA1n.",
+    "apiSettings.interactionsHint": "D\xF9ng kho\xE1 API Gemini. Ch\u1EC9 h\u1ED7 tr\u1EE3 \u0111\u1ECBa ch\u1EC9 ch\xEDnh th\u1EE9c c\u1EE7a Google \xB7 https://generativelanguage.googleapis.com/v1beta",
     "apiSettings.apiKeyRequired": "H\xE3y nh\u1EADp API Key tr\u01B0\u1EDBc khi l\u01B0u nh\xE0 cung c\u1EA5p.",
     "apiSettings.originChangeTitle": "\u26A0\uFE0F Ngu\u1ED3n Base URL \u0111\xE3 thay \u0111\u1ED5i",
     "apiSettings.originChangeMessage": "Gi\u1EEF key hi\u1EC7n t\u1EA1i s\u1EBD g\u1EEDi key \u0111\u1EBFn \u0111\u1ECBa ch\u1EC9 m\u1EDBi. N\u1EBFu nh\u1EADp sai \u0111\u1ECBa ch\u1EC9, key c\xF3 th\u1EC3 b\u1ECB l\u1ED9.",
@@ -16025,6 +16430,30 @@
     "modelSelection.catalogUnavailable": "Danh m\u1EE5c m\xF4 h\xECnh kh\xF4ng kh\u1EA3 d\u1EE5ng",
     "output.background": "N\u1EC1n",
     "canvas.aspectRatio": "T\u1EF7 l\u1EC7 khung h\xECnh",
+    "gemini.task": "T\xE1c v\u1EE5",
+    "gemini.task.standard": "Ti\xEAu chu\u1EA9n",
+    "gemini.task.layers": "T\xE1ch l\u1EDBp",
+    "gemini.task.upscale": "Ph\xF3ng to",
+    "gemini.task.depth": "B\u1EA3n \u0111\u1ED3 \u0111\u1ED9 s\xE2u",
+    "gemini.task.normals": "B\u1EA3n \u0111\u1ED3 ph\xE1p tuy\u1EBFn",
+    "gemini.task.segmentation": "M\u1EB7t n\u1EA1 ph\xE2n \u0111o\u1EA1n",
+    "gemini.thinking": "M\u1EE9c suy ngh\u0129",
+    "gemini.minimal": "T\u1ED1i thi\u1EC3u",
+    "gemini.background.transparent": "Trong su\u1ED1t",
+    "gemini.background.opaque": "\u0110\u1EE5c",
+    "canvas.customSize": "R\u1ED9ng \xD7 cao (px)",
+    "gemini.upscaleHint": "Th\xEAm m\u1ED9t \u1EA3nh. Khi ph\xF3ng to, l\u1EDDi nh\u1EAFc s\u1EBD kh\xF4ng \u0111\u01B0\u1EE3c g\u1EEDi.",
+    "gemini.referenceHint": "Th\xEAm \u1EA3nh tham chi\u1EBFu. L\u1EDDi nh\u1EAFc l\xE0 t\xF9y ch\u1ECDn.",
+    "imageEditor.mask": "M\u1EB7t n\u1EA1",
+    "imageEditor.saveMask": "L\u01B0u m\u1EB7t n\u1EA1",
+    "imageEditor.clearMask": "X\xF3a m\u1EB7t n\u1EA1",
+    "imageEditor.maskHint": "T\xF4 v\xF9ng c\u1EA7n s\u1EEDa. C\xE1c v\xF9ng kh\xE1c \u0111\u01B0\u1EE3c gi\u1EEF nguy\xEAn.",
+    "imageEditor.replacesMask": "L\u01B0u thay \u0111\u1ED5i \u1EA3nh s\u1EBD x\xF3a m\u1EB7t n\u1EA1.",
+    "imageEditor.maskOpaque": "Ch\u1ECDn \u1EA3nh kh\xF4ng c\xF3 \u0111i\u1EC3m \u1EA3nh trong su\u1ED1t.",
+    "imageEditor.maskMissing": "Thi\u1EBFu m\u1EB7t n\u1EA1 g\u1ED1c. H\xE3y th\xEAm l\u1EA1i \u1EA3nh v\xE0 v\u1EBD m\u1EB7t n\u1EA1 m\u1EDBi.",
+    "imageEditor.maskUnsupported": "D\xF9ng t\xE1c v\u1EE5 h\u1ED7 tr\u1EE3 m\u1EB7t n\u1EA1 tr\xEAn \u1EA3nh \u0111\u1EA7u ti\xEAn ho\u1EB7c x\xF3a m\u1EB7t n\u1EA1.",
+    "gemini.upscale8K": "8K c\u1EA7n h\u01A1n 2.097.152 \u0111i\u1EC3m \u1EA3nh ho\u1EB7c c\u1EA1nh d\xE0i \xEDt nh\u1EA5t 4096 px.",
+    "canvas.customSizeHint": "1024x1024 \xB7 262144\u20134194304 px \xB7 \u2264 8\u22361",
     "canvas.resolution": "\u0110\u1ED9 ph\xE2n gi\u1EA3i",
     "gemini.googleSearch": "T\xECm ki\u1EBFm Google",
     "gemini.googleImageSearch": "T\xECm ki\u1EBFm h\xECnh \u1EA3nh Google",
@@ -16054,6 +16483,17 @@
 
   // codex_image/webui/frontend/src/i18n/zh-cn.ts
   var ZH_CN_DICTIONARY = {
+    "artwork.process": "\u56FE\u7247\u5904\u7406",
+    "artwork.cutout": "\u62A0\u56FE",
+    "artwork.continue": "\u7EE7\u7EED\u4F1A\u8BDD",
+    "artwork.draftHint": "\u7528\u8FD9\u5F20\u56FE\u65B0\u5EFA\u7F16\u8F91\u8349\u7A3F\uFF0C\u786E\u8BA4\u751F\u6210\u540E\u624D\u4F1A\u63D0\u4EA4\u3002",
+    "artwork.cutoutPrompt": "\u4FDD\u7559\u4E3B\u4F53\u7684\u539F\u8C8C\u548C\u7EC6\u8282\uFF0C\u79FB\u9664\u80CC\u666F\uFF0C\u8F93\u51FA\u900F\u660E\u5E95\u56FE\u50CF\u3002",
+    "artwork.svgPrompt": "\u6309\u539F\u56FE\u6392\u7248\u62C6\u5206\u56FE\u5C42\uFF0C\u4FDD\u6301\u6587\u5B57\u53EF\u7F16\u8F91\u3002",
+    "artwork.extras": "\u9644\u56FE",
+    "artwork.reset": "\u8FD8\u539F\u56FE\u5C42",
+    "artwork.noSvg": "\u672A\u6536\u5230\u53EF\u7528\u7684 SVG",
+    "artwork.noPreview": "\u7F3A\u5C11 PNG \u9884\u89C8",
+    "artwork.incomplete": "\u90E8\u5206\u6587\u4EF6\u7F3A\u5931\u6216\u56FE\u5C42\u4E0D\u5B8C\u6574",
     "appearance.open": "\u8C03\u6574\u914D\u8272",
     "appearance.skin": "\u76AE\u80A4",
     "appearance.default": "\u539F\u8272",
@@ -17318,6 +17758,10 @@
     "apiSettings.save": "\u4FDD\u5B58 API \u8BBE\u7F6E",
     "apiSettings.loadFailed": "API \u8BBE\u7F6E\u8BFB\u53D6\u5931\u8D25",
     "apiSettings.savedKeyPlaceholder": "\u540E\u7AEF\u5DF2\u4FDD\u5B58 API Key\uFF0C\u8F93\u5165\u65B0 key \u53EF\u8986\u76D6",
+    "gemini.storeInteraction": "\u7531 Google \u4FDD\u5B58\u8F93\u5165\u548C\u7ED3\u679C\u4EE5\u4FBF\u7EED\u804A",
+    "gemini.previousInteractionId": "\u4E0A\u4E00\u8F6E\u4F1A\u8BDD ID\uFF08\u53EF\u9009\uFF09",
+    "apiSettings.vertexHint": "\u8BF7\u5355\u72EC\u914D\u7F6E Vertex AI\uFF0C\u5C06 PROJECT_ID \u66FF\u6362\u4E3A\u9879\u76EE ID\u3002\u5728 API Key \u680F\u586B\u5165\u77ED\u671F OAuth \u8BBF\u95EE\u4EE4\u724C\uFF0C\u8FC7\u671F\u540E\u624B\u52A8\u66F4\u65B0\u3002",
+    "apiSettings.interactionsHint": "\u8BF7\u4F7F\u7528 Gemini API Key\u3002\u4EC5\u652F\u6301 Google \u5B98\u65B9\u5730\u5740 \xB7 https://generativelanguage.googleapis.com/v1beta",
     "apiSettings.apiKeyRequired": "\u8BF7\u586B\u5199 API Key \u540E\u518D\u4FDD\u5B58\u4F9B\u5E94\u5546\u3002",
     "apiSettings.originChangeTitle": "\u26A0\uFE0F Base URL \u57DF\u540D\u5DF2\u66F4\u6539",
     "apiSettings.originChangeMessage": "\u4FDD\u7559\u539F Key \u540E\uFF0C\u5B83\u4F1A\u968F\u8BF7\u6C42\u53D1\u9001\u5230\u65B0\u5730\u5740\u3002\u82E5\u65B0\u5730\u5740\u586B\u5199\u9519\u8BEF\uFF0CKey \u53EF\u80FD\u6CC4\u9732\u3002",
@@ -17474,6 +17918,30 @@
     "modelSelection.catalogUnavailable": "\u6A21\u578B\u76EE\u5F55\u4E0D\u53EF\u7528",
     "output.background": "\u80CC\u666F",
     "canvas.aspectRatio": "\u753B\u9762\u6BD4\u4F8B",
+    "gemini.task": "\u4EFB\u52A1",
+    "gemini.task.standard": "\u5E38\u89C4",
+    "gemini.task.layers": "\u5206\u79BB\u56FE\u5C42",
+    "gemini.task.upscale": "\u653E\u5927",
+    "gemini.task.depth": "\u6DF1\u5EA6\u56FE",
+    "gemini.task.normals": "\u6CD5\u7EBF\u56FE",
+    "gemini.task.segmentation": "\u5206\u5272\u8499\u7248",
+    "gemini.thinking": "\u601D\u8003\u5F3A\u5EA6",
+    "gemini.minimal": "\u6700\u4F4E",
+    "gemini.background.transparent": "\u900F\u660E",
+    "gemini.background.opaque": "\u4E0D\u900F\u660E",
+    "canvas.customSize": "\u5BBD \xD7 \u9AD8\uFF08\u50CF\u7D20\uFF09",
+    "gemini.upscaleHint": "\u8BF7\u6DFB\u52A0\u4E00\u5F20\u539F\u56FE\uFF0C\u653E\u5927\u65F6\u4E0D\u53D1\u9001\u63D0\u793A\u8BCD\u3002",
+    "gemini.referenceHint": "\u8BF7\u6DFB\u52A0\u53C2\u8003\u56FE\uFF0C\u63D0\u793A\u8BCD\u53EF\u7559\u7A7A\u3002",
+    "imageEditor.mask": "\u8499\u7248",
+    "imageEditor.saveMask": "\u4FDD\u5B58\u8499\u7248",
+    "imageEditor.clearMask": "\u6E05\u7A7A\u8499\u7248",
+    "imageEditor.maskHint": "\u6D82\u62B9\u8981\u4FEE\u6539\u7684\u533A\u57DF\uFF0C\u672A\u6D82\u62B9\u5904\u4FDD\u7559\u539F\u56FE\u3002",
+    "imageEditor.replacesMask": "\u4FDD\u5B58\u56FE\u50CF\u4FEE\u6539\u4F1A\u79FB\u9664\u73B0\u6709\u8499\u7248\u3002",
+    "imageEditor.maskOpaque": "\u8BF7\u9009\u62E9\u6CA1\u6709\u900F\u660E\u50CF\u7D20\u7684\u539F\u56FE\u3002",
+    "imageEditor.maskMissing": "\u539F\u4EFB\u52A1\u7684\u8499\u7248\u7F3A\u5931\uFF0C\u65E0\u6CD5\u590D\u7528\u3002\u8BF7\u91CD\u65B0\u6DFB\u52A0\u539F\u56FE\u5E76\u7ED8\u5236\u8499\u7248\u3002",
+    "imageEditor.maskUnsupported": "\u8BF7\u5728\u652F\u6301\u8499\u7248\u7684\u4EFB\u52A1\u4E2D\u4F7F\u7528\u9996\u56FE\u8499\u7248\uFF0C\u6216\u6E05\u7A7A\u8499\u7248\u3002",
+    "gemini.upscale8K": "\u653E\u5927\u5230 8K \u9700\u8981\u539F\u56FE\u8D85\u8FC7 2,097,152 \u50CF\u7D20\u6216\u957F\u8FB9\u81F3\u5C11 4096 \u50CF\u7D20\u3002",
+    "canvas.customSizeHint": "1024x1024 \xB7 262144\u20134194304 px \xB7 \u2264 8\u22361",
     "canvas.resolution": "\u5206\u8FA8\u7387",
     "gemini.googleSearch": "Google \u641C\u7D22",
     "gemini.googleImageSearch": "Google \u56FE\u7247\u641C\u7D22",
@@ -17503,6 +17971,17 @@
 
   // codex_image/webui/frontend/src/i18n/zh-hk.ts
   var ZH_HK_DICTIONARY = {
+    "artwork.process": "\u5716\u7247\u8655\u7406",
+    "artwork.cutout": "\u53BB\u80CC",
+    "artwork.continue": "\u7E7C\u7E8C\u5C0D\u8A71",
+    "artwork.draftHint": "\u4EE5\u9019\u5F35\u5716\u5EFA\u7ACB\u7DE8\u8F2F\u8349\u7A3F\uFF0C\u78BA\u8A8D\u751F\u6210\u5F8C\u624D\u6703\u63D0\u4EA4\u3002",
+    "artwork.cutoutPrompt": "\u4FDD\u7559\u4E3B\u9AD4\u539F\u8C8C\u548C\u7D30\u7BC0\uFF0C\u79FB\u9664\u80CC\u666F\uFF0C\u8F38\u51FA\u900F\u660E\u5E95\u5716\u7247\u3002",
+    "artwork.svgPrompt": "\u4F9D\u7167\u539F\u5716\u6392\u7248\u5206\u62C6\u5716\u5C64\uFF0C\u4FDD\u7559\u53EF\u7DE8\u8F2F\u6587\u5B57\u3002",
+    "artwork.extras": "\u9644\u5716",
+    "artwork.reset": "\u9084\u539F\u5716\u5C64",
+    "artwork.noSvg": "\u672A\u6536\u5230\u53EF\u7528\u7684 SVG",
+    "artwork.noPreview": "\u7F3A\u5C11 PNG \u9810\u89BD",
+    "artwork.incomplete": "\u90E8\u5206\u6A94\u6848\u907A\u5931\u6216\u5716\u5C64\u4E0D\u5B8C\u6574",
     "appearance.open": "\u8ABF\u6574\u914D\u8272",
     "appearance.skin": "\u914D\u8272",
     "appearance.default": "\u539F\u8272",
@@ -18673,6 +19152,10 @@
     "apiSettings.save": "\u5132\u5B58API\u8A2D\u5B9A",
     "apiSettings.loadFailed": "API\u8A2D\u5B9A\u8B80\u53D6\u5931\u6557",
     "apiSettings.savedKeyPlaceholder": "\u5F8C\u7AEF\u5DF2\u5132\u5B58API Key\uFF0C\u8F38\u5165\u65B0 key \u53EF\u8986\u84CB",
+    "gemini.storeInteraction": "\u7531 Google \u5132\u5B58\u8F38\u5165\u548C\u7D50\u679C\u4EE5\u7E7C\u7E8C\u5C0D\u8A71",
+    "gemini.previousInteractionId": "\u4E0A\u4E00\u8F2A\u4E92\u52D5 ID\uFF08\u9078\u586B\uFF09",
+    "apiSettings.vertexHint": "\u8ACB\u55AE\u7368\u8A2D\u5B9A Vertex AI\uFF0C\u5C07 PROJECT_ID \u63DB\u6210\u9805\u76EE ID\u3002\u5728 API Key \u6B04\u586B\u5165\u77ED\u671F OAuth \u5B58\u53D6\u6B0A\u6756\uFF0C\u5230\u671F\u5F8C\u624B\u52D5\u66F4\u65B0\u3002",
+    "apiSettings.interactionsHint": "\u8ACB\u4F7F\u7528 Gemini API Key\u3002\u53EA\u652F\u63F4 Google \u5B98\u65B9\u7DB2\u5740 \xB7 https://generativelanguage.googleapis.com/v1beta",
     "apiSettings.apiKeyRequired": "\u8ACB\u586B\u5BEB API Key \u5F8C\u518D\u5132\u5B58\u4F9B\u61C9\u5546\u3002",
     "apiSettings.originChangeTitle": "\u26A0\uFE0F Base URL \u7DB2\u57DF\u5DF2\u8B8A\u66F4",
     "apiSettings.originChangeMessage": "\u4FDD\u7559\u539F Key \u5F8C\uFF0C\u5B83\u6703\u96A8\u8ACB\u6C42\u50B3\u9001\u5230\u65B0\u5730\u5740\u3002\u82E5\u65B0\u5730\u5740\u586B\u5BEB\u932F\u8AA4\uFF0CKey \u53EF\u80FD\u6D29\u6F0F\u3002",
@@ -18828,6 +19311,30 @@
     "modelSelection.catalogUnavailable": "\u6A21\u578B\u76EE\u9304\u4E0D\u53EF\u7528",
     "output.background": "\u80CC\u666F",
     "canvas.aspectRatio": "\u756B\u9762\u6BD4\u4F8B",
+    "gemini.task": "\u4EFB\u52D9",
+    "gemini.task.standard": "\u4E00\u822C",
+    "gemini.task.layers": "\u5206\u96E2\u5716\u5C64",
+    "gemini.task.upscale": "\u653E\u5927",
+    "gemini.task.depth": "\u6DF1\u5EA6\u5716",
+    "gemini.task.normals": "\u6CD5\u7DDA\u5716",
+    "gemini.task.segmentation": "\u5206\u5272\u906E\u7F69",
+    "gemini.thinking": "\u601D\u8003\u5F37\u5EA6",
+    "gemini.minimal": "\u6700\u4F4E",
+    "gemini.background.transparent": "\u900F\u660E",
+    "gemini.background.opaque": "\u4E0D\u900F\u660E",
+    "canvas.customSize": "\u5BEC \xD7 \u9AD8\uFF08\u50CF\u7D20\uFF09",
+    "gemini.upscaleHint": "\u8ACB\u65B0\u589E\u4E00\u5F35\u539F\u5716\uFF0C\u653E\u5927\u6642\u4E0D\u50B3\u9001\u63D0\u793A\u8A5E\u3002",
+    "gemini.referenceHint": "\u8ACB\u65B0\u589E\u53C3\u8003\u5716\uFF0C\u63D0\u793A\u8A5E\u53EF\u7559\u7A7A\u3002",
+    "imageEditor.mask": "\u906E\u7F69",
+    "imageEditor.saveMask": "\u5132\u5B58\u906E\u7F69",
+    "imageEditor.clearMask": "\u6E05\u9664\u906E\u7F69",
+    "imageEditor.maskHint": "\u5857\u62B9\u8981\u4FEE\u6539\u7684\u5340\u57DF\uFF0C\u5176\u9918\u90E8\u5206\u4FDD\u7559\u539F\u5716\u3002",
+    "imageEditor.replacesMask": "\u5132\u5B58\u5F71\u50CF\u8B8A\u66F4\u6703\u79FB\u9664\u73FE\u6709\u906E\u7F69\u3002",
+    "imageEditor.maskOpaque": "\u8ACB\u9078\u64C7\u6C92\u6709\u900F\u660E\u50CF\u7D20\u7684\u539F\u5716\u3002",
+    "imageEditor.maskMissing": "\u539F\u4EFB\u52D9\u7684\u906E\u7F69\u907A\u5931\uFF0C\u7121\u6CD5\u91CD\u7528\u3002\u8ACB\u91CD\u65B0\u52A0\u5165\u539F\u5716\u4E26\u7E6A\u88FD\u906E\u7F69\u3002",
+    "imageEditor.maskUnsupported": "\u8ACB\u4F7F\u7528\u652F\u63F4\u9996\u5716\u906E\u7F69\u7684\u4EFB\u52D9\uFF0C\u6216\u6E05\u9664\u906E\u7F69\u3002",
+    "gemini.upscale8K": "\u653E\u5927\u81F3 8K \u9700\u8981\u8D85\u904E 2,097,152 \u50CF\u7D20\u6216\u9577\u908A\u81F3\u5C11 4096 \u50CF\u7D20\u3002",
+    "canvas.customSizeHint": "1024x1024 \xB7 262144\u20134194304 px \xB7 \u2264 8\u22361",
     "canvas.resolution": "\u89E3\u50CF\u5EA6",
     "gemini.googleSearch": "Google \u641C\u5C0B",
     "gemini.googleImageSearch": "Google \u5716\u7247\u641C\u5C0B",
@@ -18952,6 +19459,17 @@
 
   // codex_image/webui/frontend/src/i18n/zh-tw.ts
   var ZH_TW_DICTIONARY = {
+    "artwork.process": "\u5716\u7247\u8655\u7406",
+    "artwork.cutout": "\u53BB\u80CC",
+    "artwork.continue": "\u7E7C\u7E8C\u5C0D\u8A71",
+    "artwork.draftHint": "\u7528\u9019\u5F35\u5716\u5EFA\u7ACB\u7DE8\u8F2F\u8349\u7A3F\uFF0C\u78BA\u8A8D\u751F\u6210\u5F8C\u624D\u6703\u9001\u51FA\u3002",
+    "artwork.cutoutPrompt": "\u4FDD\u7559\u4E3B\u9AD4\u539F\u8C8C\u8207\u7D30\u7BC0\uFF0C\u79FB\u9664\u80CC\u666F\uFF0C\u8F38\u51FA\u900F\u660E\u5E95\u5716\u7247\u3002",
+    "artwork.svgPrompt": "\u4F9D\u7167\u539F\u5716\u7248\u9762\u62C6\u5206\u5716\u5C64\uFF0C\u4FDD\u6301\u6587\u5B57\u53EF\u7DE8\u8F2F\u3002",
+    "artwork.extras": "\u9644\u5716",
+    "artwork.reset": "\u9084\u539F\u5716\u5C64",
+    "artwork.noSvg": "\u672A\u6536\u5230\u53EF\u7528\u7684 SVG",
+    "artwork.noPreview": "\u7F3A\u5C11 PNG \u9810\u89BD",
+    "artwork.incomplete": "\u90E8\u5206\u6A94\u6848\u907A\u5931\u6216\u5716\u5C64\u4E0D\u5B8C\u6574",
     "appearance.open": "\u8ABF\u6574\u914D\u8272",
     "appearance.skin": "\u914D\u8272",
     "appearance.default": "\u539F\u8272",
@@ -20122,6 +20640,10 @@
     "apiSettings.save": "\u5132\u5B58API\u8A2D\u5B9A",
     "apiSettings.loadFailed": "API\u8A2D\u5B9A\u8B80\u53D6\u5931\u6557",
     "apiSettings.savedKeyPlaceholder": "\u5F8C\u7AEF\u5DF2\u5132\u5B58API Key\uFF0C\u8F38\u5165\u65B0 key \u53EF\u8986\u84CB",
+    "gemini.storeInteraction": "\u7531 Google \u5132\u5B58\u8F38\u5165\u548C\u7D50\u679C\u4EE5\u7E7C\u7E8C\u5C0D\u8A71",
+    "gemini.previousInteractionId": "\u4E0A\u4E00\u8F2A\u4E92\u52D5 ID\uFF08\u9078\u586B\uFF09",
+    "apiSettings.vertexHint": "\u8ACB\u55AE\u7368\u8A2D\u5B9A Vertex AI\uFF0C\u5C07 PROJECT_ID \u66FF\u63DB\u70BA\u5C08\u6848 ID\u3002\u5728 API Key \u6B04\u586B\u5165\u77ED\u671F OAuth \u5B58\u53D6\u6B0A\u6756\uFF0C\u904E\u671F\u5F8C\u624B\u52D5\u66F4\u65B0\u3002",
+    "apiSettings.interactionsHint": "\u8ACB\u4F7F\u7528 Gemini API Key\u3002\u50C5\u652F\u63F4 Google \u5B98\u65B9\u4F4D\u5740 \xB7 https://generativelanguage.googleapis.com/v1beta",
     "apiSettings.apiKeyRequired": "\u8ACB\u586B\u5BEB API Key \u5F8C\u518D\u5132\u5B58\u4F9B\u61C9\u5546\u3002",
     "apiSettings.originChangeTitle": "\u26A0\uFE0F Base URL \u7DB2\u57DF\u5DF2\u8B8A\u66F4",
     "apiSettings.originChangeMessage": "\u4FDD\u7559\u539F Key \u5F8C\uFF0C\u5B83\u6703\u96A8\u8ACB\u6C42\u50B3\u9001\u5230\u65B0\u4F4D\u5740\u3002\u82E5\u65B0\u4F4D\u5740\u586B\u5BEB\u932F\u8AA4\uFF0CKey \u53EF\u80FD\u5916\u6D29\u3002",
@@ -20277,6 +20799,30 @@
     "modelSelection.catalogUnavailable": "\u6A21\u578B\u76EE\u9304\u4E0D\u53EF\u7528",
     "output.background": "\u80CC\u666F",
     "canvas.aspectRatio": "\u756B\u9762\u6BD4\u4F8B",
+    "gemini.task": "\u4EFB\u52D9",
+    "gemini.task.standard": "\u4E00\u822C",
+    "gemini.task.layers": "\u5206\u96E2\u5716\u5C64",
+    "gemini.task.upscale": "\u653E\u5927",
+    "gemini.task.depth": "\u6DF1\u5EA6\u5716",
+    "gemini.task.normals": "\u6CD5\u7DDA\u5716",
+    "gemini.task.segmentation": "\u5206\u5272\u906E\u8272\u7247",
+    "gemini.thinking": "\u601D\u8003\u5F37\u5EA6",
+    "gemini.minimal": "\u6700\u4F4E",
+    "gemini.background.transparent": "\u900F\u660E",
+    "gemini.background.opaque": "\u4E0D\u900F\u660E",
+    "canvas.customSize": "\u5BEC \xD7 \u9AD8\uFF08\u50CF\u7D20\uFF09",
+    "gemini.upscaleHint": "\u8ACB\u65B0\u589E\u4E00\u5F35\u539F\u5716\uFF0C\u653E\u5927\u6642\u4E0D\u50B3\u9001\u63D0\u793A\u8A5E\u3002",
+    "gemini.referenceHint": "\u8ACB\u65B0\u589E\u53C3\u8003\u5716\uFF0C\u63D0\u793A\u8A5E\u53EF\u7559\u7A7A\u3002",
+    "imageEditor.mask": "\u906E\u8272\u7247",
+    "imageEditor.saveMask": "\u5132\u5B58\u906E\u8272\u7247",
+    "imageEditor.clearMask": "\u6E05\u9664\u906E\u8272\u7247",
+    "imageEditor.maskHint": "\u5857\u62B9\u8981\u4FEE\u6539\u7684\u5340\u57DF\uFF0C\u5176\u9918\u90E8\u5206\u4FDD\u7559\u539F\u5716\u3002",
+    "imageEditor.replacesMask": "\u5132\u5B58\u5F71\u50CF\u8B8A\u66F4\u6703\u79FB\u9664\u73FE\u6709\u906E\u8272\u7247\u3002",
+    "imageEditor.maskOpaque": "\u8ACB\u9078\u64C7\u6C92\u6709\u900F\u660E\u50CF\u7D20\u7684\u539F\u5716\u3002",
+    "imageEditor.maskMissing": "\u539F\u4EFB\u52D9\u7684\u906E\u8272\u7247\u907A\u5931\uFF0C\u7121\u6CD5\u91CD\u7528\u3002\u8ACB\u91CD\u65B0\u52A0\u5165\u539F\u5716\u4E26\u7E6A\u88FD\u906E\u8272\u7247\u3002",
+    "imageEditor.maskUnsupported": "\u8ACB\u4F7F\u7528\u652F\u63F4\u9996\u5716\u906E\u8272\u7247\u7684\u4EFB\u52D9\uFF0C\u6216\u6E05\u9664\u906E\u8272\u7247\u3002",
+    "gemini.upscale8K": "\u653E\u5927\u81F3 8K \u9700\u8981\u8D85\u904E 2,097,152 \u50CF\u7D20\u6216\u9577\u908A\u81F3\u5C11 4096 \u50CF\u7D20\u3002",
+    "canvas.customSizeHint": "1024x1024 \xB7 262144\u20134194304 px \xB7 \u2264 8\u22361",
     "canvas.resolution": "\u89E3\u6790\u5EA6",
     "gemini.googleSearch": "Google \u641C\u5C0B",
     "gemini.googleImageSearch": "Google \u5716\u7247\u641C\u5C0B",
@@ -21535,7 +22081,7 @@
     return { prompt: methods.getPromptText?.() || "", prompt_image_mentions: captureImageMentions(), images: (state33.images || []).map((item) => ({ ...item })), files: (state33.referenceFiles || []).map((item) => ({ ...item })), mode: state33.mode };
   }
   function key(draft2) {
-    return JSON.stringify([draft2.prompt, draft2.prompt_image_mentions, draft2.images.map((item) => [item.id, item.name, item.file ? null : item.previewUrl, item.file?.size, item.file?.lastModified, item.markupFile?.size, item.markupFile?.lastModified]), draft2.files.map((item) => [item.id, item.filename, item.file?.size, item.file?.lastModified, item.markupFile?.size, item.markupFile?.lastModified]), draft2.mode]);
+    return JSON.stringify([draft2.prompt, draft2.prompt_image_mentions, draft2.images.map((item) => [item.id, item.name, item.file ? null : item.previewUrl, item.file?.size, item.file?.lastModified, item.markupFile?.size, item.markupFile?.lastModified, item.maskFile?.size, item.maskFile?.lastModified]), draft2.files.map((item) => [item.id, item.filename, item.file?.size, item.file?.lastModified, item.markupFile?.size, item.markupFile?.lastModified]), draft2.mode]);
   }
   function composerFingerprint() {
     return key(capture());
@@ -22684,6 +23230,7 @@
       selectedModelId: null,
       selectedProviderId: null,
       selectedProviderBindingId: null,
+      interactionBindingKey: "",
       lastModelByFamily: {},
       lastProviderByModel: {},
       lastProviderSelectionByModel: {},
@@ -22939,6 +23486,115 @@
   // codex_image/webui/frontend/legacy-app.js
   initializeLegacyBridge();
 
+  // codex_image/webui/frontend/src/nano-banana.ts
+  var NANO_BANANA_3 = "nano-banana-3";
+  function isNanoBananaProfile(profile = "") {
+    return [
+      "gemini_generate_content",
+      "gemini_change2pro_generate_content",
+      "gemini_vertex_generate_content",
+      "gemini_interactions"
+    ].includes(profile);
+  }
+  function nanoBananaDimensionsValid(width, height) {
+    return Number.isInteger(width) && Number.isInteger(height) && width > 0 && height > 0 && width * height >= 512 ** 2 && width * height <= 2048 ** 2 && Math.max(width, height) <= 8 * Math.min(width, height);
+  }
+  function validNanoBananaSize(value) {
+    const match = typeof value === "string" && /^([1-9]\d{0,3})x([1-9]\d{0,3})$/.exec(value);
+    return !!match && nanoBananaDimensionsValid(Number(match[1]), Number(match[2]));
+  }
+  function nanoBananaOptionLabel(id, value) {
+    if (id === "gemini.task") return value === "svg" ? "SVG" : translate(`gemini.task.${value}`);
+    if (id === "gemini.background" && value !== "auto") return translate(`gemini.background.${value}`);
+    if (id === "gemini.thinking" && value === "minimal") return translate("gemini.minimal");
+    if (id === "gemini.thinking" || (id === "gemini.background" || id === "canvas.aspect_ratio") && value === "auto") {
+      return translate(`history.quality.${value}`);
+    }
+    if (id === "canvas.resolution" && value === "custom") return translate("output.sizeCustom");
+    return String(value);
+  }
+  function nanoBananaTaskTitle(task) {
+    const operation = task?.gemini_task || task?.generation_snapshot?.requested_parameters?.["gemini.task"];
+    return nanoBananaPromptOptional(operation) ? nanoBananaOptionLabel("gemini.task", operation) : "";
+  }
+  function nanoBananaPromptOptional(task) {
+    return ["upscale", "layers", "depth", "normals", "segmentation"].includes(String(task));
+  }
+  function nanoBananaControls(draft2, profile, masked) {
+    const values = { ...draft2 };
+    const native = isNanoBananaProfile(profile);
+    const interactions = profile === "gemini_interactions";
+    const hidden = /* @__PURE__ */ new Set();
+    const omit = (...keys) => {
+      for (const key2 of keys) {
+        hidden.add(key2);
+        delete values[key2];
+      }
+    };
+    if (!native) {
+      omit("gemini.task", "gemini.background", "gemini.thinking");
+      if (profile !== "openai_images") omit("gemini.google_search", "gemini.safety_settings");
+    }
+    const task = String(values["gemini.task"] || "standard");
+    const upscale = task === "upscale";
+    const maskActive = native && masked && !upscale && task !== "svg";
+    const layers = task === "layers";
+    if (!interactions) omit("gemini.store_interaction");
+    const safety = values["gemini.safety_settings"];
+    if (interactions && safety && typeof safety === "object") {
+      values["gemini.safety_settings"] = Object.fromEntries(
+        Object.entries(safety).filter(([, threshold]) => threshold !== "BLOCK_NONE")
+      );
+    }
+    if (!interactions || task === "svg" || !values["gemini.store_interaction"]) omit("gemini.previous_interaction_id");
+    if (task !== "standard") values["output.count"] = 1;
+    if (task === "layers" || upscale) omit("gemini.background");
+    if (upscale) omit("gemini.thinking");
+    if (upscale || task === "svg") omit("gemini.google_search");
+    const resolutions = maskActive || layers ? ["1K", "2K"] : upscale ? ["2K", "4K", "8K"] : ["1K", "2K", "4K"];
+    if (!upscale && !maskActive && native) {
+      if (!layers) resolutions.push("8K");
+      if (profile === "gemini_vertex_generate_content") resolutions.push("custom");
+    }
+    if (!resolutions.includes(String(values["canvas.resolution"]))) {
+      values["canvas.resolution"] = maskActive || upscale || layers ? "2K" : "1K";
+    }
+    if (values["canvas.resolution"] !== "custom") omit("canvas.custom_size");
+    else omit("canvas.aspect_ratio");
+    if (upscale || maskActive) values["canvas.aspect_ratio"] = "auto";
+    function definitions(items) {
+      const order = [
+        "gemini.task",
+        "output.count",
+        "canvas.aspect_ratio",
+        "canvas.resolution",
+        "canvas.custom_size",
+        "gemini.background",
+        "gemini.thinking",
+        "gemini.safety_settings",
+        "gemini.google_search"
+      ];
+      const rank = (id) => order.includes(id) ? order.indexOf(id) : order.length;
+      const visible = items.filter((item) => !hidden.has(item.id));
+      if (native) visible.sort((a, b) => rank(a.id) - rank(b.id));
+      return visible.map((item) => {
+        if (item.id === "canvas.resolution") return { ...item, allowed_values: resolutions, full_width: native };
+        if (item.id === "gemini.thinking" && layers) return { ...item, full_width: true };
+        if (item.id === "canvas.aspect_ratio" && (upscale || maskActive)) return null;
+        if (item.id === "output.count" && task !== "standard") return null;
+        if (item.id === "gemini.task") {
+          const allowed = item.allowed_values.filter((option2) => !masked || option2 === task || !["upscale", "svg"].includes(String(option2)));
+          return { ...item, allowed_values: allowed, full_width: task !== "standard" };
+        }
+        return item;
+      }).filter((item) => !!item);
+    }
+    const previous = String(values["gemini.previous_interaction_id"] || "").trim();
+    if (previous) values["gemini.previous_interaction_id"] = previous;
+    else delete values["gemini.previous_interaction_id"];
+    return { values, definitions, task };
+  }
+
   // codex_image/webui/frontend/src/gpt-image-models.ts
   function isGptImageModel(modelId) {
     return ["gpt-image-2", "gpt-image-2.5-flare", "gpt-image-2.5-sunburst", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst"].includes(String(modelId || ""));
@@ -23170,7 +23826,7 @@
     if (!catalog || !family) return;
     const models = modelsForFamily(catalog, familyId);
     const remembered = state33.lastModelByFamily[familyId];
-    const model = models.find((item) => item.id === remembered) || models[0];
+    const model = models.find((item) => item.id === remembered) || familyId === "gemini-image" && models.find((item) => eligibleProviderBindings(catalog, item.id, state33.mode === "edit" ? "edit" : "generate").length > 0) || models[0];
     if (!model) return;
     saveCurrentModelParameterDraft();
     state33.selectedFamilyId = familyId;
@@ -23492,6 +24148,10 @@
     state33.selectedProviderBindingId = selected.binding.id;
     getLegacyBridge().methods.persistModelSelection?.();
     renderProviderSelection();
+    if (modelId === "nano-banana-3") {
+      getLegacyBridge().methods.renderCurrentModelParameters?.();
+      getLegacyBridge().methods.refreshOutputSettingsLock?.();
+    }
     getLegacyBridge().methods.updateModeSpecificSettings?.();
     getLegacyBridge().methods.updateCompression?.();
     getLegacyBridge().methods.updateRequestPreview?.();
@@ -23650,6 +24310,7 @@
     return pixels >= 655360 && pixels <= 8294400;
   }
   function parameterValueValid(definition, value) {
+    if (definition.id === "canvas.custom_size") return validNanoBananaSize(value);
     if (definition.id === "canvas.size" && definition.allowed_values.length === 0) {
       return gptSizeValid(value);
     }
@@ -23735,9 +24396,16 @@
     return { values, defaulted, dropped };
   }
   function migrateParameterValues(model, previous) {
+    if (model.id === NANO_BANANA_3) {
+      const reusable = { ...previous };
+      delete reusable["gemini.store_interaction"];
+      delete reusable["gemini.previous_interaction_id"];
+      return initializeParameterDraft(model, reusable);
+    }
     return initializeParameterDraft(model, previous);
   }
   function parameterAffectsVisibility(model, parameterId) {
+    if (model.id === NANO_BANANA_3 && parameterId === "gemini.task") return true;
     return model.parameters.some((definition) => definition.visible_when.some(
       (condition) => condition.parameter_id === parameterId
     ));
@@ -23751,11 +24419,30 @@
   }
   function activeParameterValues(model) {
     const { state: state33 } = getLegacyBridge();
-    return activeParameterValuesFor(
+    const values = activeParameterValuesFor(
       model,
       state33.mode,
       state33.parameterDraftsByModel[model.id] || {}
     );
+    return model.id === NANO_BANANA_3 ? currentNanoBananaControls(values).values : values;
+  }
+  function currentNanoBananaControls(values) {
+    const { state: state33 } = getLegacyBridge();
+    const binding = selectedProviderBinding();
+    const currentKey = providerBindingSelectionKey(state33.selectedProviderId || "", binding?.id || "");
+    const scoped = currentKey === state33.interactionBindingKey ? values : { ...values, "gemini.store_interaction": false, "gemini.previous_interaction_id": "" };
+    return nanoBananaControls(scoped, binding?.protocol_profile || "", Boolean(state33.images?.[0]?.maskFile));
+  }
+  function restoreNanoBananaParameters(values, providerId, bindingId) {
+    const { state: state33, methods } = getLegacyBridge();
+    const model = state33.generationCatalog?.models.find((item) => item.id === NANO_BANANA_3);
+    if (!model || state33.selectedModelId !== model.id) return;
+    const report = migrateParameterValues(model, values);
+    state33.parameterDraftsByModel[model.id] = report.values;
+    state33.interactionBindingKey = providerBindingSelectionKey(providerId, bindingId);
+    renderCurrentModelParameters();
+    methods.persistModelSelection?.();
+    methods.updateRequestPreview?.();
   }
   function fieldShell(definition) {
     const field = document.createElement("div");
@@ -23785,7 +24472,15 @@
     const currentDefinition = model.parameters.find((item) => item.id === definition.id);
     if (!currentDefinition) return;
     setParameterValue(model.id, currentDefinition.id, value);
-    if (rerender) renderModelParameters(model, { readOnly: false });
+    if (rerender) {
+      const focused = document.activeElement;
+      const restore = focused && context.root.contains(focused);
+      renderModelParameters(model, { readOnly: false });
+      if (restore) {
+        const field = Array.from(context.root.querySelectorAll("[data-parameter-id]")).find((item) => item.dataset.parameterId === definition.id);
+        field?.querySelector('select, input, button[aria-pressed="true"]')?.focus({ preventScroll: true });
+      }
+    }
   }
   function renderSelect(definition, value, context) {
     const field = fieldShell(definition);
@@ -23795,7 +24490,7 @@
     definition.allowed_values.forEach((allowed) => {
       const option2 = document.createElement("option");
       option2.value = String(allowed);
-      option2.textContent = String(allowed);
+      option2.textContent = nanoBananaOptionLabel(definition.id, allowed);
       select.append(option2);
     });
     select.value = String(value);
@@ -23828,7 +24523,8 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = `radio-btn${allowed === value ? " active" : ""}`;
-      button.textContent = String(allowed);
+      button.textContent = nanoBananaOptionLabel(definition.id, allowed);
+      button.title = button.textContent;
       button.disabled = context.readOnly;
       button.tabIndex = context.readOnly ? -1 : 0;
       button.setAttribute("aria-pressed", allowed === value ? "true" : "false");
@@ -23982,11 +24678,14 @@
     const handle = () => {
       if (context.readOnly) return;
       if (definition.value_type !== "object") {
-        const message2 = parameterValueValid(definition, input.value) ? "" : translate("modelParameters.invalidValue");
+        const custom = definition.id === "canvas.custom_size";
+        const next = custom ? input.value.trim().replace(/\s*[X×x]\s*/, "x") : input.value;
+        const message2 = parameterValueValid(definition, next) ? "" : translate(custom ? "canvas.customSizeHint" : "modelParameters.invalidValue");
+        input.setAttribute("aria-invalid", String(Boolean(message2)));
         error.textContent = message2;
         error.classList.toggle("hidden", !message2);
         setValidationError(interactiveModel(context).id, definition.id, message2);
-        if (!message2) commitValue(context, definition, input.value);
+        if (!message2) commitValue(context, definition, next);
         return;
       }
       let parsed;
@@ -24002,6 +24701,10 @@
       setValidationError(interactiveModel(context).id, definition.id, message);
       if (!message) commitValue(context, definition, parsed);
     };
+    if (definition.id === "canvas.custom_size") {
+      input.placeholder = "1024x1024";
+      input.title = translate("canvas.customSizeHint");
+    }
     input.addEventListener("input", handle);
     input.addEventListener("blur", handle);
     field.append(input, error);
@@ -24095,6 +24798,7 @@
     const field = fieldShell(definition);
     const group = document.createElement("div");
     group.className = "radio-group model-aspect-ratio-grid";
+    if (!context.readOnly && context.model.id === NANO_BANANA_3) group.classList.add("nano-banana-ratios");
     group.setAttribute("role", "group");
     group.setAttribute("aria-label", translate(definition.label_key));
     aspectRatioSlots(definition.allowed_values.map(String)).forEach((ratioSlot) => {
@@ -24112,7 +24816,7 @@
         const icon = createAspectRatioIcon(allowed);
         const label = document.createElement("span");
         label.className = "aspect-ratio-label";
-        label.textContent = allowed;
+        label.textContent = nanoBananaOptionLabel(definition.id, allowed);
         if (icon) button.append(icon, label);
         else {
           button.classList.add("aspect-ratio-no-icon");
@@ -24160,6 +24864,7 @@
   function parameterTranslations(definition) {
     return [
       translate(definition.label_key),
+      ...definition.allowed_values.map((option2) => nanoBananaOptionLabel(definition.id, option2)),
       ...(definition.object_choices || []).flatMap((choice) => [
         translate(choice.label_key),
         ...choice.label_keys.map((key2) => translate(key2))
@@ -24271,7 +24976,28 @@
     els44.transparentBackgroundField?.classList.toggle("hidden", !legacyGpt);
     root.classList.toggle("hidden", legacyGpt);
     if (legacyGpt) root.replaceChildren();
-    else renderInteractiveParameterDefinitionsInto(
+    else if (model.id === NANO_BANANA_3) {
+      const controls = currentNanoBananaControls(state33.parameterDraftsByModel[model.id] || {});
+      const filtered = { ...model, parameters: controls.definitions(model.parameters) };
+      renderInteractiveParameterDefinitionsInto(root, filtered, controls.values, state33.mode);
+      const custom = root.querySelector('[data-parameter-id="canvas.custom_size"] input');
+      if (custom?.getAttribute("aria-invalid") !== "true") setValidationError(model.id, "canvas.custom_size", "");
+      if (nanoBananaPromptOptional(controls.task)) {
+        const fieldError = document.getElementById("promptValidationError");
+        if (fieldError) fieldError.hidden = true;
+        els44.promptEditor?.removeAttribute("aria-invalid");
+        if (els44.promptEditor?.getAttribute("aria-describedby") === "promptValidationError") {
+          els44.promptEditor.removeAttribute("aria-describedby");
+        }
+        const hint = document.createElement("p");
+        hint.className = "model-parameter-notice full-width";
+        hint.textContent = translate(controls.task === "upscale" ? "gemini.upscaleHint" : "gemini.referenceHint");
+        if (controls.task === "upscale" && controls.values["canvas.resolution"] === "8K") {
+          hint.textContent += " " + translate("gemini.upscale8K");
+        }
+        root.querySelector('[data-parameter-id="gemini.task"]')?.after(hint);
+      }
+    } else renderInteractiveParameterDefinitionsInto(
       root,
       model,
       state33.parameterDraftsByModel[model.id] || {},
@@ -24283,9 +25009,21 @@
     const model = state33.generationCatalog?.models.find((item) => item.id === modelId);
     const definition = model?.parameters.find((item) => item.id === parameterId);
     if (!model || !definition || !modelParameterValueValid(model, definition, value, state33.parameterDraftsByModel[modelId] || {})) return;
+    if (parameterId === "gemini.store_interaction" || parameterId === "gemini.previous_interaction_id") {
+      const key2 = providerBindingSelectionKey(state33.selectedProviderId || "", selectedProviderBinding()?.id || "");
+      if (state33.interactionBindingKey !== key2) {
+        state33.parameterDraftsByModel[modelId] = {
+          ...state33.parameterDraftsByModel[modelId],
+          "gemini.store_interaction": false,
+          "gemini.previous_interaction_id": ""
+        };
+      }
+      state33.interactionBindingKey = key2;
+    }
     state33.parameterDraftsByModel[modelId] = {
       ...state33.parameterDraftsByModel[modelId] || {},
-      [parameterId]: cloneValue(value)
+      [parameterId]: cloneValue(value),
+      ...parameterId === "gemini.store_interaction" && !value ? { "gemini.previous_interaction_id": "" } : {}
     };
     if (definition.scope === "application") {
       state33.generationCatalog?.models.forEach((item) => {
@@ -24459,7 +25197,7 @@
       canonicalModelId: model.id,
       providerId: state33.selectedProviderId,
       bindingId: selectedProviderBinding()?.id || "",
-      parameters: activeParameterValuesFor(model, state33.mode, draft2)
+      parameters: activeParameterValues(model)
     };
   }
   function appendCanonicalGenerationFields(form, selection) {
@@ -24478,9 +25216,10 @@
     const model = state33.generationCatalog?.models.find((item) => item.id === selection.canonicalModelId);
     const provider = state33.generationCatalog?.providers.find((item) => item.id === selection.providerId);
     const p = selection.parameters;
-    const size = String(p["canvas.size"] || p["canvas.aspect_ratio"] || "").replace(/(\d+)x(\d+)/i, "$1 \xD7 $2");
-    const resolution = String(p["output.resolution"] || p["canvas.resolution"] || "");
-    element3.textContent = [translate("ux.execution"), model?.display_name || translate("modelSelection.providerUnavailable"), provider?.name, size, resolution, formatTranslation("ux.imageCount", { count: Number(p["output.count"] || 1) }), p["gpt.background"] === "transparent" ? translate("output.transparentBackground") : ""].filter(Boolean).join(" \xB7 ");
+    const size = String(p["canvas.size"] || p["canvas.custom_size"] || nanoBananaOptionLabel("canvas.aspect_ratio", p["canvas.aspect_ratio"] || "")).replace(/(\d+)x(\d+)/i, "$1 \xD7 $2");
+    const resolution = p["canvas.custom_size"] ? "" : String(p["output.resolution"] || p["canvas.resolution"] || "");
+    const task = p["gemini.task"] && p["gemini.task"] !== "standard" ? nanoBananaOptionLabel("gemini.task", p["gemini.task"]) : "";
+    element3.textContent = [translate("ux.execution"), model?.display_name || translate("modelSelection.providerUnavailable"), provider?.name, task, size, resolution, formatTranslation("ux.imageCount", { count: Number(p["output.count"] || 1) }), (p["gpt.background"] || p["gemini.background"]) === "transparent" ? translate("output.transparentBackground") : ""].filter(Boolean).join(" \xB7 ");
     element3.title = element3.textContent;
     element3.dataset.modelId = selection.canonicalModelId;
     element3.dataset.providerId = selection.providerId;
@@ -25794,6 +26533,38 @@
       imageFileFromUrl,
       restoreHistoryReferenceHandoff
     });
+  }
+
+  // codex_image/webui/frontend/src/image-editor-mask.ts
+  function maskPixelsFromOverlay(pixels) {
+    let painted = false;
+    for (let i = 0; i < pixels.length; i += 4) {
+      const value = pixels[i + 3] >= 128 ? 255 : 0;
+      painted || (painted = value === 255);
+      pixels[i] = pixels[i + 1] = pixels[i + 2] = value;
+      pixels[i + 3] = 255;
+    }
+    return painted;
+  }
+  function overlayPixelsFromMask(pixels) {
+    for (let i = 0; i < pixels.length; i += 4) {
+      const painted = pixels[i] >= 128;
+      pixels[i] = 255;
+      pixels[i + 1] = 59;
+      pixels[i + 2] = 48;
+      pixels[i + 3] = painted ? 255 : 0;
+    }
+  }
+  function binaryMaskCanvas(layer) {
+    const mask = document.createElement("canvas");
+    mask.width = layer.width;
+    mask.height = layer.height;
+    const ctx = mask.getContext("2d");
+    const pixels = layer.getContext("2d")?.getImageData(0, 0, layer.width, layer.height);
+    if (!ctx || !pixels) throw new Error(translate("imageEditor.canvasCreateFailed"));
+    if (!maskPixelsFromOverlay(pixels.data)) return null;
+    ctx.putImageData(pixels, 0, 0);
+    return mask;
   }
 
   // node_modules/konva/lib/Global.js
@@ -38224,6 +38995,7 @@ js: import "konva/skia-backend";
     hasInstructionMarks: false
   };
   var markupMode = false;
+  var maskEditor = false;
   var modeSwitchPending = false;
   var imageEditorFeatureInitialized = false;
   var imageEditorLayerSequence = 0;
@@ -38256,7 +39028,8 @@ js: import "konva/skia-backend";
     editorHistory.redoImageEdit();
   }
   function paintBucketFillRegion(point) {
-    const { workCanvas, brushBoundaryCanvas, color: color2 } = imageEditorState;
+    const { workCanvas, brushBoundaryCanvas } = imageEditorState;
+    const color2 = markupMode && maskEditor ? "#ff3b30" : imageEditorState.color;
     if (!workCanvas || !brushBoundaryCanvas) return Promise.resolve(false);
     const pending = editorFill.fill(point, workCanvas, brushBoundaryCanvas, color2, redrawImageEditorBrushOverlay).finally(() => {
       if (pendingFill === pending) pendingFill = null;
@@ -38304,7 +39077,7 @@ js: import "konva/skia-backend";
     updateImageEditorControls: (...args) => updateImageEditorControls(...args)
   });
   var editorDrawing = createImageEditorDrawing({
-    getBrushSettings: () => ({ color: imageEditorState.color, strokeWidth: imageEditorState.strokeWidth }),
+    getBrushSettings: () => ({ color: markupMode && maskEditor ? "#ff3b30" : imageEditorState.color, strokeWidth: imageEditorState.strokeWidth }),
     getOverlayCanvas: () => imageEditorState.brushOverlayCanvas,
     getKonvaLayer: () => imageEditorState.konvaLayer,
     imageEditorBrushBoundaryContext: (...args) => imageEditorBrushBoundaryContext(...args),
@@ -38375,30 +39148,61 @@ js: import "konva/skia-backend";
     const state33 = getState();
     return !!state33.generationCatalog?.models.find((model) => model.id === state33.selectedModelId)?.input_constraints.supports_markup && selectedProviderBinding()?.protocol_profile === "openai_images" && imageEditorState.sourceIndex === 0;
   }
+  function maskSupported() {
+    const state33 = getState();
+    const task = state33.parameterDraftsByModel[NANO_BANANA_3]?.["gemini.task"];
+    return state33.selectedModelId === NANO_BANANA_3 && imageEditorState.sourceIndex === 0 && isNanoBananaProfile(selectedProviderBinding()?.protocol_profile) && task !== "svg" && task !== "upscale" && !imageEditorState.source?.markupFile;
+  }
+  function editorModeHint() {
+    if (maskEditor && markupMode) return translate("imageEditor.maskHint");
+    if (!markupMode && imageEditorState.source?.maskFile) return translate("imageEditor.replacesMask");
+    if (!markupMode && imageEditorState.source?.markupFile) return translate("imageEditor.replacesMarkup");
+    return "";
+  }
   function updateEditorModeControls() {
     const els44 = getEls();
-    document.getElementById("imageEditorModeGroup")?.classList.toggle("hidden", !markupSupported() && !imageEditorState.source?.markupFile);
+    document.getElementById("imageEditorModeGroup")?.classList.toggle("hidden", !maskEditor && !markupSupported() && !imageEditorState.source?.markupFile);
     document.querySelectorAll("[data-image-editor-mode]").forEach((button) => {
+      if (button.dataset.imageEditorMode === "markup") {
+        button.dataset.i18n = maskEditor ? "imageEditor.mask" : "imageEditor.markup";
+        button.textContent = translate(button.dataset.i18n);
+      }
       const active = button.dataset.imageEditorMode === "markup" === markupMode;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     });
     els44.imageEditorModal?.classList.toggle("markup-mode", markupMode);
+    els44.imageEditorModal?.classList.toggle("mask-mode", maskEditor && markupMode);
+    if (els44.imageEditorReset) {
+      const key2 = maskEditor && markupMode ? "imageEditor.clearMask" : "imageEditor.reset";
+      els44.imageEditorReset.dataset.i18n = key2;
+      els44.imageEditorReset.textContent = translate(key2);
+    }
     if (els44.imageEditorSave) {
-      const key2 = markupMode ? "imageEditor.saveMarkup" : "action.save";
+      const key2 = markupMode ? maskEditor ? "imageEditor.saveMask" : "imageEditor.saveMarkup" : "action.save";
       els44.imageEditorSave.dataset.i18n = key2;
       els44.imageEditorSave.textContent = translate(key2);
     }
   }
   async function loadExistingMarkup() {
-    const file = imageEditorState.source?.markupFile;
+    const file = maskEditor ? imageEditorState.source?.maskFile : imageEditorState.source?.markupFile;
     if (!file) return;
     const sessionId = imageEditorState.sessionId;
     const image = await loadImageEditorImage(file);
     if (sessionId !== imageEditorState.sessionId) return;
     const canvas = imageEditorState.workCanvas;
     if (!canvas || canvas.width !== image.naturalWidth || canvas.height !== image.naturalHeight) throw new Error("markup_dimensions_mismatch");
-    imageEditorContext()?.drawImage(image, 0, 0);
+    const ctx = imageEditorContext();
+    ctx?.drawImage(image, 0, 0);
+    if (maskEditor && ctx) {
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      overlayPixelsFromMask(pixels.data);
+      ctx.putImageData(pixels, 0, 0);
+      imageEditorBrushBoundaryContext()?.putImageData(pixels, 0, 0);
+      imageEditorBrushOverlayContext()?.putImageData(pixels, 0, 0);
+      if (imageEditorState.brushBoundaryCanvas) markImageEditorCanvasChanged(imageEditorState.brushBoundaryCanvas);
+      if (imageEditorState.brushOverlayCanvas) markImageEditorCanvasChanged(imageEditorState.brushOverlayCanvas);
+    }
     markImageEditorCanvasChanged(canvas);
     editorHistory.reset();
     pushImageEditorHistory();
@@ -38409,6 +39213,17 @@ js: import "konva/skia-backend";
       modeSwitchPending = true;
       try {
         const image = imageEditorState.image;
+        if (markup && maskEditor) {
+          if (!nanoBananaDimensionsValid(image.naturalWidth, image.naturalHeight)) {
+            setImageEditorStatus(translate("canvas.customSizeHint"), "error");
+            return;
+          }
+          const pixels = imageEditorState.baseCanvas?.getContext("2d");
+          if (!pixels || pixels.getImageData(0, 0, pixels.canvas.width, pixels.canvas.height).data.some((value, i) => i % 4 === 3 && value !== 255)) {
+            setImageEditorStatus(translate("imageEditor.maskOpaque"), "error");
+            return;
+          }
+        }
         if (markup && image.naturalWidth * image.naturalHeight > 16777216) {
           setImageEditorStatus(translate("imageEditor.markupPixelLimit"), "error");
           return;
@@ -38419,7 +39234,9 @@ js: import "konva/skia-backend";
         imageEditorState.tool = markup ? "brush" : "crop";
         updateEditorModeControls();
         renderImageEditor();
-        setImageEditorStatus(!markup && imageEditorState.source?.markupFile ? translate("imageEditor.replacesMarkup") : "");
+        setImageEditorStatus(editorModeHint());
+      } catch {
+        setImageEditorStatus(translate("imageEditor.openFailed"), "error");
       } finally {
         modeSwitchPending = false;
       }
@@ -38729,7 +39546,8 @@ js: import "konva/skia-backend";
       width: imageEditorState.workCanvas.width,
       height: imageEditorState.workCanvas.height,
       listening: false,
-      name: "image-editor-mark-layer"
+      name: "image-editor-mark-layer",
+      opacity: markupMode && maskEditor ? 0.62 : 1
     });
     imageEditorState.konvaLayer?.add(markNode);
     return markNode;
@@ -39020,11 +39838,24 @@ ${hint}` : hint);
     }
     if (els44.imageEditorSave) els44.imageEditorSave.disabled = true;
     try {
-      const blob = await imageEditorExportBlob(saveCanvas);
+      const asMask = markupMode && maskEditor;
+      const exportCanvas = asMask ? binaryMaskCanvas(saveCanvas) : saveCanvas;
+      const blob = exportCanvas ? await imageEditorExportBlob(exportCanvas) : null;
       const sourceIndex = state33.images.indexOf(source);
       if (sessionId !== imageEditorState.sessionId || imageEditorState.source !== source || sourceIndex < 0) {
         return;
       }
+      if (asMask) {
+        const next = { ...source, maskFile: blob ? new File([blob], "mask.png", { type: "image/png" }) : void 0 };
+        state33.images[sourceIndex] = next;
+        rebindEditedImageMentions(source, next);
+        if (blob && state33.mode !== "edit") legacyMethod5("setMode", "edit");
+        legacyMethod5("renderImageStrip");
+        legacyMethod5("updateRequestPreview");
+        closeImageEditor(true);
+        return;
+      }
+      if (!blob) throw new Error(translate("imageEditor.saveFailed"));
       if (markupMode) {
         const pixels = saveCanvas.getContext("2d")?.getImageData(0, 0, saveCanvas.width, saveCanvas.height).data;
         const hasMarks = pixels?.some((value, index) => index % 4 === 3 && value > 0);
@@ -39132,7 +39963,7 @@ ${hint}` : hint);
     pushImageEditorHistory();
     renderImageEditor();
   }
-  async function openImageEditor(index) {
+  async function openImageEditor(index, options = {}) {
     const state33 = getState();
     const els44 = getEls();
     const source = state33.images[index];
@@ -39141,9 +39972,10 @@ ${hint}` : hint);
       return;
     }
     const sessionId = nextImageEditorSession();
-    markupMode = Boolean(source.markupFile);
     imageEditorState.sourceIndex = index;
     imageEditorState.source = source;
+    maskEditor = !!source.maskFile || maskSupported();
+    markupMode = Boolean(source.markupFile || source.maskFile);
     imageEditorState.originalFile = null;
     imageEditorState.tool = "crop";
     imageEditorState.color = els44.imageEditorColor?.value || "#ff3b30";
@@ -39169,6 +40001,12 @@ ${hint}` : hint);
       imageEditorState.tool = markupMode ? "brush" : "crop";
       updateEditorModeControls();
       renderImageEditor();
+      setImageEditorStatus(editorModeHint());
+      if (options.mask && !markupMode) {
+        const anchor = document.querySelector('[data-image-editor-mode="markup"]');
+        if (maskEditor && anchor) requestEditorMode(true, anchor);
+        else setImageEditorStatus(translate("imageEditor.maskUnsupported"), "error");
+      }
     } catch {
       if (sessionId !== imageEditorState.sessionId || imageEditorState.source !== source) return;
       closeImageEditor();
@@ -39244,7 +40082,7 @@ ${hint}` : hint);
       imageEditorState.tool = markupMode ? "brush" : "crop";
       initializeImageEditorCanvases(image);
       renderImageEditor();
-      setImageEditorStatus(translate("imageEditor.resetDone"));
+      setImageEditorStatus(maskEditor && markupMode ? editorModeHint() : translate("imageEditor.resetDone"));
     } catch {
       if (sessionId !== imageEditorState.sessionId || imageEditorState.source !== source || imageEditorState.originalFile !== file) return;
       setImageEditorStatus(translate("imageEditor.resetFailed"), "error");
@@ -39406,6 +40244,7 @@ ${hint}` : hint);
 
   // codex_image/webui/frontend/src/image-strip.ts
   var imageStripFeatureInitialized = false;
+  var firstImageMasked = false;
   function legacyMethod6(name, ...args) {
     return getLegacyBridge().methods[name]?.(...args);
   }
@@ -39487,6 +40326,14 @@ ${hint}` : hint);
     const state33 = getState();
     const els44 = getEls();
     const hasImages = Boolean(state33.images.length);
+    const masked = Boolean(state33.images[0]?.maskFile);
+    if (firstImageMasked !== masked) {
+      firstImageMasked = masked;
+      if (state33.selectedModelId === "nano-banana-3") {
+        legacyMethod6("renderCurrentModelParameters");
+        legacyMethod6("refreshOutputSettingsLock");
+      }
+    }
     const thumbItems = els44.imageThumbItems;
     updateImageStripDensity();
     if (!thumbItems) return;
@@ -39579,10 +40426,10 @@ ${hint}` : hint);
         });
         wrapper.append(addToGallery);
       }
-      if (source.edited) {
+      if (source.edited || source.maskFile) {
         const editedBadge = document.createElement("span");
         editedBadge.className = "thumb-edited-badge";
-        editedBadge.textContent = translate("imageInput.editedBadge");
+        editedBadge.textContent = translate(source.maskFile ? "imageEditor.mask" : "imageInput.editedBadge");
         wrapper.append(editedBadge);
       }
       thumbItems.append(wrapper);
@@ -42483,6 +43330,10 @@ ${hint}` : hint);
       const button = event.target?.closest("[data-fetch-provider-models]");
       const card = button?.closest("[data-binding-id]");
       if (!button || !card || button.disabled) return;
+      if (Array.from(container.querySelectorAll("[data-binding-protocol]")).some((select) => select.value === "gemini_vertex_generate_content")) {
+        setStatus24(card, translate("apiSettings.vertexHint"), true);
+        return;
+      }
       clear(card);
       const controller = new AbortController();
       const connectionFingerprint = fingerprint(card);
@@ -42491,7 +43342,11 @@ ${hint}` : hint);
       setStatus24(card, translate("apiSettings.fetchingModels"));
       try {
         const protocol = card.querySelector("[data-binding-protocol]")?.value || "";
-        const models = await fetchProviderModels(context.getConnection(), protocol, controller.signal);
+        const models = await fetchProviderModels(
+          context.getConnection(),
+          protocol === "gemini_interactions" ? "gemini" : protocol,
+          controller.signal
+        );
         if (!container.contains(card) || requests.get(card) !== controller || fingerprint(card) !== connectionFingerprint) return;
         const results = card.querySelector("[data-provider-models-results]");
         const select = card.querySelector("[data-provider-models-select]");
@@ -42563,6 +43418,16 @@ ${hint}` : hint);
       parameter_codec: "gpt_openai_responses",
       base_url: "https://api.openai.com/v1"
     },
+    gemini_vertex_generate_content: {
+      protocol_profile: "gemini_vertex_generate_content",
+      parameter_codec: "gemini_generate_content_image_config",
+      base_url: "https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/google"
+    },
+    gemini_interactions: {
+      protocol_profile: "gemini_interactions",
+      parameter_codec: "gemini_interactions_image",
+      base_url: "https://generativelanguage.googleapis.com/v1beta"
+    },
     gemini_generate_content: {
       protocol_profile: "gemini_generate_content",
       parameter_codec: "gemini_generate_content_image",
@@ -42596,6 +43461,8 @@ ${hint}` : hint);
   };
   var BINDING_PROTOCOL_LABELS = {
     gemini: "Gemini",
+    gemini_vertex_generate_content: "Vertex AI (OAuth)",
+    gemini_interactions: "Gemini Interactions",
     openai_images: "OpenAI Images",
     openai_responses: "OpenAI Responses"
   };
@@ -42622,6 +43489,9 @@ ${hint}` : hint);
   }
   function availableProtocolsForModel(modelId) {
     if (modelId.startsWith("gpt-image-2.6-")) return ["openai_images"];
+    if (modelId === "nano-banana-3") {
+      return ["gemini", "gemini_interactions", "gemini_vertex_generate_content", "openai_images"];
+    }
     if (modelId.startsWith("nano-banana")) return ["gemini", "openai_images"];
     if (isGptImageModel(modelId)) return ["openai_images", "openai_responses"];
     return [];
@@ -42637,11 +43507,13 @@ ${hint}` : hint);
   }
   function protocolForBinding(binding) {
     const profile = String(binding.protocol_profile || "");
+    if (profile === "gemini_interactions" || profile === "gemini_vertex_generate_content") return profile;
     if (profile.startsWith("gemini_")) return "gemini";
     return profile.includes("responses") ? "openai_responses" : "openai_images";
   }
   function compatibilityForBinding(binding) {
     if (binding.protocol_profile === "gemini_change2pro_generate_content") return "change2pro";
+    if (binding.protocol_profile === "gemini_vertex_generate_content") return "standard";
     const codec = String(binding.parameter_codec || "");
     if (codec === "gemini_generate_content_image_config") return "gemini_image_config";
     if (codec === "gemini_t8_images") return "t8_newapi";
@@ -42652,6 +43524,7 @@ ${hint}` : hint);
     if (!availableProtocolsForModel(modelId).includes(protocol)) {
       throw new Error("unsupported_binding_protocol");
     }
+    if (protocol === "gemini_vertex_generate_content" || protocol === "gemini_interactions") return protocol;
     if (modelId.startsWith("nano-banana")) {
       return protocol === "gemini" ? "gemini_generate_content" : "gemini_openai_images";
     }
@@ -42810,6 +43683,13 @@ ${hint}` : hint);
       summaryState.className = "provider-binding-summary-state";
       legend.append(summaryMain, summaryState);
       const updateSummary = () => {
+        const vertex = protocolSelect.value === "gemini_vertex_generate_content";
+        const interactions = protocolSelect.value === "gemini_interactions";
+        authHint.hidden = !vertex && !interactions;
+        authHint.dataset.i18n = vertex ? "apiSettings.vertexHint" : "apiSettings.interactionsHint";
+        authHint.textContent = translate(authHint.dataset.i18n);
+        const discovery = remoteField.querySelector("[data-fetch-provider-models]");
+        if (discovery) discovery.hidden = vertex;
         const model = models.find((item) => item.id === modelSelect.value);
         const modelName = model?.display_name || modelSelect.value;
         summaryMain.textContent = card.open ? modelName : `${modelName} \xB7 ${BINDING_PROTOCOL_LABELS[protocolSelect.value]} \xB7 ${remoteInput.value}`;
@@ -42959,6 +43839,9 @@ ${hint}` : hint);
       card.dataset.bindingOriginalParameterCodec = binding.parameter_codec;
       card.dataset.bindingProtocolChanged = "false";
       card.dataset.bindingCompatibilityChanged = "false";
+      const authHint = document.createElement("p");
+      authHint.className = "provider-model-discovery-status";
+      remoteField.append(authHint);
       grid.append(modelField, protocolField, remoteField, advanced, footer);
       card.append(legend, grid);
       updateSummary();
@@ -43131,12 +44014,16 @@ ${hint}` : hint);
       return "";
     }
   }
+  function usesVertexOAuth(provider) {
+    return Boolean(provider?.bindings?.some((binding) => binding.protocol_profile === "gemini_vertex_generate_content"));
+  }
   function evaluateProviderCredentialSave(draft2, savedProviders) {
     if (String(draft2?.api_key || "").trim()) return { kind: "allow" };
     const providers = Array.isArray(savedProviders) ? savedProviders : [];
     const nextOrigin = providerUrlOrigin(draft2?.base_url);
     const existing = providers.find((provider) => provider?.id === draft2?.id);
     if (existing && Boolean(existing.api_key_set || existing.api_key)) {
+      if (usesVertexOAuth(existing) !== usesVertexOAuth(draft2)) return { kind: "key_required" };
       const previousOrigin = providerUrlOrigin(existing.base_url);
       if (previousOrigin && previousOrigin === nextOrigin) return { kind: "allow" };
       return {
@@ -43148,7 +44035,7 @@ ${hint}` : hint);
     }
     const sourceId = String(draft2?.api_key_source_provider_id || "").trim();
     const source = providers.find((provider) => provider?.id === sourceId);
-    if (source && Boolean(source.api_key_set || source.api_key) && providerUrlOrigin(source.base_url) === nextOrigin) {
+    if (source && usesVertexOAuth(source) === usesVertexOAuth(draft2) && Boolean(source.api_key_set || source.api_key) && providerUrlOrigin(source.base_url) === nextOrigin) {
       return { kind: "allow" };
     }
     return { kind: "key_required" };
@@ -43371,6 +44258,8 @@ ${hint}` : hint);
       if (detail === "default_provider_mapping_missing" || detail === "invalid_default_provider_mapping") {
         throw new Error(translate("apiSettings.defaultMappingInvalid"));
       }
+      if (detail === "invalid_vertex_base_url") throw new Error(translate("apiSettings.vertexHint"));
+      if (detail === "invalid_interactions_base_url") throw new Error(translate("apiSettings.interactionsHint"));
       if (detail === "api_key_required") throw new Error(translate("apiSettings.apiKeyRequired"));
       if (detail === "invalid_svg_author_model") throw new Error(translate("apiSettings.invalidSvgAuthorModel"));
       if (detail === "api_key_origin_change_confirmation_required") {
@@ -43648,6 +44537,7 @@ ${hint}` : hint);
     const output = {};
     for (const [key2, item] of Object.entries(value)) {
       if (/api.?key|base.?url|remote.?model|secret|token|credential/i.test(key2)) continue;
+      if (key2 === "gemini.store_interaction" || key2 === "gemini.previous_interaction_id") continue;
       const safe = safeDraftValue(item, depth + 1);
       if (safe !== void 0) output[key2] = safe;
     }
@@ -44768,7 +45658,8 @@ ${hint}` : hint);
     if (els12.apiImagesConcurrency) els12.apiImagesConcurrency.value = String(normalizeApiImagesConcurrency(provider.concurrency ?? provider.images_concurrency));
     if (els12.apiKey) {
       els12.apiKey.value = provider.api_key || "";
-      els12.apiKey.placeholder = provider.api_key_set && !provider.api_key ? translate("apiSettings.savedKeyPlaceholder") : "sk-...";
+      els12.apiKey.dataset.vertexOAuth = String(usesVertexOAuth(provider));
+      els12.apiKey.placeholder = provider.api_key_set && !provider.api_key ? translate("apiSettings.savedKeyPlaceholder") : usesVertexOAuth(provider) ? "OAuth 2.0" : "sk-...";
     }
     hideApiKeyReveal();
     updateApiKeyRevealButton();
@@ -45270,6 +46161,7 @@ ${hint}` : hint);
       return;
     }
     draft2.bindings = draft2.bindings.filter((binding) => binding.id !== bindingId);
+    syncCredentialScheme(draft2);
     state10.apiProviderDraft = draft2;
     renderProviderBindingCards(
       els12.apiProviderBindings,
@@ -45564,12 +46456,26 @@ ${hint}` : hint);
     state10.apiProviderDraftIsNew = false;
     return result;
   }
+  function syncCredentialScheme(draft2) {
+    if (!els12.apiKey) return;
+    const vertex = usesVertexOAuth(draft2);
+    if (els12.apiKey.dataset.vertexOAuth === "true" === vertex) return;
+    els12.apiKey.dataset.vertexOAuth = String(vertex);
+    els12.apiKey.value = "";
+    draft2.api_key = "";
+    draft2.api_key_source_provider_id = "";
+    els12.apiKey.placeholder = vertex ? "OAuth 2.0" : "API Key";
+    updateApiKeyRevealButton();
+  }
   function handleProviderBindingEditorChange2(event) {
     handleProviderBindingEditorChange(event, {
       state: { apiProviderDraftIsNew: state10.apiProviderDraftIsNew, generationCatalog: state10.generationCatalog },
       els: { apiBaseUrl: els12.apiBaseUrl, apiProviderBindings: els12.apiProviderBindings },
       updateProviderBindingCount
     });
+    if (event.target?.matches("[data-binding-protocol], [data-binding-model]")) {
+      syncCredentialScheme(draftProviderFromForm());
+    }
   }
 
   // codex_image/webui/frontend/src/api-settings.ts
@@ -53243,7 +54149,7 @@ ${hint}` : hint);
   }
   function normalizeOutputSettingsSnapshot(params) {
     const parameters = record(params?.parameters);
-    const sizeValue = parameters["canvas.size"] || params?.size;
+    const sizeValue = parameters["canvas.size"] || parameters["canvas.custom_size"] || params?.size;
     const [width, height] = normalizedDimensions(sizeValue);
     const divisor = greatestCommonDivisor(width, height);
     const fidelity = String(params?.prompt_fidelity || "strict");
@@ -53256,7 +54162,7 @@ ${hint}` : hint);
       main_model: String(params?.main_model || ""),
       model: String(params?.model || "gpt-image-2"),
       size: `${width}x${height}`,
-      ratio: String(parameters["canvas.aspect_ratio"] || params?.ratio || `${width / divisor}:${height / divisor}`),
+      ratio: String(parameters["canvas.aspect_ratio"] || !parameters["canvas.custom_size"] && params?.ratio || `${width / divisor}:${height / divisor}`),
       n: Math.max(1, Math.min(4, Math.round(Number(parameters["output.count"] ?? params?.n) || 1))),
       prompt_fidelity: fidelity === "original" || fidelity === "off" ? fidelity : "strict",
       quality: String(parameters["gpt.quality"] || params?.quality || "auto"),
@@ -53325,6 +54231,13 @@ ${hint}` : hint);
         value: snapshot2.moderation === "auto" ? translate("ux.moderationAuto") : snapshot2.moderation === "low" ? translate("ux.moderationLow") : snapshot2.moderation
       });
     } else {
+      for (const [id, key2] of [["gemini.task", "gemini.task"], ["gemini.background", "output.background"], ["gemini.thinking", "gemini.thinking"]]) {
+        const value = snapshot2.parameters[id];
+        if (value) details.push({ label: translate(key2), value: nanoBananaOptionLabel(id, value) });
+      }
+      if (snapshot2.parameters["gemini.store_interaction"]) {
+        details.push({ label: translate("gemini.storeInteraction"), value: translate("output.lock.enabled") });
+      }
       const safety = geminiSafetyLabel(snapshot2.safety_settings, snapshot2.has_safety_settings);
       if (safety) details.push({ label: translate("gemini.safetySettings"), value: safety });
       if (snapshot2.google_search !== null) {
@@ -53342,7 +54255,7 @@ ${hint}` : hint);
     } : {
       kind: "resolution",
       label: translate("canvas.resolution"),
-      value: snapshot2.resolution || "\u2014",
+      value: String(snapshot2.parameters["canvas.custom_size"] || snapshot2.resolution || "\u2014"),
       meta: ""
     };
     return {
@@ -53397,7 +54310,7 @@ ${hint}` : hint);
     const frame = createElement("div", "output-settings-ratio-frame");
     frame.style.setProperty("--output-settings-ratio", String(ratio));
     frame.classList.toggle("is-portrait", ratio < 1);
-    frame.append(createElement("strong", "output-settings-ratio-value", model.ratio));
+    frame.append(createElement("strong", "output-settings-ratio-value", nanoBananaOptionLabel("canvas.aspect_ratio", model.ratio)));
     visual.append(frame);
     card.append(visual);
     if (model.pixels) card.append(createElement("span", "output-settings-card-meta", model.pixels));
@@ -53422,6 +54335,9 @@ ${hint}` : hint);
   function renderThirdCard(model) {
     const card = createSummaryCard(model.thirdCard.label);
     const visual = createElement("div", `output-settings-${model.thirdCard.kind}-visual`, model.thirdCard.value);
+    if (model.thirdCard.kind === "resolution" && /^\d+x\d+$/.test(model.thirdCard.value)) {
+      visual.classList.add("custom-resolution");
+    }
     card.append(visual);
     if (model.thirdCard.meta) card.append(createElement("span", "output-settings-card-meta", model.thirdCard.meta));
     return card;
@@ -53493,7 +54409,10 @@ ${hint}` : hint);
         localStorage.removeItem(STORAGE_KEY);
         return;
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ locked: true, snapshot: lockedSnapshot }));
+      const parameters = { ...lockedSnapshot.parameters };
+      delete parameters["gemini.store_interaction"];
+      delete parameters["gemini.previous_interaction_id"];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ locked: true, snapshot: { ...lockedSnapshot, parameters } }));
     } catch {
     }
   }
@@ -53973,7 +54892,7 @@ ${hint}` : hint);
       parameters["canvas.size"] || source.output_size || params.size || request.size
     );
     const explicitRatio = String(parameters["canvas.aspect_ratio"] || params.ratio || "").trim();
-    const ratio = explicitRatio || (size ? `${size[0] / greatestCommonDivisor2(size[0], size[1])}:${size[1] / greatestCommonDivisor2(size[0], size[1])}` : "");
+    const ratio = (explicitRatio === "auto" ? "" : explicitRatio) || (size ? `${size[0] / greatestCommonDivisor2(size[0], size[1])}:${size[1] / greatestCommonDivisor2(size[0], size[1])}` : "");
     const explicitResolution = String(parameters["canvas.resolution"] || params.resolution || "").trim();
     const resolution = isGptImageModel(taskCanonicalModelId(task)) ? normalizedGptResolution(explicitResolution) : explicitResolution;
     const honestResolution = resolution && resolution.toLowerCase() !== "custom" ? resolution : compactDimensions(size);
@@ -54196,7 +55115,7 @@ ${hint}` : hint);
       const unread = taskHasUnreadUpdate2(task);
       const unreadClass = unread ? " unread" : "";
       const statusClass = task.status ? ` ${escapeHtml20(task.status)}` : "";
-      const title = escapeHtml20(task.prompt || task.mode || "Untitled");
+      const title = escapeHtml20(task.prompt || nanoBananaTaskTitle(task) || task.mode || "Untitled");
       const taskId = escapeHtml20(task.task_id);
       const showImageSummary = taskImageSummaryVisible2(task);
       const imageBlocks = showImageSummary ? taskImageBlocksHtml2(task) : "";
@@ -56012,7 +56931,7 @@ ${hint}` : hint);
     }
     els30.archiveList.innerHTML = archivedTasks.map((task) => {
       const image = taskThumbHtml2(task, "archive-thumb");
-      const title = escapeHtml15(task.prompt || task.mode || "Untitled");
+      const title = escapeHtml15(task.prompt || nanoBananaTaskTitle(task) || task.mode || "Untitled");
       const status = escapeHtml15(formatTaskStatus3(task));
       const size = escapeHtml15(task.output_size || task.params?.size || "");
       const provider = escapeHtml15(legacyMethod33("taskCardProviderLabel", task) || "");
@@ -57014,7 +57933,7 @@ ${hint}` : hint);
       setStatus18(translate("taskActions.runningCannotDelete"), "error");
       return;
     }
-    const title = task.prompt || task.mode || taskId;
+    const title = task.prompt || nanoBananaTaskTitle(task) || task.mode || taskId;
     openConfirmPopover6(anchor, {
       title: translate("taskActions.deleteTitle"),
       focusCancel: true,
@@ -57173,6 +58092,11 @@ ${hint}` : hint);
     return { authSource, requestedBackend: profile || (authSource === "codex" ? "codex_images" : "api_images") };
   }
   var REQUEST_ERROR_KEYS = {
+    nano_banana_upscale_8k_source: "gemini.upscale8K",
+    nano_banana_upscale_single_image: "gemini.upscaleHint",
+    nano_banana_custom_size: "canvas.customSizeHint",
+    nano_banana_mask_size: "canvas.customSizeHint",
+    nano_banana_mask_base_transparency: "imageEditor.maskOpaque",
     openai_gif_edit_frame_limit_exceeded: "taskSubmit.openAiGifEditFrameLimit",
     gif_output_does_not_support_mask: "taskSubmit.gifMaskUnsupported",
     gif_output_does_not_support_compression: "taskSubmit.gifCompressionUnsupported",
@@ -57220,6 +58144,16 @@ ${hint}` : hint);
   function applyTaskOutputParams(task) {
     const params = task.params || {};
     const request = task.request || {};
+    const snapshot2 = task.generation_snapshot || {};
+    if (state24.selectedModelId === NANO_BANANA_3 && (snapshot2.canonical_model_id || request.canonical_model_id) === NANO_BANANA_3) {
+      if (params.canonical_model_id === NANO_BANANA_3 && !snapshot2.provider_id && !request.provider_id) return;
+      restoreNanoBananaParameters(
+        snapshot2.requested_parameters || request.parameters || {},
+        snapshot2.provider_id || request.provider_id || "",
+        snapshot2.binding_id || request.binding_id || ""
+      );
+      return;
+    }
     const output = taskOutputControlValues(task);
     const usesResponses = params.api_mode === "responses" || params.codex_mode === "responses" || request.api_mode === "responses" || request.codex_mode === "responses" || request.endpoint === "/responses";
     const mainModel = params.main_model || request.main_model || (usesResponses ? request.model : "");
@@ -57282,9 +58216,10 @@ ${hint}` : hint);
     const isApi = authSource === "api";
     const isCodex = authSource === "codex";
     const codexMode = isCodex ? currentCodexMode4() : null;
-    const parameters = currentCanonicalParameters();
     const selection = currentGenerationSelection();
-    const galleryContext = galleryPrompt();
+    const parameters = selection.parameters;
+    const upscale = parameters["gemini.task"] === "upscale";
+    const galleryContext = upscale ? null : galleryPrompt();
     const payload2 = {
       mode: state24.mode,
       auth_source: authSource,
@@ -57294,10 +58229,11 @@ ${hint}` : hint);
       binding_id: selection.bindingId,
       parameters,
       ui_language: currentLocaleCode(),
-      prompt: getPromptText9(),
-      prompt_for_model: currentPromptForModel2(),
+      prompt: upscale ? "" : getPromptText9(),
+      prompt_for_model: upscale ? "" : currentPromptForModel2(),
       ...galleryContext ? { gallery_prompt: galleryContext } : {},
-      ...imageMentionPayload() ? { prompt_image_mentions: imageMentionPayload() } : {},
+      ...state24.images[0]?.maskFile ? { mask: "mask.png" } : {},
+      ...!upscale && imageMentionPayload() ? { prompt_image_mentions: imageMentionPayload() } : {},
       images: uploads.map((source) => source.name),
       gallery_image_ids: galleries.map((source) => source.id),
       reference_asset_ids: assets.map((source) => source.id),
@@ -57342,8 +58278,8 @@ ${hint}` : hint);
       started_at: now2,
       mode: state24.mode,
       status: "submitting",
-      prompt: getPromptText9(),
-      prompt_for_model: currentPromptForModel2(),
+      prompt: request.prompt,
+      prompt_for_model: request.prompt_for_model,
       requested_backend: request.requested_backend,
       api_provider_id: request.api_provider_id,
       api_provider_name: request.api_provider_name,
@@ -57365,17 +58301,26 @@ ${hint}` : hint);
     if (taskSubmissionPending) return;
     syncPromptFromEditor6();
     syncGalleryInputsFromPrompt3();
-    const prompt = getPromptText9();
-    const promptForModel = currentPromptForModel2();
+    const selection = currentGenerationSelection();
+    const task = selection.parameters["gemini.task"];
+    const upscale = task === "upscale";
+    const prompt = upscale ? "" : getPromptText9();
+    const promptForModel = upscale ? "" : currentPromptForModel2();
+    const usesGpt = !state24.generationCatalog || isGptImageModel(state24.selectedModelId);
     const uploads = uploadInputs2();
     const galleries = galleryInputs4();
     const assets = referenceAssetInputs2();
     const fileUploads = referenceFileUploads2();
     const storedFiles = storedReferenceFileInputs2();
     updateCompression2();
-    if (els33.outputFormat?.value === "gif" && [els33.frameCount, els33.frameDuration].some((input) => input && !input.checkValidity())) {
+    if (usesGpt && els33.outputFormat?.value === "gif" && [els33.frameCount, els33.frameDuration].some((input) => input && !input.checkValidity())) {
       getLegacyBridge().methods.openCompressionPopover?.();
       [els33.frameCount, els33.frameDuration].find((input) => input && !input.checkValidity())?.reportValidity();
+      return;
+    }
+    const masks = state24.images.filter((source) => source.maskFile);
+    if (masks.length && (masks.length !== 1 || state24.images[0] !== masks[0] || state24.mode !== "edit" || selection.canonicalModelId !== NANO_BANANA_3 || !isNanoBananaProfile(selectedProviderBinding()?.protocol_profile) || task === "svg" || upscale)) {
+      setStatus19(translate("imageEditor.maskUnsupported"), "error");
       return;
     }
     const marked = state24.images.filter((source) => source.markupFile);
@@ -57390,7 +58335,7 @@ ${hint}` : hint);
         return;
       }
     }
-    if (!imageMentionsValid()) {
+    if (!upscale && !imageMentionsValid()) {
       setStatus19(translate("promptMention.missing"), "error");
       return;
     }
@@ -57406,7 +58351,15 @@ ${hint}` : hint);
       setStatus19(translate("referenceFiles.errorMissing"), "error");
       return;
     }
-    if (!prompt) {
+    if (upscale && state24.images.length !== 1) {
+      setStatus19(translate("gemini.upscaleHint"), "error");
+      return;
+    }
+    if (nanoBananaPromptOptional(task) && !state24.images.length) {
+      setStatus19(translate("status.editNeedsImage"), "error");
+      return;
+    }
+    if (!prompt && !nanoBananaPromptOptional(task)) {
       const fieldError = document.getElementById("promptValidationError");
       if (fieldError) {
         fieldError.hidden = false;
@@ -57426,7 +58379,11 @@ ${hint}` : hint);
       setStatus19(translate("status.editNeedsImage"), "error");
       return;
     }
-    const customSizeError = els33.size?.value === "custom" ? customSizeValidationMessage2() : "";
+    if (selection.parameters["canvas.resolution"] === "custom" && state24.parameterValidationErrorsByModel[NANO_BANANA_3]?.["canvas.custom_size"]) {
+      setStatus19(translate("canvas.customSizeHint"), "error");
+      return;
+    }
+    const customSizeError = usesGpt && els33.size?.value === "custom" ? customSizeValidationMessage2() : "";
     if (customSizeError) {
       updateCustomSize2();
       els33.customWidth?.focus();
@@ -57436,9 +58393,9 @@ ${hint}` : hint);
     const form = new FormData();
     form.append("prompt", prompt);
     form.append("prompt_for_model", promptForModel);
-    const imageMentions = imageMentionPayload();
+    const imageMentions = upscale ? null : imageMentionPayload();
     if (imageMentions) form.append("prompt_image_mentions", JSON.stringify(imageMentions));
-    const galleryContext = galleryPrompt();
+    const galleryContext = upscale ? null : galleryPrompt();
     if (galleryContext) form.append("gallery_prompt", JSON.stringify(galleryContext));
     form.append("ui_language", currentLocaleCode());
     appendCanonicalGenerationFields(form, currentGenerationSelection());
@@ -57449,6 +58406,7 @@ ${hint}` : hint);
     galleries.forEach((source) => form.append("gallery_image_ids", source.id));
     assets.forEach((source) => form.append("reference_asset_ids", source.id));
     form.append("reference_image_order", JSON.stringify(referenceImageOrder()));
+    if (masks[0]) form.append("mask", masks[0].maskFile, "mask.png");
     if (marked[0]?.markupFile) form.append("markup", marked[0].markupFile, "markup.png");
     fileUploads.forEach((source) => form.append("reference_files", source.file));
     storedFiles.forEach((source) => form.append("reference_file_ids", source.id));
@@ -57458,7 +58416,7 @@ ${hint}` : hint);
       uploads.forEach((source) => form.append("images", source.file));
     }
     const submittedComposer = composerFingerprint();
-    const pendingTask = { ...createPendingTask(), prompt_image_mentions: captureImageMentions() };
+    const pendingTask = { ...createPendingTask(), prompt_image_mentions: upscale ? null : captureImageMentions() };
     addPendingTask2(pendingTask);
     if (els33.requestJson) {
       els33.requestJson.textContent = JSON.stringify(pendingTask.request, null, 2);
@@ -57478,7 +58436,7 @@ ${hint}` : hint);
         throw new Error(responseErrorMessage(data.detail));
       }
       addQueuedTask(data.task);
-      markComposerSubmitted(submittedComposer);
+      if (!upscale || !getPromptText9()) markComposerSubmitted(submittedComposer);
       if (els33.requestJson) {
         els33.requestJson.textContent = JSON.stringify(data.request || {}, null, 2);
       }
@@ -60370,12 +61328,350 @@ ${hint}` : hint);
     });
   }
 
+  // codex_image/webui/frontend/src/artwork-files.ts
+  function artworkIcon(name) {
+    return `<svg data-ui-icon="${name}" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#${name}"/></svg>`;
+  }
+  function outputBase(taskId, index) {
+    return `/api/tasks/${encodeURIComponent(taskId)}/outputs/${index}`;
+  }
+  function artworkFiles(output) {
+    if (!Array.isArray(output.attachments)) return [];
+    return output.attachments.filter((item) => item && Number.isSafeInteger(item.index) && item.index > 0);
+  }
+  function artworkWarning(output) {
+    if (!output.attachment_warning) return "";
+    const label = output.attachment_warning === "missing_svg" ? translate("artwork.noSvg") : output.attachment_warning === "missing_preview" ? translate("artwork.noPreview") : translate("artwork.incomplete");
+    return `<span class="artwork-warning">${escapeHtml(label)}</span>`;
+  }
+  function artworkActionsHtml(taskId, output) {
+    if (!taskId || !output || !Number.isSafeInteger(output.index) || !(Number(output.index) > 0)) return "";
+    const items = artworkFiles(output);
+    if (!items.length && !output.attachment_warning) return "";
+    const base = outputBase(taskId, output.index);
+    const vectors = items.filter((item) => item.role === "svg");
+    const pictures = items.filter((item) => item.role !== "svg");
+    const title = pictures.some((item) => item.role === "layer" || item.role === "background") ? translate("imageEditor.layers") : translate("artwork.extras");
+    const download = escapeHtml(translate("preview.download"));
+    return `<div class="artwork-actions">
+    ${artworkWarning(output)}
+    ${pictures.length ? `<button type="button" data-artwork-open="${output.index}">${escapeHtml(title)} \xB7 ${pictures.length}</button>` : ""}
+    ${vectors.map((item) => `<a download href="${base}/attachments/${item.index}">${download} SVG${vectors.length > 1 ? " " + item.index : ""}</a>`).join("")}
+    ${items.length ? `<a download href="${base}/attachments.zip" aria-label="${escapeHtml(translate("preview.downloadAll"))}">ZIP</a>` : ""}
+  </div>`;
+  }
+  function artworkDialog(title, content) {
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay artwork-dialog";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-label", title);
+    overlay.innerHTML = `<section class="modal-panel">
+    <header class="modal-heading">
+      <h2>${escapeHtml(title)}</h2>
+      <button type="button" class="drawer-close-button ghost-button" aria-label="${escapeHtml(translate("action.close"))}">${artworkIcon("close")}</button>
+    </header>${content}</section>`;
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay || event.target.closest(".drawer-close-button")) overlay.remove();
+    });
+    document.body.append(overlay);
+    return overlay;
+  }
+  function layeredExportUrl(base, items, hidden) {
+    if (items.length < 2 || items.length > 16 || !items.some((item) => !hidden.has(item.index)) || items.some((item) => !["background", "layer"].includes(item.role) || item.width !== items[0]?.width || item.height !== items[0]?.height)) return "";
+    return `${base}/layers.psd?order=${items.map((item) => item.index).join(",")}&hidden=${[...hidden].join(",")}`;
+  }
+  function openArtwork(task, index) {
+    const output = task?.outputs?.find((item) => item.index === index);
+    if (!task?.task_id || !output || !Number.isSafeInteger(index) || index <= 0) return;
+    const original = artworkFiles(output).filter((item) => item.role !== "svg");
+    if (!original.length) return;
+    const base = outputBase(task.task_id, index);
+    const isStack = original.every((item) => ["background", "layer"].includes(item.role) && item.width === original[0]?.width && item.height === original[0]?.height);
+    const title = isStack ? translate("imageEditor.layers") : translate("artwork.extras");
+    const overlay = artworkDialog(title, `
+    <div class="artwork-layout">
+      <div class="artwork-stage transparency-grid"></div>
+      <div class="artwork-sidebar">
+        ${artworkWarning(output)}
+        <div class="artwork-list"></div>
+        <div class="artwork-actions">
+          ${isStack ? `<button type="button" data-reset>${escapeHtml(translate("artwork.reset"))}</button>` : ""}
+          <a download href="${base}/attachments.zip">${escapeHtml(translate("preview.downloadAll"))}</a>
+          <a download data-psd hidden>${escapeHtml(translate("preview.download"))} PSD</a>
+        </div>
+      </div>
+    </div>`);
+    const stage = overlay.querySelector(".artwork-stage");
+    const list = overlay.querySelector(".artwork-list");
+    const psd = overlay.querySelector("[data-psd]");
+    const hidden = /* @__PURE__ */ new Set();
+    let ordered = [...original];
+    let active = ordered[0].index;
+    const rows = /* @__PURE__ */ new Map();
+    const images = /* @__PURE__ */ new Map();
+    for (const item of original) {
+      const name = item.role === "background" ? translate("output.background") : `${title} ${item.index}`;
+      const url = `${base}/attachments/${item.index}`;
+      const image = document.createElement("img");
+      image.src = url;
+      image.alt = name;
+      images.set(item.index, image);
+      const row = document.createElement("div");
+      row.className = "artwork-row";
+      row.innerHTML = `<button type="button" class="artwork-toggle" aria-label="${escapeHtml(name)}" aria-pressed="true">
+        <span class="artwork-eye"></span><img src="${url}" alt="" class="transparency-grid">
+        <span>${escapeHtml(name)}<small>${Number(item.width)} \xD7 ${Number(item.height)} \xB7 ${escapeHtml(String(item.format).toUpperCase())}</small></span>
+      </button>
+      ${isStack ? `<button type="button" data-move="1" aria-label="${escapeHtml(translate("imageEditor.layerUp"))}">${artworkIcon("chevron-up")}</button>
+        <button type="button" data-move="-1" aria-label="${escapeHtml(translate("imageEditor.layerDown"))}">${artworkIcon("chevron-up")}</button>` : ""}
+      <a download href="${url}" aria-label="${escapeHtml(translate("preview.download") + " " + name)}">${artworkIcon("download")}</a>`;
+      rows.set(item.index, row);
+      row.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        if (button.dataset.move) {
+          const current = ordered.indexOf(item);
+          const next = current + Number(button.dataset.move);
+          if (!ordered[next]) return;
+          ordered.splice(current, 1);
+          ordered.splice(next, 0, item);
+        } else if (!isStack) active = item.index;
+        else if (!hidden.delete(item.index)) hidden.add(item.index);
+        sync2();
+        (button.disabled ? row.querySelector(".artwork-toggle") : button).focus({ preventScroll: true });
+      });
+    }
+    function sync2() {
+      ordered.forEach((item, position) => {
+        const image = images.get(item.index);
+        const row = rows.get(item.index);
+        const visible = isStack ? !hidden.has(item.index) : active === item.index;
+        image.hidden = !visible;
+        row.querySelector(".artwork-toggle").setAttribute("aria-pressed", String(visible));
+        if (isStack) {
+          row.querySelector(".artwork-eye").innerHTML = artworkIcon(visible ? "eye" : "eye-off");
+          row.querySelector('[data-move="1"]').disabled = position === ordered.length - 1;
+          row.querySelector('[data-move="-1"]').disabled = position === 0;
+        }
+        stage.append(image);
+        if (isStack) list.prepend(row);
+        else list.append(row);
+      });
+      const url = layeredExportUrl(base, ordered, hidden);
+      psd.hidden = !url;
+      if (url) psd.href = url;
+      else psd.removeAttribute("href");
+    }
+    overlay.querySelector("[data-reset]")?.addEventListener("click", () => {
+      ordered = [...original];
+      hidden.clear();
+      sync2();
+    });
+    sync2();
+  }
+
+  // codex_image/webui/frontend/src/gemini-interaction.ts
+  var MODEL = "nano-banana-3";
+  var PROFILE = "gemini_interactions";
+  function taskInteractionId(task, outputIndex) {
+    if (!task) return "";
+    const snapshot2 = task.generation_snapshot;
+    if (snapshot2?.canonical_model_id !== MODEL || snapshot2.protocol_profile !== PROFILE || snapshot2.requested_parameters?.["gemini.store_interaction"] !== true) return "";
+    const outputs = Array.isArray(task.outputs) ? task.outputs : [];
+    const selected = outputs.find((item, index) => Number(item.index ?? index + 1) === outputIndex);
+    const multiple = Math.max(outputs.length, Number(task.total_count || 0), task.tool_usages?.length || 0) > 1;
+    const usages = multiple && outputIndex !== void 0 ? [selected?.tool_usage] : [
+      task.tool_usage,
+      ...Array.isArray(task.tool_usages) ? task.tool_usages : [],
+      ...outputs.map((output) => output?.tool_usage)
+    ];
+    const ids = /* @__PURE__ */ new Set();
+    for (const usage of usages) {
+      const metadata = usage?.provider_metadata;
+      if (!metadata || typeof metadata !== "object") continue;
+      const entries = "requests" in metadata && Array.isArray(metadata.requests) ? metadata.requests : [metadata];
+      for (const entry of entries) {
+        const id = entry?.interaction_id;
+        if (typeof id === "string" && id.trim()) ids.add(id);
+      }
+    }
+    return ids.size === 1 ? [...ids][0] : "";
+  }
+  function continueGeminiInteraction(task, outputIndex) {
+    const id = taskInteractionId(task, outputIndex);
+    const { state: state33, methods, els: els44 } = getLegacyBridge();
+    const catalog = state33.generationCatalog;
+    const snapshot2 = task.generation_snapshot;
+    if (!id || !snapshot2 || !catalog) return false;
+    const target = eligibleProviderBindings(catalog, MODEL, "generate").find(({ provider, binding }) => provider.id === snapshot2.provider_id && binding.id === snapshot2.binding_id && binding.protocol_profile === PROFILE && binding.remote_model_id === snapshot2.remote_model_id);
+    if (!target) return false;
+    const changed = composerHasChanges();
+    const keepText = changed && !state33.images.length && !state33.referenceFiles.length;
+    if (changed && !keepText) preserveComposerDraft();
+    state33.taskInputRestoreSeq += 1;
+    methods.revokeUploadPreviewUrls?.(state33.images);
+    state33.images = [];
+    state33.referenceFiles = [];
+    if (!keepText) methods.setPromptText?.("");
+    methods.renderImageStrip?.();
+    methods.renderReferenceFiles?.();
+    methods.unlockOutputSettings?.();
+    methods.clearTaskParameterInspection?.();
+    methods.setMode?.("generate");
+    if (state33.selectedModelId !== MODEL) selectConcreteModel(MODEL);
+    selectGenerationProvider(target.selectionKey);
+    setParameterValue(MODEL, "gemini.task", "standard");
+    setParameterValue(MODEL, "gemini.store_interaction", true);
+    setParameterValue(MODEL, "gemini.previous_interaction_id", id);
+    renderCurrentModelParameters();
+    methods.updateRequestPreview?.();
+    methods.updatePromptCount?.();
+    if (!keepText) markComposerBaseline();
+    els44.promptEditor?.focus();
+    return true;
+  }
+
+  // codex_image/webui/frontend/src/artwork-tools.ts
+  function editBindings() {
+    const catalog = getLegacyBridge().state.generationCatalog;
+    return catalog?.providers && catalog.models ? eligibleProviderBindings(catalog, NANO_BANANA_3, "edit").filter((entry) => isNanoBananaProfile(entry.binding.protocol_profile)) : [];
+  }
+  function artworkPreviewKey(task) {
+    return JSON.stringify([
+      editBindings().length > 0,
+      task.outputs?.map((output) => [
+        output.attachment_warning,
+        output.attachments?.map((item) => [item.index, item.role]),
+        Boolean(taskInteractionId(task, output.index)),
+        output.has_transparency
+      ])
+    ]);
+  }
+  function canChangeDraft() {
+    const { methods } = getLegacyBridge();
+    if (!methods.isOutputSettingsLocked?.()) return true;
+    methods.setStatus?.(translate("output.lock.lockedHint"), "error");
+    return false;
+  }
+  function syncArtworkTools(card, task, index, url) {
+    const host = card.querySelector(".preview-overlay");
+    if (!host) return;
+    host.querySelector(".artwork-tools")?.remove();
+    const files = artworkActionsHtml(task.task_id, task.outputs?.find((item) => item.index === index));
+    const edit = editBindings().length > 0;
+    const continuation = Boolean(taskInteractionId(task, index));
+    if (!files && !edit && !continuation) return;
+    const row = document.createElement("div");
+    row.className = "artwork-actions artwork-tools";
+    row.innerHTML = `${files}
+    ${edit ? `<button type="button" data-artwork-edit>${escapeHtml(translate("artwork.process"))}</button>` : ""}
+    ${continuation ? `<button type="button" data-artwork-continue>${escapeHtml(translate("artwork.continue"))}</button>` : ""}`;
+    row.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const target = event.target;
+      if (target.closest("[data-artwork-open]")) openArtwork(task, index);
+      if (target.closest("[data-artwork-edit]") && canChangeDraft()) openTools(url);
+      if (target.closest("[data-artwork-continue]") && canChangeDraft() && !continueGeminiInteraction(task, index)) {
+        getLegacyBridge().methods.setStatus?.(translate("modelSelection.providerUnavailable"), "error");
+      }
+    });
+    host.prepend(row);
+  }
+  function openTools(url) {
+    const { state: state33, methods, els: els44 } = getLegacyBridge();
+    const entries = editBindings();
+    if (!entries.length) {
+      methods.setStatus?.(translate("modelSelection.providerUnavailable"), "error");
+      return;
+    }
+    const choices = [
+      ["cutout", translate("artwork.cutout")],
+      ["mask", translate("imageEditor.mask")],
+      ["layers", translate("gemini.task.layers")],
+      ["svg", "SVG"],
+      ["upscale", translate("gemini.task.upscale")],
+      ["depth", translate("gemini.task.depth")],
+      ["normals", translate("gemini.task.normals")],
+      ["segmentation", translate("gemini.task.segmentation")]
+    ];
+    const overlay = artworkDialog(translate("artwork.process"), `
+    <div class="artwork-source">
+      <img src="${escapeHtml(url)}" class="transparency-grid" alt="">
+      <div><strong>Nano Banana 3</strong><p>${escapeHtml(translate("artwork.draftHint"))}</p></div>
+    </div>
+    <label class="artwork-provider">${escapeHtml(translate("modelSelection.provider"))}<select></select></label>
+    <div class="artwork-choices">
+      ${choices.map(([id, label]) => `<button type="button" data-operation="${id}">${escapeHtml(label)}</button>`).join("")}
+    </div>
+    <span class="artwork-error" role="alert"></span>`);
+    const select = overlay.querySelector("select");
+    entries.forEach(({ selectionKey, provider, binding }) => {
+      const multiple = entries.some((entry) => entry.provider.id === provider.id && entry.binding.id !== binding.id);
+      const label = multiple ? `${provider.name} \xB7 ${binding.display_name || binding.remote_model_id} (${binding.protocol_profile})` : provider.name;
+      select.add(new Option(label, selectionKey, false, selectionKey === state33.lastProviderSelectionByModel[NANO_BANANA_3]));
+    });
+    overlay.querySelector(".artwork-choices").addEventListener("click", async (event) => {
+      const button = event.target.closest("button");
+      const operation = button?.dataset.operation;
+      if (!operation || select.disabled) return;
+      const error = overlay.querySelector(".artwork-error");
+      error.textContent = "";
+      select.disabled = true;
+      const buttons = overlay.querySelectorAll("[data-operation]");
+      buttons.forEach((item) => {
+        item.disabled = true;
+      });
+      try {
+        const file = await methods.imageFileFromUrl(url, "conjure.png");
+        if (!overlay.isConnected) return;
+        if (file.size > 50 * 1024 * 1024) {
+          error.textContent = translate("referenceFiles.errorTooLarge");
+          return;
+        }
+        const entry = editBindings().find((item) => item.selectionKey === select.value);
+        if (!entry || methods.isOutputSettingsLocked?.()) {
+          error.textContent = translate(entry ? "output.lock.lockedHint" : "modelSelection.providerUnavailable");
+          return;
+        }
+        state33.taskInputRestoreSeq += 1;
+        methods.clearImages();
+        methods.clearTaskParameterInspection?.();
+        methods.setPromptText(operation === "cutout" ? translate("artwork.cutoutPrompt") : operation === "svg" ? translate("artwork.svgPrompt") : "");
+        methods.addImageFiles([file]);
+        if (state33.selectedModelId !== NANO_BANANA_3) selectConcreteModel(NANO_BANANA_3);
+        selectGenerationProvider(entry.selectionKey);
+        restoreNanoBananaParameters({
+          "gemini.task": ["cutout", "mask"].includes(operation) ? "standard" : operation,
+          "gemini.background": operation === "cutout" ? "transparent" : "auto",
+          "gemini.store_interaction": false,
+          "canvas.aspect_ratio": "auto",
+          "canvas.resolution": operation === "upscale" ? "2K" : "1K",
+          "output.count": 1
+        }, entry.provider.id, entry.binding.id);
+        methods.updatePromptCount?.();
+        methods.refreshOutputSettingsLock?.();
+        overlay.remove();
+        window.requestAnimationFrame(() => {
+          if (operation === "mask") methods.openImageEditor?.(0, { mask: true });
+          else els44.promptEditor?.focus();
+        });
+      } catch {
+        error.textContent = translate("imageEditor.loadForEditFailed");
+      } finally {
+        select.disabled = false;
+        buttons.forEach((item) => {
+          item.disabled = false;
+        });
+      }
+    });
+  }
+
   // codex_image/webui/frontend/src/transparency-status.ts
   function submittedPromptForTask(task) {
     return [task?.prompt_for_model || task?.prompt || "", task?.generation_snapshot?.transparency_instruction || ""].filter(Boolean).join("\n\n");
   }
   function requestedTransparentBackground(task) {
-    return (task?.generation_snapshot?.requested_parameters?.["gpt.background"] ?? task?.request?.parameters?.["gpt.background"] ?? task?.params?.background) === "transparent";
+    return (task?.generation_snapshot?.requested_parameters?.["gpt.background"] ?? task?.generation_snapshot?.requested_parameters?.["gemini.background"] ?? task?.request?.parameters?.["gpt.background"] ?? task?.request?.parameters?.["gemini.background"] ?? task?.params?.background) === "transparent";
   }
   function transparencyStatus(hasTransparency, requested) {
     if (hasTransparency === true) return { label: translate("preview.transparencyDetected"), hint: "" };
@@ -60493,7 +61789,7 @@ ${hint}` : hint);
     const status = taskPreviewStatus(selected);
     syncGroundingAttribution(els38.previewGrid, selected, "preview");
     updatePreviewDownloadActions(selected);
-    const nextPreviewKey = previewStructureKey(selected);
+    const nextPreviewKey = previewStructureKey(selected) + (selected?.outputs?.length ? artworkPreviewKey(selected) : "");
     if (state29.previewRenderKey === nextPreviewKey) {
       return updatePreviewElapsedDisplay2();
     }
@@ -60732,6 +62028,7 @@ ${hint}` : hint);
     const outputIndex = taskOutputIndex2(task, url, index);
     const outputUrl = String(url || "");
     const output = task.outputs?.find((item) => Number(item.index) === Number(outputIndex));
+    syncArtworkTools(card, task, Number(outputIndex), outputUrl);
     const transparency = transparencyStatus(output?.has_transparency, requestedTransparentBackground(task));
     const badge = card.querySelector(".output-transparency-status");
     if (badge) {
@@ -62027,10 +63324,28 @@ ${hint}` : hint);
     }
     throw new Error(formatTranslation("status.historyInputLoadFailed", { url: candidateUrls[0] || sourceUrl }));
   }
+  function missingRequiredMask(task) {
+    return task.generation_snapshot?.canonical_model_id === "nano-banana-3" && task.generation_snapshot.requires_mask === true && !task.mask_file && !task.local_input_files?.[0]?.maskFile;
+  }
+  function showMissingMaskTask(task, taskId) {
+    renderSelectedTask(task, taskId);
+    updateRequestPreview12();
+    setStatus22(translate("imageEditor.maskMissing"), "error");
+  }
   async function restoreTaskInputs(task, options = {}) {
     const taskId = options.taskId ?? task?.task_id;
     const restoreSeq = options.restoreSeq;
     const restoreWithMarkup = async (sources) => {
+      if (task.mask_file && sources[0] && !sources[0].maskFile && (task.generation_snapshot?.canonical_model_id || task.request?.canonical_model_id) === "nano-banana-3") {
+        try {
+          const response = await fetch(`/inputs/${encodeURIComponent(task.mask_file)}`);
+          if (!response.ok) throw new Error(translate("imageEditor.maskMissing"));
+          sources[0] = { ...sources[0], maskFile: new File([await response.blob()], "mask.png", { type: "image/png" }) };
+        } catch (error) {
+          revokeUploadPreviewUrls2(sources);
+          throw error;
+        }
+      }
       if (task.markup_file && sources[0] && !sources[0].markupFile) {
         try {
           const response = await fetch(`/api/tasks/${encodeURIComponent(taskId)}/markup`);
@@ -62144,6 +63459,7 @@ ${hint}` : hint);
     }
     const restoreSeq = ++state31.taskInputRestoreSeq;
     void markTaskViewed3(taskId);
+    if (missingRequiredMask(task)) return showMissingMaskTask(task, taskId);
     preserveComposerDraft();
     applyTaskToFormWithOutputLock(task);
     const restoredPrompt = legacyMethod43("getPromptText");
@@ -62225,9 +63541,9 @@ ${hint}` : hint);
       state31.selectedTaskId = taskId;
       await revealHistoryTaskInSidebar2(task);
       const restoreSeq = ++state31.taskInputRestoreSeq;
+      if (missingRequiredMask(task)) return showMissingMaskTask(task, taskId);
       preserveComposerDraft();
       applyTaskToFormWithOutputLock(task);
-      const restoredPrompt = legacyMethod43("getPromptText");
       await restoreTaskReferenceFiles(task, { taskId, restoreSeq });
       if (!selectedTaskInputRestoreCurrent(taskId, restoreSeq)) return;
       renderSelectedTask(task, taskId);
@@ -63101,6 +64417,16 @@ ${hint}` : hint);
     state32.historyTaskReveal = null;
     state32.historyTaskRevealSeq += 1;
     state32.selectedTaskId = null;
+    if (!outputSettingsLocked) {
+      state32.interactionBindingKey = "";
+      const draft2 = state32.parameterDraftsByModel?.["nano-banana-3"];
+      if (draft2) {
+        delete draft2["gemini.previous_interaction_id"];
+        delete draft2["gemini.store_interaction"];
+        draft2["gemini.task"] = "standard";
+        bridge39.methods.persistModelSelection?.();
+      }
+    }
     clearTaskParameterInspection2();
     state32.mode = "generate";
     revokeUploadPreviewUrls3(state32.images);
@@ -64305,7 +65631,7 @@ ${hint}` : hint);
   function taskParameterInspectorModel(snapshot2, model) {
     if (!model) return void 0;
     const gptImage = isGptImageModel(snapshot2.canonical_model_id);
-    const parameters = model.parameters.filter((definition) => taskParameterVisibleInInspector(snapshot2, definition.id)).map((definition) => {
+    const parameters = model.parameters.filter((definition) => taskParameterVisibleInInspector(snapshot2, definition.id)).filter((definition) => model.id !== "nano-banana-3" || definition.id in snapshot2.requested_parameters).map((definition) => {
       if (gptImage && definition.id === "gpt.moderation") {
         return { ...definition, group: "generation" };
       }
@@ -64422,7 +65748,11 @@ ${hint}` : hint);
     if (!keepGptBinding) selectConcreteModel(model.id);
     const providers = eligibleProviders(state33.generationCatalog, model.id, state33.mode);
     if (!keepGptBinding && providers.some((provider) => provider.id === snapshot2.provider_id)) {
-      selectGenerationProvider(snapshot2.provider_id);
+      const binding = model.id === "nano-banana-3" && eligibleProviderBindings(state33.generationCatalog, model.id, state33.mode).find((entry) => entry.provider.id === snapshot2.provider_id && entry.binding.id === snapshot2.binding_id);
+      selectGenerationProvider(binding ? binding.selectionKey : snapshot2.provider_id);
+    }
+    if (model.id === "nano-banana-3") {
+      state33.interactionBindingKey = providerBindingSelectionKey(snapshot2.provider_id, snapshot2.binding_id);
     }
     state33.parameterDraftsByModel[model.id] = report.values;
     state33.parameterDraftVersionsByModel[model.id] = model.version;

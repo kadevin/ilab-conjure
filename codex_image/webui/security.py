@@ -13,6 +13,8 @@ from .resource_limits import MAX_HTTP_REQUEST_BYTES
 from .lan_access import LanAccessRuntime, lan_ipv4_addresses
 
 
+STATIC_SVG_POLICY: Final = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+EMBEDDED_SVG_POLICY: Final = STATIC_SVG_POLICY + "; img-src data:"
 _SAFE_METHODS: Final = frozenset({"GET", "HEAD"})
 _CONTENT_SECURITY_POLICY: Final = (
     "default-src 'self'; "
@@ -239,10 +241,11 @@ class LocalWebUISecurityMiddleware:
         async def send_with_security_headers(message: Message) -> None:
             if message["type"] == "http.response.start":
                 response_headers = MutableHeaders(scope=message)
+                embedded = response_headers.get("content-security-policy") == EMBEDDED_SVG_POLICY
                 for name, value in _SECURITY_HEADERS.items():
                     response_headers[name] = value
                 if response_headers.get("content-type", "").split(";", 1)[0] == "image/svg+xml":
-                    response_headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+                    response_headers["Content-Security-Policy"] = EMBEDDED_SVG_POLICY if embedded else STATIC_SVG_POLICY
             await send(message)
 
         if rejection is not None:

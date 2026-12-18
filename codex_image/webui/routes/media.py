@@ -9,6 +9,8 @@ from fastapi.responses import FileResponse
 
 from codex_image.webui.context import WebUIContext
 from codex_image.webui.image_uploads import SUPPORTED_RASTER_MIME_TYPES
+from codex_image.webui.output_attachments import attachment_paths
+from codex_image.webui.security import EMBEDDED_SVG_POLICY, STATIC_SVG_POLICY
 from codex_image.webui.storage import _guess_mime_type
 from codex_image.webui.task_metadata import (
     _output_record_filename,
@@ -99,7 +101,7 @@ def _task_output_path(
     return path if path is not None and path.is_file() else None
 
 
-def _media_response(path: Path) -> FileResponse:
+def _media_response(path: Path, *, embedded_svg: bool = False, download: bool = False) -> FileResponse:
     mime_type = _guess_mime_type(path.name).split(";", 1)[0].strip().lower()
     headers = dict(_PRIVATE_MEDIA_CACHE)
     if mime_type == "image/svg+xml":
@@ -108,10 +110,11 @@ def _media_response(path: Path) -> FileResponse:
         try:
             if path.stat().st_size > MAX_RASTER_BYTES:
                 raise ValueError("SVG exceeds the byte limit")
-            inspect_static_svg(path.read_bytes())
+            inspect_static_svg(path.read_bytes(), allow_embedded_raster=embedded_svg)
         except ValueError as exc:
             raise HTTPException(status_code=415, detail="Invalid static SVG") from exc
-        headers.update({"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+        policy = EMBEDDED_SVG_POLICY if embedded_svg else STATIC_SVG_POLICY
+        headers.update({"Content-Security-Policy": policy,
                         "X-Content-Type-Options": "nosniff"})
     elif mime_type not in SUPPORTED_RASTER_MIME_TYPES:
         raise HTTPException(status_code=415, detail="Unsupported media type")
@@ -119,6 +122,7 @@ def _media_response(path: Path) -> FileResponse:
         path,
         media_type=mime_type,
         headers=headers,
+        filename=path.name if download else None,
     )
 
 
@@ -244,7 +248,40 @@ def _legacy_output_path(ctx: WebUIContext, filename: str) -> Path | None:
     return None
 
 
+def _output_response(ctx: WebUIContext, task_id: str, path: Path) -> FileResponse:
+    if path.suffix.lower() != ".svg":
+        return _media_response(path)
+    metadata = _read_task_metadata(ctx, task_id)
+    embedded_svg = any(
+        item.get("attachment_warning") == "missing_preview" and item.get("file") == ctx.storage.output_file(path)
+        for item in _visible_completed_output_records(metadata)
+    )
+    return _media_response(path, embedded_svg=embedded_svg)
+
+
 def register_media_routes(app: FastAPI, ctx: WebUIContext) -> None:
+    from codex_image.webui.layer_export import register_layer_export_routes
+    register_layer_export_routes(app, ctx)
+
+    @app.get("/api/tasks/{task_id}/outputs/{output_index}/attachments/{attachment_index}")
+    def get_attachment(task_id: str, output_index: int, attachment_index: int) -> FileResponse:
+        metadata = _read_task_metadata(ctx, task_id)
+        try:
+            record = next(
+                item for item in _visible_completed_output_records(metadata) if item.get("index") == output_index
+            )
+            item, path = next(
+                pair for pair in attachment_paths(ctx.storage, task_id, record, verify_svg=False)
+                if pair[0]["index"] == attachment_index
+            )
+        except (OSError, StopIteration, ValueError) as exc:
+            raise HTTPException(status_code=404, detail="Attachment not found") from exc
+        svg = item["role"] == "svg"
+        response = _media_response(path, embedded_svg=svg, download=svg)
+        # Pruning outputs can assign this URL to a different source file.
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
+
     @app.get("/api/prompt-template-assets/{asset_id}/image")
     def get_prompt_template_asset_image(asset_id: str) -> FileResponse:
         asset = ctx.prompt_template_asset_storage.resolve(asset_id)
@@ -272,7 +309,7 @@ def register_media_routes(app: FastAPI, ctx: WebUIContext) -> None:
         path = _task_output_path(ctx, task_id, output_index)
         if path is None:
             raise HTTPException(status_code=404, detail="Output not found")
-        return _media_response(path)
+        return _output_response(ctx, task_id, path)
 
     @app.get("/inputs/{filename:path}")
     def get_legacy_task_input(filename: str) -> FileResponse:
@@ -286,4 +323,5 @@ def register_media_routes(app: FastAPI, ctx: WebUIContext) -> None:
         path = _legacy_output_path(ctx, filename)
         if path is None:
             raise HTTPException(status_code=404, detail="Output not found")
-        return _media_response(path)
+        match = _TASK_OUTPUT_FILENAME_RE.match(path.name)
+        return _output_response(ctx, match["task_id"], path) if match else _media_response(path)

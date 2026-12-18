@@ -89,7 +89,11 @@ def _redact_value(value: Any, *, key: str = "") -> Any:
     if normalized_key in _SENSITIVE_FIELD_KEYS:
         return "<redacted>"
     if isinstance(value, Mapping):
-        return {item_key: _redact_value(item, key=str(item_key)) for item_key, item in value.items()}
+        return {
+            item_key: "<redacted>" if item_key == "data" and value.get("type") == "image"
+            else _redact_value(item, key=str(item_key))
+            for item_key, item in value.items()
+        }
     if isinstance(value, (list, tuple)):
         converted = [_redact_value(item) for item in value]
         return type(value)(converted)

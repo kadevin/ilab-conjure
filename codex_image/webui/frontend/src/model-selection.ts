@@ -1,6 +1,6 @@
 import type { CatalogModel, GenerationCatalog, ModelFamilyId } from "./types";
 import { getLegacyBridge } from "./state";
-import { renderProviderSelection } from "./provider-selection";
+import { eligibleProviderBindings, renderProviderSelection } from "./provider-selection";
 import {
   migratePortableModelDraft,
   restoreCurrentModelParameterDraft,
@@ -35,7 +35,10 @@ export function selectModelFamily(familyId: ModelFamilyId): void {
   if (!catalog || !family) return;
   const models = modelsForFamily(catalog, familyId);
   const remembered = state.lastModelByFamily[familyId];
-  const model = models.find((item) => item.id === remembered) || models[0];
+  const model = models.find((item) => item.id === remembered)
+    || (familyId === "gemini-image" && models.find(item =>
+      eligibleProviderBindings(catalog, item.id, state.mode === "edit" ? "edit" : "generate").length > 0))
+    || models[0];
   if (!model) return;
   saveCurrentModelParameterDraft();
   state.selectedFamilyId = familyId;

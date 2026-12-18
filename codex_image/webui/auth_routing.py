@@ -7,6 +7,7 @@ from codex_image.auth import load_auth_state
 from codex_image.client import CodexImageClient, CodexImagesImageClient, OpenAIImagesImageClient, OpenAIResponsesImageClient
 
 from . import executor as _executor
+from .provider_settings import uses_vertex_oauth
 from .queue import QueueChannel
 from .schemas import DEFAULT_WEBUI_API_SETTINGS_PATH
 from .settings_store import ApiSettings
@@ -52,6 +53,8 @@ def _api_client_from_settings(
     api_mode: str | None = None,
     transport: Any | None = None,
 ) -> Any:
+    if uses_vertex_oauth(settings):
+        raise ValueError("Vertex OAuth requires a Vertex generation binding")
     mode = _normalize_api_mode(api_mode or settings.get("api_mode"))
     client_class = OpenAIResponsesImageClient if mode == "responses" else OpenAIImagesImageClient
     if mode == "images":

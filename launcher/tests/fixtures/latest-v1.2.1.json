@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "version": "1.2.1",
+  "release_url": "https://github.com/kadevin/ilab-conjure/releases/tag/v1.2.1",
+  "platforms": {
+    "darwin-aarch64": {
+      "asset": "ilab-gpt-conjure_macos_portable_arm64_1.2.1.zip",
+      "url": "https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/ilab-gpt-conjure_macos_portable_arm64_1.2.1.zip",
+      "sha256": "30a6594712d0bebd8e864107554ed800e2239a1c86d25e1ec19a31670c464107",
+      "package": "portable-zip"
+    },
+    "darwin-x86_64": {
+      "asset": "ilab-gpt-conjure_macos_portable_x64_1.2.1.zip",
+      "url": "https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/ilab-gpt-conjure_macos_portable_x64_1.2.1.zip",
+      "sha256": "f082fa649dd922761a7a2714ffbe94128f8f1fff184985240dd7117b86253fec",
+      "package": "portable-zip"
+    },
+    "windows-x86_64": {
+      "asset": "ilab-gpt-conjure_windows_portable_x64_1.2.1.zip",
+      "url": "https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/ilab-gpt-conjure_windows_portable_x64_1.2.1.zip",
+      "sha256": "07ae8c4a5d1c1e515cb6fb8989f96ff7a08b3651a85cf45b43784ac00ac914ad",
+      "package": "portable-zip"
+    }
+  },
+  "standard_platforms": {
+    "darwin-aarch64": {
+      "asset": "iLab-GPT-CONJURE-macos-arm64-1.2.1.dmg",
+      "url": "https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/iLab-GPT-CONJURE-macos-arm64-1.2.1.dmg",
+      "sha256": "925db043be3b41e199e8028ddeb8261a7f861c7a716cd500d14fef6f8ed2ff63",
+      "package": "standard-dmg"
+    },
+    "darwin-x86_64": {
+      "asset": "iLab-GPT-CONJURE-macos-x64-1.2.1.dmg",
+      "url": "https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/iLab-GPT-CONJURE-macos-x64-1.2.1.dmg",
+      "sha256": "f2a6b256fb922f26982c8de933bf9d6d31f35d7cf472ce7bf8f9b6a58b4d2d8a",
+      "package": "standard-dmg"
+    },
+    "windows-x86_64": {
+      "asset": "iLab-GPT-CONJURE-windows-x64_1.2.1.zip",
+      "url": "https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/iLab-GPT-CONJURE-windows-x64_1.2.1.zip",
+      "sha256": "b86f0e5377547a0f21c2be4d61cfc1ed8723057c1213fd1dcd006deb3eae9c8c",
+      "package": "standard-zip"
+    }
+  },
+  "signature": {
+    "algorithm": "ed25519",
+    "value": "Or7Xp6aaPp2BZf3tByq/LiS8+/XlZI5DnjsWqkJ8/kH4ySr+6pZ6hpbyAVeAhfmsHvO4swPIhBckTuWO8DobDg=="
+  },
+  "standard_signature": {
+    "algorithm": "ed25519",
+    "value": "e0Og5zZBWodlEn13h8TEPWWqU4mgQX4Ve8f3NV8RRJb1K1zGuTWvvhiaR8RLC5BKDGjmoonfje4NcVq8aYWhBQ=="
+  }
+}

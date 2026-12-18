@@ -58,6 +58,7 @@ from .gallery_storage import GalleryRestore
 from .image_uploads import InvalidRasterImage, validate_raster_image
 from .reference_assets import ReferenceAssetRestore
 from .reference_image_order import remap_reference_image_order
+from .output_attachments import backup_attachment_layout, set_attachment_urls
 from .prompt_image_mentions import remap_prompt_image_mentions
 from .reference_files import MAX_REFERENCE_FILE_BYTES, ReferenceFileRestore, validate_reference_file
 from .storage import (
@@ -876,6 +877,16 @@ class HistoryBackupImportService:
                 metadata, task.task_id, input_names, mask_name, output_names_by_index,
                 reference_records, gallery_records, native_records, markup_name,
             )
+            layout = backup_attachment_layout(task.task_id, metadata)
+            companions = sorted(members.get("attachment", []), key=lambda pair: pair[0].source_index)
+            for (record, item, name), (entry, staged) in zip(layout, companions, strict=True):
+                binaries.append(RestoredTaskBinary(
+                    role="attachment", source_index=entry.source_index, filename=name,
+                    staged_path=staged, expected_size=entry.size_bytes, expected_sha256=entry.sha256,
+                ))
+                item["file"] = f"{_task_date_directory(task.task_id)}/{name}"
+            for record in metadata["outputs"]:
+                set_attachment_urls(task.task_id, record)
             metadata["backup_import_fingerprint"] = task.fingerprint
             request = _rewrite_restored_request(
                 request,
@@ -1906,6 +1917,17 @@ def _task_semantic_error(
         return "backup_import_metadata_contains_sensitive_fields"
     if _contains_sensitive_request_key(request):
         return "backup_import_request_contains_sensitive_fields"
+    try:
+        layout = backup_attachment_layout(task.task_id, metadata)
+        slots = {entry.source_index for entry in task.files if entry.role == "output"}
+        entries = sorted((entry for entry in task.files if entry.role == "attachment"),
+                         key=lambda entry: entry.source_index)
+        for ordinal, ((record, _, name), entry) in enumerate(zip(layout, entries, strict=True), start=1):
+            if (record["index"] not in slots or entry.source_index != ordinal
+                    or Path(entry.path).suffix != Path(name).suffix):
+                return "backup_import_task_metadata_invalid"
+    except (TypeError, ValueError):
+        return "backup_import_task_metadata_invalid"
     tags = organization.get("tags")
     if (
         not isinstance(organization.get("favorite"), bool)

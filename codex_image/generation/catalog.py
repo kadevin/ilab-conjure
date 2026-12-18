@@ -221,6 +221,38 @@ def _nano_parameters(
     return tuple(parameters)
 
 
+def _nano_banana_3_parameters() -> tuple[ParameterDefinition, ...]:
+    ratio, resolution, count, safety, search = _nano_parameters(
+        ("1K", "2K", "4K", "8K", "custom"),
+        ("auto",) + _NANO_COMMON_ASPECT_RATIOS + ("1:4", "1:8", "4:1", "8:1"),
+        google_search=True,
+    )
+    return (
+        replace(ratio, default="auto"),
+        resolution,
+        ParameterDefinition(
+            id="canvas.custom_size", label_key="canvas.customSize", group="canvas",
+            control="text", value_type="string", default="1024x1024", full_width=True,
+            visible_when=(ParameterCondition("canvas.resolution", "equals", "custom"),),
+        ),
+        _select("gemini.task", "gemini.task", "generation", "standard",
+                ("standard", "layers", "svg", "upscale", "depth", "normals", "segmentation")),
+        count,
+        _select("gemini.background", "output.background", "generation", "auto",
+                ("auto", "transparent", "opaque"), control="segmented"),
+        _select("gemini.thinking", "gemini.thinking", "generation", "medium",
+                ("minimal", "medium", "high"), control="segmented"),
+        safety,
+        search,
+        _toggle("gemini.store_interaction", "gemini.storeInteraction"),
+        ParameterDefinition(
+            id="gemini.previous_interaction_id", label_key="gemini.previousInteractionId",
+            group="advanced", control="text", value_type="string", default="", full_width=True,
+            visible_when=(ParameterCondition("gemini.store_interaction", "equals", True),),
+        ),
+    )
+
+
 MODEL_MANIFESTS = (
     ModelManifest(
         id="gpt-image-2",
@@ -293,6 +325,21 @@ MODEL_MANIFESTS = (
             supports_mask=True,
             supports_reference_files=True,
         ),
+    ),
+    ModelManifest(
+        id="nano-banana-3",
+        family_id="gemini-image",
+        display_name="Nano Banana 3",
+        official_model_id="gemini-nano-banana-3",
+        version=MODEL_MANIFEST_VERSION,
+        operations=_ALL_OPERATIONS,
+        parameters=_nano_banana_3_parameters(),
+        input_constraints=InputConstraints(
+            max_images=14,
+            supports_mask=True,
+            supports_reference_files=False,
+        ),
+        expand_advanced_parameters=True,
     ),
     ModelManifest(
         id="nano-banana-pro",

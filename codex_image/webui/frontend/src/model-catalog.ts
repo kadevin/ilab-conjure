@@ -38,6 +38,8 @@ export function safeDraftValue(value: unknown, depth = 0): unknown {
   const output: Record<string, unknown> = {};
   for (const [key, item] of Object.entries(value)) {
     if (/api.?key|base.?url|remote.?model|secret|token|credential/i.test(key)) continue;
+    // Conversation identity and cloud storage consent belong to the current draft.
+    if (key === "gemini.store_interaction" || key === "gemini.previous_interaction_id") continue;
     const safe = safeDraftValue(item, depth + 1);
     if (safe !== undefined) output[key] = safe;
   }

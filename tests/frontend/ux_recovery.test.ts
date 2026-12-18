@@ -99,6 +99,17 @@ test("editing a failed task restores inputs, unlocks parameters and preserves th
     assert.deepEqual(task, originalTask, "editing must retain the task and successful outputs");
     restoreComposerDraft();
     assert.equal(prompt, "Unsaved draft");
+    const missingMask = { ...task, task_id: "imported", prompt: "Edit only the masked area",
+      generation_snapshot: { canonical_model_id: "nano-banana-3", requires_mask: true } };
+    state.tasks.push(missingMask);
+    let error = "";
+    methods.setStatus = (message: string, type: string) => { if (type === "error") error = message; };
+    editorShown = false;
+    await methods.editTaskInputs(missingMask.task_id);
+    assert.ok(error);
+    assert.equal(prompt, "Unsaved draft", "a missing mask must not silently turn into an unmasked edit");
+    assert.equal(editorShown, false);
+    assert.equal(adopted, task);
   } finally { Object.assign(globalThis, previous); }
 });
 test("credential errors require account repair while transient errors remain retryable", () => {

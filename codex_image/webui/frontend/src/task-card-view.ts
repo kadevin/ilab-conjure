@@ -1,3 +1,4 @@
+import { nanoBananaTaskTitle } from "./nano-banana";
 import { groundingSourceCount } from "./grounding-attribution";
 import { formatTranslation, translate } from "./i18n";
 import { modelFamilyBrandMarkHtml } from "./model-family-icons";
@@ -254,7 +255,7 @@ export function createTaskCardView(dependencies: TaskCardViewDependencies) {
     const unread = taskHasUnreadUpdate(task);
     const unreadClass = unread ? " unread" : "";
     const statusClass = task.status ? ` ${escapeHtml(task.status)}` : "";
-    const title = escapeHtml(task.prompt || task.mode || "Untitled");
+    const title = escapeHtml(task.prompt || nanoBananaTaskTitle(task) || task.mode || "Untitled");
     const taskId = escapeHtml(task.task_id);
     const showImageSummary = taskImageSummaryVisible(task);
     const imageBlocks = showImageSummary ? taskImageBlocksHtml(task) : "";

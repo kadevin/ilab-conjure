@@ -51,7 +51,9 @@ iLab CONJURE 是本地优先的 AI 图片生成工作台，支持 GPT Image、Ge
 <details>
 <summary>模型与通道说明</summary>
 
-GPT Image 支持 Image 2、2.5 和 2.6 的 Flare／Sunburst；API 供应商可分别绑定远端模型名，现有绑定不会自动升级。Codex 通道保持 Image 2。Gemini 包含 Nano Banana Pro、2.1、2 和 2 Lite，其中 2.1 支持 1K／2K／4K、最多 14 张参考图及 Google 搜索。
+GPT Image 支持 Image 2、2.5 和 2.6 的 Flare／Sunburst；API 供应商可分别绑定远端模型名，现有绑定不会自动升级。Codex 通道保持 Image 2。Gemini 包含 Nano Banana 3、Pro、2.1、2 和 2 Lite，其中 2.1 支持 1K／2K／4K、最多 14 张参考图及 Google 搜索。
+
+Nano Banana 3 原生通道可选择透明背景、蒙版、分离图层、分层 SVG 和最高 8K 放大。没有 API 凭据时，可从源码目录启动离线演示，用合成样图体验图层预览和 PSD 导出。详见 [Nano Banana 3 配置与离线演示](docs/nano-banana-3.md)。
 
 Responses 通道可设置主模型，默认 `gpt-6-luna`，候选包含 `gpt-6.2-sol`、`gpt-6.2-astra` 和 `gpt-6.1-terra`（取决于供应商支持）；已保存的选择会保留，旧的 `gpt-5.4-mini` 可手动切换。Image 直连不使用主模型。模型列表查询仅辅助填写，不会自动保存或验证生图能力。
 

@@ -1,3 +1,5 @@
+import { artworkActionsHtml } from "./artwork-files";
+import type { TaskOutputRecord } from "./types";
 import { formatTranslation, translate } from "./i18n";
 import { referenceFileIconSvgMarkup } from "./reference-file-icons";
 import { escapeHtml } from "./webui-utils";
@@ -12,6 +14,7 @@ export type HistoryOutputRecord = {
   height: number | null;
   hasTransparency?: boolean;
   requestedTransparency?: boolean;
+  artwork?: TaskOutputRecord;
 };
 
 type HistoryInputRecord = {
@@ -86,6 +89,7 @@ export function taskOutputRecords(task: any): HistoryOutputRecord[] {
       height: size?.[1] || null,
       hasTransparency: output.has_transparency,
       requestedTransparency: requestedTransparentBackground(task),
+      ...(output.attachments?.length || output.attachment_warning ? { artwork: output } : {}),
     });
   });
   if (records.length) return records;
@@ -218,6 +222,7 @@ function historyDetailImageHtml(
           <button class="history-detail-overlay-button primary" type="button" data-history-reference-handoff-url="${escapeHtml(record.url)}">${escapeHtml(translate("history.addReference"))}</button>
         </div>
       </div>
+      ${artworkActionsHtml(taskId, record.artwork)}
       ${revisedPrompt}
     </article>
   `;

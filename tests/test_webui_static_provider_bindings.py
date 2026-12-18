@@ -22,12 +22,14 @@ class WebUIStaticProviderBindingTests(unittest.TestCase):
             "codex_image/webui/static/styles/72-queue-modals.css"
         ).read_text(encoding="utf-8")
 
-    def test_binding_editor_has_three_direct_protocols_with_explicit_model_mapping(self) -> None:
+    def test_binding_editor_has_explicit_protocol_and_model_mapping(self) -> None:
         source = self.module.read_text(encoding="utf-8")
         expected = {
             "gpt_openai_images": ("openai_images", "gpt_openai_images"),
             "gpt_openai_responses": ("openai_responses", "gpt_openai_responses"),
             "gemini_generate_content": ("gemini_generate_content", "gemini_generate_content_image"),
+            "gemini_interactions": ("gemini_interactions", "gemini_interactions_image"),
+            "gemini_vertex_generate_content": ("gemini_vertex_generate_content", "gemini_generate_content_image_config"),
             "gemini_openai_images": ("openai_images", "gemini_openai_images"),
         }
         for template, (protocol, codec) in expected.items():
@@ -37,7 +39,7 @@ class WebUIStaticProviderBindingTests(unittest.TestCase):
                     rf"{template}:[\s\S]*?protocol_profile:\s*\"{protocol}\"[\s\S]*?parameter_codec:\s*\"{codec}\"",
                 )
         self.assertIn(
-            'export type BindingProtocol = "gemini" | "openai_images" | "openai_responses"',
+            'export type BindingProtocol = "gemini" | "gemini_interactions" | "gemini_vertex_generate_content" | "openai_images" | "openai_responses"',
             source,
         )
         self.assertIn("availableProtocolsForModel", source)
@@ -45,7 +47,8 @@ class WebUIStaticProviderBindingTests(unittest.TestCase):
         self.assertIn('openai_images: "OpenAI Images"', source)
         self.assertIn('openai_responses: "OpenAI Responses"', source)
         self.assertNotIn("openai_compatible", source)
-        self.assertNotIn("Gemini Interactions", source)
+        self.assertIn("Gemini Interactions", source)
+        self.assertIn("Vertex AI (OAuth)", source)
         self.assertNotIn("xAI 官方", source)
         self.assertNotIn("grok", source.lower())
         self.assertNotRegex(source, r"remote_model_id[^\n]*(includes|match|startsWith)")

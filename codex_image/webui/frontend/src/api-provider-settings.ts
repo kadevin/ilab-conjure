@@ -8,6 +8,7 @@ import {
   clearProviderApiKeyInputs,
   evaluateProviderCredentialSave,
   isConfirmedProviderOriginChange,
+  usesVertexOAuth,
 } from "./api-provider-credentials";
 import {
   apiProviderMatchesSearch,
@@ -240,9 +241,10 @@ function writeProviderForm(provider: any): void {
   if (els.apiImagesConcurrency) els.apiImagesConcurrency.value = String(normalizeApiImagesConcurrency(provider.concurrency ?? provider.images_concurrency));
   if (els.apiKey) {
     els.apiKey.value = provider.api_key || "";
+    els.apiKey.dataset.vertexOAuth = String(usesVertexOAuth(provider));
     els.apiKey.placeholder = provider.api_key_set && !provider.api_key
       ? translate("apiSettings.savedKeyPlaceholder")
-      : "sk-...";
+      : usesVertexOAuth(provider) ? "OAuth 2.0" : "sk-...";
   }
   hideApiKeyReveal();
   updateApiKeyRevealButton();
@@ -778,6 +780,7 @@ export function removeProviderBinding(bindingId: string): void {
     return;
   }
   draft.bindings = draft.bindings.filter((binding: any) => binding.id !== bindingId);
+  syncCredentialScheme(draft);
   state.apiProviderDraft = draft;
   renderProviderBindingCards(
     els.apiProviderBindings,
@@ -1110,10 +1113,25 @@ function applyApiProviderDraft(settings: any): any {
   return result;
 }
 
+function syncCredentialScheme(draft: any): void {
+  if (!els.apiKey) return;
+  const vertex = usesVertexOAuth(draft);
+  if ((els.apiKey.dataset.vertexOAuth === "true") === vertex) return;
+  els.apiKey.dataset.vertexOAuth = String(vertex);
+  els.apiKey.value = "";
+  draft.api_key = "";
+  draft.api_key_source_provider_id = "";
+  els.apiKey.placeholder = vertex ? "OAuth 2.0" : "API Key";
+  updateApiKeyRevealButton();
+}
+
 export function handleProviderBindingEditorChange(event: Event): void {
   updateBindingEditor(event, {
     state: { apiProviderDraftIsNew: state.apiProviderDraftIsNew, generationCatalog: state.generationCatalog },
     els: { apiBaseUrl: els.apiBaseUrl, apiProviderBindings: els.apiProviderBindings },
     updateProviderBindingCount,
   });
+  if ((event.target as Element | null)?.matches("[data-binding-protocol], [data-binding-model]")) {
+    syncCredentialScheme(draftProviderFromForm());
+  }
 }
