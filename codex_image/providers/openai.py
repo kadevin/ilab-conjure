@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
 import json
 
 from codex_image import openai_images_client as openai_images_transport
@@ -16,11 +15,6 @@ from codex_image.generation.errors import (
 from codex_image.openai_images_client import OpenAIImagesImageClient, PartialImageResultsError, build_multipart_body
 from codex_image.openai_responses_client import OpenAIResponsesImageClient
 from codex_image.providers.contracts import ExecutionPlan
-
-OPENROUTER_ATTRIBUTION_HEADERS: Mapping[str, str] = {
-    "HTTP-Referer": "https://github.com/kadevin/ilab-conjure",
-    "X-Title": "iLab CONJURE",
-}
 
 
 def image_results_to_generation(
@@ -78,18 +72,13 @@ class OpenAIImagesAdapter:
         self._transport = transport
 
     def execute(self, plan: ExecutionPlan) -> GenerationResult:
-        extra_headers = (
-            OPENROUTER_ATTRIBUTION_HEADERS
-            if plan.binding.protocol_profile == "openrouter_images"
-            else None
-        )
         client = OpenAIImagesImageClient(
             api_key=plan.provider.api_key,
             base_url=plan.provider.base_url,
             image_model=plan.binding.remote_model_id,
             transport=self._transport,
             svg_author_model=plan.provider.svg_author_model,
-            extra_headers=extra_headers,
+            openrouter_attribution=plan.binding.protocol_profile == "openrouter_images",
         )
         request = plan.protocol_request
         payload = dict(request.json_body or {})
