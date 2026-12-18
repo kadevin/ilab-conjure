@@ -78,6 +78,7 @@ class OpenAIImagesAdapter:
             image_model=plan.binding.remote_model_id,
             transport=self._transport,
             svg_author_model=plan.provider.svg_author_model,
+            openrouter_attribution=plan.binding.protocol_profile == "openrouter_images",
         )
         request = plan.protocol_request
         payload = dict(request.json_body or {})

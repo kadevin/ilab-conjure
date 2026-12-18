@@ -651,6 +651,53 @@ class GeminiOpenAIAdapterTests(unittest.TestCase):
         self.assertEqual(result.assets[0].image_bytes, TEST_WEBP_BYTES)
         self.assertEqual(result.assets[0].mime_type, "image/webp")
 
+    def test_attribution_requires_openrouter_profile_and_official_https_origin(self) -> None:
+        from codex_image.providers.openai import OpenAIImagesAdapter
+        from tests.helpers import FakeResponse, FakeTransport
+
+        for profile, base_url, attributed in (
+            ("openrouter_images", "https://openrouter.ai/api/v1", True),
+            ("openrouter_images", "https://OpenRouter.AI:443/api/v1/", True),
+            ("openrouter_images", "https://relay.example/v1", False),
+            ("openrouter_images", "https://openrouter.ai.example/api/v1", False),
+            ("openrouter_images", "https://openrouter.ai@relay.example/api/v1", False),
+            ("openrouter_images", "http://openrouter.ai/api/v1", False),
+            ("openrouter_images", "https://openrouter.ai:8443/api/v1", False),
+            ("openai_images", "https://openrouter.ai/api/v1", False),
+            ("openai_images", "https://relay.example/v1", False),
+        ):
+            for operation in ("generate", "edit"):
+                with self.subTest(profile=profile, base_url=base_url, operation=operation):
+                    transport = FakeTransport([FakeResponse(
+                        status=200,
+                        body=json.dumps({"data": [{"b64_json": TEST_PNG_BASE64}]}).encode(),
+                    )])
+                    plan = _plan(profile=profile, codec=f"gemini_{profile}", base_url=base_url, operation=operation)
+                    OpenAIImagesAdapter(transport=transport).execute(plan)
+                    request, = transport.requests
+                    headers = request["headers"]
+                    self.assertEqual(headers["Authorization"], "Bearer gemini-secret-key")
+                    self.assertNotIn("X-Title", headers)
+                    if attributed:
+                        self.assertEqual(headers["HTTP-Referer"], "https://github.com/kadevin/ilab-conjure")
+                        self.assertEqual(headers["X-OpenRouter-Title"], "iLab CONJURE")
+                        self.assertEqual(headers["Content-Type"], "application/json")
+                        self.assertEqual(json.loads(request["body"]), plan.protocol_request.json_body)
+                    else:
+                        self.assertNotIn("HTTP-Referer", headers)
+                        self.assertNotIn("X-OpenRouter-Title", headers)
+
+    def test_openrouter_attribution_is_absent_from_asset_downloads(self) -> None:
+        from codex_image.openai_images_client import OpenAIImagesImageClient
+
+        client = OpenAIImagesImageClient(
+            api_key="synthetic", base_url="https://openrouter.ai/api/v1", openrouter_attribution=True,
+        )
+        for include_auth in (False, True):
+            headers = client._build_image_download_headers(include_auth=include_auth)
+            self.assertNotIn("HTTP-Referer", headers)
+            self.assertNotIn("X-OpenRouter-Title", headers)
+
 
 class GeminiT8AdapterTests(unittest.TestCase):
     def test_async_task_is_polled_and_nested_openai_image_result_is_parsed(self) -> None:

@@ -9,6 +9,7 @@ from collections.abc import Mapping, Sequence
 from io import BytesIO
 from os import PathLike
 from typing import Any
+from urllib.parse import urlsplit
 
 from .client_types import (
     DEFAULT_IMAGE_MODEL,
@@ -150,6 +151,7 @@ class OpenAIImagesImageClient:
         image_model: str = DEFAULT_IMAGE_MODEL,
         transport: Transport | None = None,
         svg_author_model: str = "",
+        openrouter_attribution: bool = False,
     ) -> None:
         clean_key = str(api_key or "").strip()
         if not clean_key:
@@ -158,6 +160,7 @@ class OpenAIImagesImageClient:
         self.base_url = self._normalize_base_url(base_url)
         self.image_model = str(image_model or DEFAULT_IMAGE_MODEL).strip() or DEFAULT_IMAGE_MODEL
         self.svg_author_model = svg_author_model.strip() or DEFAULT_MAIN_MODEL
+        self._openrouter_attribution = openrouter_attribution
         self.transport = transport or UrllibTransport()
         self.generations_url = f"{self.base_url}/images/generations"
         self.edits_url = f"{self.base_url}/images/edits"
@@ -415,7 +418,15 @@ class OpenAIImagesImageClient:
         )
 
     def _build_headers(self, *, content_type: str) -> dict[str, str]:
-        return build_openai_images_headers(self.api_key, content_type=content_type)
+        headers = build_openai_images_headers(self.api_key, content_type=content_type)
+        if self._openrouter_attribution:
+            # Custom gateways may implement the same protocol. Only identify
+            # this application to OpenRouter itself, never to result URLs.
+            target = urlsplit(self.base_url)
+            if target.scheme == "https" and target.netloc.lower() in {"openrouter.ai", "openrouter.ai:443"}:
+                headers["HTTP-Referer"] = "https://github.com/kadevin/ilab-conjure"
+                headers["X-OpenRouter-Title"] = "iLab CONJURE"
+        return headers
 
     @staticmethod
     def _json_request_payload(payload: dict[str, Any]) -> dict[str, Any]:
