@@ -1,35 +1,34 @@
 # 下载 / Releases
 
-当前正式版本：[v1.1.1](https://github.com/kadevin/ilab-conjure/releases/tag/v1.1.1)
+正式版本见 [GitHub 最新正式版](https://github.com/kadevin/ilab-conjure/releases/latest)。下方 v1.2.1 下载链接在该版本发布后生效。
 
 ## 版本说明
 
-### v1.1.1
+### v1.2.1
 
-本版修复三项 WebUI 问题，涉及多行提示词、任务删除和最近参考图。建议遇到这些问题的 v1.1.0 用户升级。修复适用于 macOS、Windows 标准版与便携版的 WebUI。
+本补丁版修复 OpenAI 官方项目使用 GPT Image 2.6 生成和编辑 SVG 时的模型兼容性。建议遇到 `svg.model` 缺失或绘制模型权限错误的 v1.2.0 用户升级。适用于 macOS 和 Windows 的标准版及便携版。
 
-升级前等待任务结束并退出旧实例，升级后重启应用并刷新页面。现有任务、图片和设置无需迁移。Windows 标准 ZIP 需手动替换应用文件。
-
-### P1 · 重要
-
-#### 修复
-
-- **修复多行提示词的 `@` 图片引用。** 提示词同时包含换行和图片引用时，现在可以正常提交生成或编辑任务。感谢 [PR #53](https://github.com/kadevin/ilab-conjure/pull/53) 的贡献。
+升级前等待任务结束并退出旧实例，升级后重新打开应用。现有任务、图片和设置无需迁移。Windows 标准 ZIP 仍需手动替换应用文件。
 
 ### P2 · 常规
 
+#### 新增
+
+- **每个官方 OpenAI 连接可指定 SVG 绘制模型。** 在生成页或历史库打开「API 设置 → 编辑供应商」，填写 OpenAI 项目允许的模型 ID。留空时使用 `gpt-6-luna`。
+
 #### 修复
 
-- **右键删除任务直接打开确认。** 在左侧任务卡片的右键菜单选择「删除」，即可打开永久删除确认。取消后键盘焦点回到原任务卡片。删除请求进行中，同一任务只会提交一次。
-- **最近参考图换序时保持缩略图可见。** 上传新参考图或复用靠后的最近参考图并点击生成后，列表会等可见缩略图就绪再换序，同时保留横向滚动位置。刷新超时时会保留旧列表并提供重试。
+- **官方项目要求 `svg.model` 时自动补参。** 纯提示词和参考图编辑均支持，官方地址显式填写 `:443` 也能工作。感谢 [PR #58](https://github.com/kadevin/ilab-conjure/pull/58) 的贡献。
+- **批量 SVG 避免重复探测。** 同一任务首次补参成功后复用绘制模型，其余图片可直接生成，带参考图的任务也会减少重复上传。
+- **绘制模型权限错误提供恢复入口。** 官方项目拒绝所选模型时，任务停止自动重试。可从失败预览打开供应商设置，修改模型后手动重试。
 
 ## 推荐下载
 
 | 平台 | 推荐给 | 下载 | SHA256 |
 | --- | --- | --- | --- |
-| macOS Apple Silicon | 新用户，M1/M2/M3/M4 | [iLab-GPT-CONJURE-macos-arm64-1.1.1.dmg](https://github.com/kadevin/ilab-conjure/releases/download/v1.1.1/iLab-GPT-CONJURE-macos-arm64-1.1.1.dmg) | [sha256](https://github.com/kadevin/ilab-conjure/releases/download/v1.1.1/iLab-GPT-CONJURE-macos-arm64-1.1.1.dmg.sha256.txt) |
-| macOS Intel | 新用户，Intel x64 | [iLab-GPT-CONJURE-macos-x64-1.1.1.dmg](https://github.com/kadevin/ilab-conjure/releases/download/v1.1.1/iLab-GPT-CONJURE-macos-x64-1.1.1.dmg) | [sha256](https://github.com/kadevin/ilab-conjure/releases/download/v1.1.1/iLab-GPT-CONJURE-macos-x64-1.1.1.dmg.sha256.txt) |
-| Windows x64 | 新用户，Windows 10/11 x64 | [iLab-GPT-CONJURE-windows-x64_1.1.1.zip](https://github.com/kadevin/ilab-conjure/releases/download/v1.1.1/iLab-GPT-CONJURE-windows-x64_1.1.1.zip) | [sha256](https://github.com/kadevin/ilab-conjure/releases/download/v1.1.1/iLab-GPT-CONJURE-windows-x64_1.1.1.zip.sha256.txt) |
+| macOS Apple Silicon | 新用户，M1/M2/M3/M4 | [iLab-GPT-CONJURE-macos-arm64-1.2.1.dmg](https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/iLab-GPT-CONJURE-macos-arm64-1.2.1.dmg) | [sha256](https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/iLab-GPT-CONJURE-macos-arm64-1.2.1.dmg.sha256.txt) |
+| macOS Intel | 新用户，Intel x64 | [iLab-GPT-CONJURE-macos-x64-1.2.1.dmg](https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/iLab-GPT-CONJURE-macos-x64-1.2.1.dmg) | [sha256](https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/iLab-GPT-CONJURE-macos-x64-1.2.1.dmg.sha256.txt) |
+| Windows x64 | 新用户，Windows 10/11 x64 | [iLab-GPT-CONJURE-windows-x64_1.2.1.zip](https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/iLab-GPT-CONJURE-windows-x64_1.2.1.zip) | [sha256](https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/iLab-GPT-CONJURE-windows-x64_1.2.1.zip.sha256.txt) |
 
 标准包数据目录：
 
@@ -42,13 +41,13 @@
 
 | 平台 | 适用设备 | 下载 | SHA256 |
 | --- | --- | --- | --- |
-| Windows x64 | Windows 10/11 x64 | [ilab-gpt-conjure_windows_portable_x64_1.1.1.zip](https://github.com/kadevin/ilab-conjure/releases/download/v1.1.1/ilab-gpt-conjure_windows_portable_x64_1.1.1.zip) | [sha256](https://github.com/kadevin/ilab-conjure/releases/download/v1.1.1/ilab-gpt-conjure_windows_portable_x64_1.1.1.zip.sha256.txt) |
-| macOS Apple Silicon | M1/M2/M3/M4 | [ilab-gpt-conjure_macos_portable_arm64_1.1.1.zip](https://github.com/kadevin/ilab-conjure/releases/download/v1.1.1/ilab-gpt-conjure_macos_portable_arm64_1.1.1.zip) | [sha256](https://github.com/kadevin/ilab-conjure/releases/download/v1.1.1/ilab-gpt-conjure_macos_portable_arm64_1.1.1.zip.sha256.txt) |
-| macOS Intel | Intel x64 | [ilab-gpt-conjure_macos_portable_x64_1.1.1.zip](https://github.com/kadevin/ilab-conjure/releases/download/v1.1.1/ilab-gpt-conjure_macos_portable_x64_1.1.1.zip) | [sha256](https://github.com/kadevin/ilab-conjure/releases/download/v1.1.1/ilab-gpt-conjure_macos_portable_x64_1.1.1.zip.sha256.txt) |
+| Windows x64 | Windows 10/11 x64 | [ilab-gpt-conjure_windows_portable_x64_1.2.1.zip](https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/ilab-gpt-conjure_windows_portable_x64_1.2.1.zip) | [sha256](https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/ilab-gpt-conjure_windows_portable_x64_1.2.1.zip.sha256.txt) |
+| macOS Apple Silicon | M1/M2/M3/M4 | [ilab-gpt-conjure_macos_portable_arm64_1.2.1.zip](https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/ilab-gpt-conjure_macos_portable_arm64_1.2.1.zip) | [sha256](https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/ilab-gpt-conjure_macos_portable_arm64_1.2.1.zip.sha256.txt) |
+| macOS Intel | Intel x64 | [ilab-gpt-conjure_macos_portable_x64_1.2.1.zip](https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/ilab-gpt-conjure_macos_portable_x64_1.2.1.zip) | [sha256](https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/ilab-gpt-conjure_macos_portable_x64_1.2.1.zip.sha256.txt) |
 
 portable 自动更新 manifest：
 
-- [latest.json](https://github.com/kadevin/ilab-conjure/releases/download/v1.1.1/latest.json)
+- [latest.json](https://github.com/kadevin/ilab-conjure/releases/download/v1.2.1/latest.json)
 
 使用方式：
 
