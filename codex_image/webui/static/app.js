@@ -50237,13 +50237,20 @@ ${hint}` : hint);
     if (!isPromptSnippetBoundaryChar(previous)) return null;
     let tagStart = cursor + 1;
     while (isPromptSnippetTriggerChar(promptText[tagStart])) tagStart += 1;
-    const rest = promptText.slice(tagStart);
-    const match = rest.match(/^([^\s~～〜∼˜@#，。,.；;：:！？!?、（）()\[\]【】"'“”‘’]+)/);
-    if (!match) return null;
-    const tag = match[1];
-    const snippet = findPromptSnippetByTag(tag);
+    const snippet = findPromptSnippetByTagAt(promptText, tagStart);
     if (!snippet) return null;
-    return { snippet, end: tagStart + tag.length };
+    return { snippet, end: tagStart + snippet.tag.length };
+  }
+  function findPromptSnippetByTagAt(text, tagStart) {
+    let found = null;
+    for (const snippet of state13.promptSnippets) {
+      const end = tagStart + snippet.tag.length;
+      if (found && snippet.tag.length <= found.tag.length) continue;
+      if (text.slice(tagStart, end).toLowerCase() !== snippet.tag.toLowerCase()) continue;
+      const next = text.charAt(end);
+      if (isPromptSnippetBoundaryChar(next) || isPromptSnippetTriggerChar(next) || "@#".includes(next)) found = snippet;
+    }
+    return found;
   }
   function findPromptSnippetById(id) {
     return state13.promptSnippets.find((snippet) => snippet.id === id) || null;
@@ -50254,22 +50261,19 @@ ${hint}` : hint);
   }
   function expandPromptSnippets(prompt) {
     const text = String(prompt || "");
-    let previousSnippetEnd = -1;
-    return text.replace(/([~～〜∼˜]+)([^\s~～〜∼˜@#，。,.；;：:！？!?、（）()\[\]【】"'“”‘’]+)/g, (full, _trigger, tag, offset) => {
-      const previous = offset > 0 ? text[offset - 1] : "";
-      const followsSnippet = offset === previousSnippetEnd;
-      if (!isPromptSnippetBoundaryChar(previous) && !followsSnippet) {
-        previousSnippetEnd = -1;
-        return full;
-      }
-      const snippet = findPromptSnippetByTag(tag);
-      if (!snippet) {
-        previousSnippetEnd = -1;
-        return full;
-      }
-      previousSnippetEnd = offset + full.length;
-      return snippet.content;
-    });
+    let expanded = "";
+    let copied = 0;
+    for (const match of text.matchAll(/[~～〜∼˜]+/g)) {
+      const offset = match.index;
+      const followsSnippet = offset > 0 && offset === copied;
+      if (!followsSnippet && !isPromptSnippetBoundaryChar(text.charAt(offset - 1))) continue;
+      const tagStart = offset + match[0].length;
+      const snippet = findPromptSnippetByTagAt(text, tagStart);
+      if (!snippet) continue;
+      expanded += text.slice(copied, offset) + snippet.content;
+      copied = tagStart + snippet.tag.length;
+    }
+    return expanded + text.slice(copied);
   }
   function getPromptSelectionForSnippet() {
     const selection = window.getSelection();

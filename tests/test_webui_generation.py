@@ -559,6 +559,18 @@ class WebUIGenerationTests(unittest.TestCase):
         self.assertEqual(body["request"]["input"][0]["content"][0]["text"], expanded_prompt)
         self.assertEqual(body["request"]["instructions"], "")
 
+    def test_prompt_snippet_tags_with_punctuation_expand(self) -> None:
+        from codex_image.webui.prompt_snippets import PromptSnippetSettings, expand_prompt_snippets
+
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = PromptSnippetSettings(Path(tmp) / "prompt-snippets.json")
+            for tag, content in (("光线", "自然光"), ("光线：侧光", "柔和的侧光"), ("soft(warm)", "soft warm light")):
+                settings.create({"tag": tag, "content": content})
+            snippets = settings.list()
+
+        self.assertEqual(expand_prompt_snippets("人像。~光线：侧光 ~Soft(warm)", snippets), "人像。柔和的侧光 soft warm light")
+        self.assertEqual(expand_prompt_snippets("~光线：正面", snippets), "自然光：正面")
+
     def test_edit_route_enqueues_without_calling_client_inline(self) -> None:
         self._assert_route_enqueues_without_calling_client_inline('edit', 'queued edit')
     def test_edit_route_appends_ratio_instruction_to_model_prompt(self) -> None:
