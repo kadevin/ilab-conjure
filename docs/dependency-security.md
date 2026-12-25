@@ -1,6 +1,6 @@
 # Dependency security notes
 
-Assessment date: 2026-10-31. A package advisory match is not evidence that an
+Baseline assessment: 2026-10-31. A package advisory match is not evidence that an
 application path is exploitable. These notes describe the source and build
 configuration, not the contents of previously published or installed packages.
 
@@ -27,6 +27,32 @@ configuration, not the contents of previously published or installed packages.
   Certificate and hostname verification are not disabled.
   Portable startup scripts only supply a default CA when neither explicit SSL
   setting is present; an explicit Requests CA bundle is also preserved.
+
+### Temporary Pillow exception for CVE-2026-137940
+
+Assessed 2026-12-25. [Pillow's advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9)
+covers the locked 13.0.0 release. Integer division or modulo in `ImageMath`
+on a signed 32-bit image can crash the process. The [upstream fix](https://github.com/python-pillow/Pillow/pull/10641)
+is merged. The designated fixed version, 13.1.0, was unavailable on PyPI
+at assessment time.
+
+No current application path uses `PIL.ImageMath` or `PIL._imagingmath`.
+Upload and provider raster validation restrict decoding to GIF, JPEG, PNG
+and WebP. Local conversion and thumbnails can open TIFF, but use ordinary
+image conversion, orientation and resizing. Tests with synthetic images
+confirmed that these paths did not load either math module. Reassess before
+introducing image arithmetic through those modules.
+
+Both CI workflows use `python scripts/audit_runtime.py`. Until **2027-01-09
+00:00 UTC**, it warns and ignores only `CVE-2026-137940` for the exact
+`pillow==13.0.0` runtime pin. A pin change or expiry restores the full audit
+on the next run. All other advisories and the build lock remain enforced.
+To see the unfiltered result, run
+`pip-audit --disable-pip --require-hashes -r requirements-webui.txt`.
+
+When a fixed release is available, update the project pin and runtime
+security floor, regenerate the hash lock, and verify the packaged runtimes.
+Remove the exception and its tests, then run both audits without exclusions.
 
 ## Runtime and build baseline
 

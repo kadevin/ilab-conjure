@@ -121,7 +121,7 @@ jobs:
 
       - name: Audit locked runtime and build dependencies
         run: |
-          pip-audit --disable-pip --require-hashes -r requirements-webui.txt
+          python scripts/audit_runtime.py
           pip-audit --disable-pip --require-hashes -r requirements-build.txt
 
   webui-build:
