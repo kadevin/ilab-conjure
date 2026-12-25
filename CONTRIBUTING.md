@@ -11,11 +11,17 @@ pip-compile --generate-hashes --output-file=requirements-webui.txt --strip-extra
 pip-compile --allow-unsafe --generate-hashes --output-file=requirements-build.txt --strip-extras requirements-build.in
 ```
 
-Restore the explicit `--require-hashes` directive after regeneration. Keep the
-PEP 517 backend in `pyproject.toml` synchronized with `requirements-build.in`.
+Restore the explicit `--require-hashes` directive after regeneration. Keep
+`colorama` unconditional in the input so pip-compile generates its hashes
+on every platform. Restore `; platform_system == "Windows"` on the output
+`colorama` pin to match Click. The startup check understands this marker.
+Keep the PEP 517 backend in `pyproject.toml` synchronized with
+`requirements-build.in`.
 Audit both Python locks with `pip-audit --disable-pip --require-hashes -r FILE`:
 these fully resolved locks must be checked even when packages are already
-installed in the audit environment. Also audit the complete npm lock (including build dependencies),
+installed in the audit environment. CI uses `python scripts/audit_runtime.py`
+to cover Windows pins on Linux and apply the temporary Pillow exception.
+Also audit the complete npm lock (including build dependencies),
 and `launcher/Cargo.lock`. The dependency-audit workflow runs these checks on
 dependency PRs and weekly; warnings still require a reachability assessment.
 See [dependency security notes](docs/dependency-security.md) for the current

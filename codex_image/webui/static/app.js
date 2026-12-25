@@ -26616,11 +26616,11 @@
     },
     releaseCanvasOnDestroy: true,
     document: glob.document,
-    _injectGlobal(Konva4) {
+    _injectGlobal(Konva3) {
       if (typeof glob.Konva !== "undefined") {
         console.error("Several Konva instances detected. It is not recommended to use multiple Konva instances in the same environment.");
       }
-      glob.Konva = Konva4;
+      glob.Konva = Konva3;
     }
   };
   var _registerNode = (NodeClass) => {
@@ -28280,14 +28280,6 @@ js: import "konva/skia-backend";
       return val;
     }
     return Object.prototype.toString.call(val);
-  }
-  function RGBComponent(val) {
-    if (val > 255) {
-      return 255;
-    } else if (val < 0) {
-      return 0;
-    }
-    return Math.round(val);
   }
   function getNumberValidator() {
     if (Konva.isUnminified) {
@@ -32553,62 +32545,1283 @@ js: import "konva/skia-backend";
     Canvas
   });
 
-  // node_modules/konva/lib/shapes/Arc.js
-  var Arc = class extends Shape {
+  // node_modules/konva/lib/Core.js
+  var Core_default = Konva2;
+
+  // node_modules/konva/lib/shapes/Image.js
+  var Image2 = class _Image extends Shape {
+    constructor(attrs) {
+      super(attrs);
+      this._loadListener = () => {
+        this._requestDraw();
+      };
+      this.on("imageChange.konva", (props) => {
+        this._removeImageLoad(props.oldVal);
+        this._setImageLoad();
+      });
+      this._setImageLoad();
+    }
+    _setImageLoad() {
+      const image = this.image();
+      if (image && image.complete) {
+        return;
+      }
+      if (image && image.readyState === 4) {
+        return;
+      }
+      if (image && image["addEventListener"]) {
+        image["addEventListener"]("load", this._loadListener);
+      }
+    }
+    _removeImageLoad(image) {
+      if (image && image["removeEventListener"]) {
+        image["removeEventListener"]("load", this._loadListener);
+      }
+    }
+    destroy() {
+      this._removeImageLoad(this.image());
+      super.destroy();
+      return this;
+    }
+    _useBufferCanvas() {
+      const hasCornerRadius = !!this.cornerRadius();
+      const hasShadow = this.hasShadow();
+      if (hasCornerRadius && hasShadow) {
+        return true;
+      }
+      return super._useBufferCanvas(true);
+    }
     _sceneFunc(context) {
-      const angle = Konva.getAngle(this.angle()), clockwise = this.clockwise();
+      const width = this.getWidth();
+      const height = this.getHeight();
+      const cornerRadius = this.cornerRadius();
+      const image = this.attrs.image;
+      let params;
+      if (image) {
+        const cropWidth = this.attrs.cropWidth;
+        const cropHeight = this.attrs.cropHeight;
+        if (cropWidth && cropHeight) {
+          params = [
+            image,
+            this.cropX(),
+            this.cropY(),
+            cropWidth,
+            cropHeight,
+            0,
+            0,
+            width,
+            height
+          ];
+        } else {
+          params = [image, 0, 0, width, height];
+        }
+      }
+      if (this.hasFill() || this.hasStroke() || cornerRadius) {
+        context.beginPath();
+        cornerRadius ? Util.drawRoundedRectPath(context, width, height, cornerRadius) : context.rect(0, 0, width, height);
+        context.closePath();
+        context.fillStrokeShape(this);
+      }
+      if (image) {
+        if (cornerRadius) {
+          context.clip();
+        }
+        context.drawImage.apply(context, params);
+      }
+    }
+    _hitFunc(context) {
+      const width = this.width(), height = this.height(), cornerRadius = this.cornerRadius();
       context.beginPath();
-      context.arc(0, 0, this.outerRadius(), 0, angle, clockwise);
-      context.arc(0, 0, this.innerRadius(), angle, 0, !clockwise);
+      if (!cornerRadius) {
+        context.rect(0, 0, width, height);
+      } else {
+        Util.drawRoundedRectPath(context, width, height, cornerRadius);
+      }
       context.closePath();
       context.fillStrokeShape(this);
     }
     getWidth() {
-      return this.outerRadius() * 2;
+      var _a, _b, _c;
+      return (_c = (_a = this.attrs.width) !== null && _a !== void 0 ? _a : (_b = this.image()) === null || _b === void 0 ? void 0 : _b.width) !== null && _c !== void 0 ? _c : 0;
     }
     getHeight() {
-      return this.outerRadius() * 2;
+      var _a, _b, _c;
+      return (_c = (_a = this.attrs.height) !== null && _a !== void 0 ? _a : (_b = this.image()) === null || _b === void 0 ? void 0 : _b.height) !== null && _c !== void 0 ? _c : 0;
     }
-    setWidth(width) {
-      this.outerRadius(width / 2);
-    }
-    setHeight(height) {
-      this.outerRadius(height / 2);
-    }
-    getSelfRect() {
-      const innerRadius = this.innerRadius();
-      const outerRadius = this.outerRadius();
-      const clockwise = this.clockwise();
-      const angle = Konva.getAngle(clockwise ? 360 - this.angle() : this.angle());
-      const boundLeftRatio = Math.cos(Math.min(angle, Math.PI));
-      const boundRightRatio = 1;
-      const boundTopRatio = Math.sin(Math.min(Math.max(Math.PI, angle), 3 * Math.PI / 2));
-      const boundBottomRatio = Math.sin(Math.min(angle, Math.PI / 2));
-      const boundLeft = boundLeftRatio * (boundLeftRatio > 0 ? innerRadius : outerRadius);
-      const boundRight = boundRightRatio * (boundRightRatio > 0 ? outerRadius : innerRadius);
-      const boundTop = boundTopRatio * (boundTopRatio > 0 ? innerRadius : outerRadius);
-      const boundBottom = boundBottomRatio * (boundBottomRatio > 0 ? outerRadius : innerRadius);
-      return {
-        x: boundLeft,
-        y: clockwise ? -1 * boundBottom : boundTop,
-        width: boundRight - boundLeft,
-        height: boundBottom - boundTop
+    static fromURL(url, callback, onError = null) {
+      const img = Util.createImageElement();
+      img.onload = function() {
+        const image = new _Image({
+          image: img
+        });
+        callback(image);
       };
+      img.onerror = onError;
+      img.crossOrigin = "Anonymous";
+      img.src = url;
     }
   };
-  Arc.prototype._centroid = true;
-  Arc.prototype.className = "Arc";
-  Arc.prototype._attrsAffectingSize = [
-    "innerRadius",
-    "outerRadius",
-    "angle",
-    "clockwise"
+  Image2.prototype.className = "Image";
+  Image2.prototype._attrsAffectingSize = ["image"];
+  _registerNode(Image2);
+  Factory.addGetterSetter(Image2, "cornerRadius", 0, getNumberOrArrayOfNumbersValidator(4));
+  Factory.addGetterSetter(Image2, "image");
+  Factory.addComponentsGetterSetter(Image2, "crop", ["x", "y", "width", "height"]);
+  Factory.addGetterSetter(Image2, "cropX", 0, getNumberValidator());
+  Factory.addGetterSetter(Image2, "cropY", 0, getNumberValidator());
+  Factory.addGetterSetter(Image2, "cropWidth", 0, getNumberValidator());
+  Factory.addGetterSetter(Image2, "cropHeight", 0, getNumberValidator());
+
+  // node_modules/konva/lib/shapes/Rect.js
+  var Rect = class extends Shape {
+    _sceneFunc(context) {
+      const cornerRadius = this.cornerRadius(), width = this.width(), height = this.height();
+      context.beginPath();
+      if (!cornerRadius) {
+        context.rect(0, 0, width, height);
+      } else {
+        Util.drawRoundedRectPath(context, width, height, cornerRadius);
+      }
+      context.closePath();
+      context.fillStrokeShape(this);
+    }
+  };
+  Rect.prototype.className = "Rect";
+  _registerNode(Rect);
+  Factory.addGetterSetter(Rect, "cornerRadius", 0, getNumberOrArrayOfNumbersValidator(4));
+
+  // node_modules/konva/lib/shapes/Transformer.js
+  var EVENTS_NAME = "tr-konva";
+  var ATTR_CHANGE_LIST = [
+    "resizeEnabledChange",
+    "rotateAnchorOffsetChange",
+    "rotateAnchorAngleChange",
+    "rotateEnabledChange",
+    "enabledAnchorsChange",
+    "anchorSizeChange",
+    "borderEnabledChange",
+    "borderStrokeChange",
+    "borderStrokeWidthChange",
+    "borderDashChange",
+    "anchorStrokeChange",
+    "anchorStrokeWidthChange",
+    "anchorFillChange",
+    "anchorCornerRadiusChange",
+    "ignoreStrokeChange",
+    "anchorStyleFuncChange"
+  ].map((e) => e + `.${EVENTS_NAME}`).join(" ");
+  var NODES_RECT = "nodesRect";
+  var TRANSFORM_CHANGE_STR2 = [
+    "widthChange",
+    "heightChange",
+    "scaleXChange",
+    "scaleYChange",
+    "skewXChange",
+    "skewYChange",
+    "rotationChange",
+    "offsetXChange",
+    "offsetYChange",
+    "transformsEnabledChange",
+    "strokeWidthChange",
+    "draggableChange"
   ];
-  _registerNode(Arc);
-  Factory.addGetterSetter(Arc, "innerRadius", 0, getNumberValidator());
-  Factory.addGetterSetter(Arc, "outerRadius", 0, getNumberValidator());
-  Factory.addGetterSetter(Arc, "angle", 0, getNumberValidator());
-  Factory.addGetterSetter(Arc, "clockwise", false, getBooleanValidator());
+  var ANGLES = {
+    "top-left": -45,
+    "top-center": 0,
+    "top-right": 45,
+    "middle-right": -90,
+    "middle-left": 90,
+    "bottom-left": -135,
+    "bottom-center": 180,
+    "bottom-right": 135
+  };
+  var TOUCH_DEVICE = "ontouchstart" in Konva._global;
+  function getCursor(anchorName, rad, rotateCursor) {
+    if (anchorName === "rotater") {
+      return rotateCursor;
+    }
+    rad += Util.degToRad(ANGLES[anchorName] || 0);
+    const angle = (Util.radToDeg(rad) % 360 + 360) % 360;
+    if (Util._inRange(angle, 315 + 22.5, 360) || Util._inRange(angle, 0, 22.5)) {
+      return "ns-resize";
+    } else if (Util._inRange(angle, 45 - 22.5, 45 + 22.5)) {
+      return "nesw-resize";
+    } else if (Util._inRange(angle, 90 - 22.5, 90 + 22.5)) {
+      return "ew-resize";
+    } else if (Util._inRange(angle, 135 - 22.5, 135 + 22.5)) {
+      return "nwse-resize";
+    } else if (Util._inRange(angle, 180 - 22.5, 180 + 22.5)) {
+      return "ns-resize";
+    } else if (Util._inRange(angle, 225 - 22.5, 225 + 22.5)) {
+      return "nesw-resize";
+    } else if (Util._inRange(angle, 270 - 22.5, 270 + 22.5)) {
+      return "ew-resize";
+    } else if (Util._inRange(angle, 315 - 22.5, 315 + 22.5)) {
+      return "nwse-resize";
+    } else {
+      Util.error("Transformer has unknown angle for cursor detection: " + angle);
+      return "pointer";
+    }
+  }
+  var ANCHORS_NAMES = [
+    "top-left",
+    "top-center",
+    "top-right",
+    "middle-right",
+    "middle-left",
+    "bottom-left",
+    "bottom-center",
+    "bottom-right"
+  ];
+  var MAX_SAFE_INTEGER = 1e8;
+  function getCenter(shape) {
+    return {
+      x: shape.x + shape.width / 2 * Math.cos(shape.rotation) + shape.height / 2 * Math.sin(-shape.rotation),
+      y: shape.y + shape.height / 2 * Math.cos(shape.rotation) + shape.width / 2 * Math.sin(shape.rotation)
+    };
+  }
+  function rotateAroundPoint(shape, angleRad, point) {
+    const x = point.x + (shape.x - point.x) * Math.cos(angleRad) - (shape.y - point.y) * Math.sin(angleRad);
+    const y = point.y + (shape.x - point.x) * Math.sin(angleRad) + (shape.y - point.y) * Math.cos(angleRad);
+    return {
+      ...shape,
+      rotation: shape.rotation + angleRad,
+      x,
+      y
+    };
+  }
+  function rotateAroundCenter(shape, deltaRad) {
+    const center = getCenter(shape);
+    return rotateAroundPoint(shape, deltaRad, center);
+  }
+  function getSnap(snaps, newRotationRad, tol) {
+    let snapped = newRotationRad;
+    for (let i = 0; i < snaps.length; i++) {
+      const angle = Konva.getAngle(snaps[i]);
+      const absDiff = Math.abs(angle - newRotationRad) % (Math.PI * 2);
+      const dif = Math.min(absDiff, Math.PI * 2 - absDiff);
+      if (dif < tol) {
+        snapped = angle;
+      }
+    }
+    return snapped;
+  }
+  var activeTransformersCount = 0;
+  var Transformer = class extends Group {
+    constructor(config) {
+      super(config);
+      this._movingAnchorName = null;
+      this._transforming = false;
+      this._elementsCreated = false;
+      this._createElements();
+      this._handleMouseMove = this._handleMouseMove.bind(this);
+      this._handleMouseUp = this._handleMouseUp.bind(this);
+      this.update = this.update.bind(this);
+      this.on(ATTR_CHANGE_LIST, this.update);
+      if (this.getNode()) {
+        this.update();
+      }
+    }
+    attachTo(node) {
+      this.setNode(node);
+      return this;
+    }
+    setNode(node) {
+      Util.warn("tr.setNode(shape), tr.node(shape) and tr.attachTo(shape) methods are deprecated. Please use tr.nodes(nodesArray) instead.");
+      return this.setNodes([node]);
+    }
+    getNode() {
+      return this._nodes && this._nodes[0];
+    }
+    _getEventNamespace() {
+      return EVENTS_NAME + this._id;
+    }
+    setNodes(nodes = []) {
+      if (this._nodes && this._nodes.length) {
+        this.detach();
+      }
+      const filteredNodes = nodes.filter((node) => {
+        if (node.isAncestorOf(this)) {
+          Util.error("Konva.Transformer cannot be an a child of the node you are trying to attach");
+          return false;
+        }
+        return true;
+      });
+      this._nodes = nodes = filteredNodes;
+      if (nodes.length === 1 && this.useSingleNodeRotation()) {
+        this.rotation(nodes[0].getAbsoluteRotation());
+      } else {
+        this.rotation(0);
+      }
+      this._nodes.forEach((node) => {
+        const onChange = () => {
+          if (this.nodes().length === 1 && this.useSingleNodeRotation()) {
+            this.rotation(this.nodes()[0].getAbsoluteRotation());
+          }
+          this._resetTransformCache();
+          if (!this._transforming && !this.isDragging()) {
+            this.update();
+          }
+        };
+        if (node._attrsAffectingSize.length) {
+          const additionalEvents = node._attrsAffectingSize.map((prop) => prop + "Change." + this._getEventNamespace()).join(" ");
+          node.on(additionalEvents, onChange);
+        }
+        node.on(TRANSFORM_CHANGE_STR2.map((e) => e + `.${this._getEventNamespace()}`).join(" "), onChange);
+        node.on(`absoluteTransformChange.${this._getEventNamespace()}`, onChange);
+        this._proxyDrag(node);
+      });
+      this._resetTransformCache();
+      const elementsCreated = !!this.findOne(".top-left");
+      if (elementsCreated) {
+        this.update();
+      }
+      return this;
+    }
+    _proxyDrag(node) {
+      let lastPos;
+      node.on(`dragstart.${this._getEventNamespace()}`, (e) => {
+        lastPos = node.getAbsolutePosition();
+        if (!this.isDragging() && node !== this.findOne(".back")) {
+          this.startDrag(e, false);
+        }
+      });
+      node.on(`dragmove.${this._getEventNamespace()}`, (e) => {
+        if (!lastPos) {
+          return;
+        }
+        const abs = node.getAbsolutePosition();
+        const dx = abs.x - lastPos.x;
+        const dy = abs.y - lastPos.y;
+        this.nodes().forEach((otherNode) => {
+          if (otherNode === node) {
+            return;
+          }
+          if (otherNode.isDragging()) {
+            return;
+          }
+          const otherAbs = otherNode.getAbsolutePosition();
+          otherNode.setAbsolutePosition({
+            x: otherAbs.x + dx,
+            y: otherAbs.y + dy
+          });
+          otherNode.startDrag(e);
+        });
+        lastPos = null;
+      });
+    }
+    getNodes() {
+      return this._nodes || [];
+    }
+    getActiveAnchor() {
+      return this._movingAnchorName;
+    }
+    detach() {
+      if (this._nodes) {
+        this._nodes.forEach((node) => {
+          node.off("." + this._getEventNamespace());
+        });
+      }
+      this._nodes = [];
+      this._resetTransformCache();
+    }
+    _resetTransformCache() {
+      this._clearCache(NODES_RECT);
+      this._clearCache("transform");
+      this._clearSelfAndDescendantCache("absoluteTransform");
+    }
+    _getNodeRect() {
+      return this._getCache(NODES_RECT, this.__getNodeRect);
+    }
+    __getNodeShape(node, rot = this.rotation(), relative) {
+      const rect = node.getClientRect({
+        skipTransform: true,
+        skipShadow: true,
+        skipStroke: this.ignoreStroke()
+      });
+      const absScale = node.getAbsoluteScale(relative);
+      const absPos = node.getAbsolutePosition(relative);
+      const dx = rect.x * absScale.x - node.offsetX() * absScale.x;
+      const dy = rect.y * absScale.y - node.offsetY() * absScale.y;
+      const rotation = (Konva.getAngle(node.getAbsoluteRotation()) + Math.PI * 2) % (Math.PI * 2);
+      const box = {
+        x: absPos.x + dx * Math.cos(rotation) + dy * Math.sin(-rotation),
+        y: absPos.y + dy * Math.cos(rotation) + dx * Math.sin(rotation),
+        width: rect.width * absScale.x,
+        height: rect.height * absScale.y,
+        rotation
+      };
+      return rotateAroundPoint(box, -Konva.getAngle(rot), {
+        x: 0,
+        y: 0
+      });
+    }
+    __getNodeRect() {
+      const node = this.getNode();
+      if (!node) {
+        return {
+          x: -MAX_SAFE_INTEGER,
+          y: -MAX_SAFE_INTEGER,
+          width: 0,
+          height: 0,
+          rotation: 0
+        };
+      }
+      const totalPoints = [];
+      this.nodes().map((node2) => {
+        const box = node2.getClientRect({
+          skipTransform: true,
+          skipShadow: true,
+          skipStroke: this.ignoreStroke()
+        });
+        const points = [
+          { x: box.x, y: box.y },
+          { x: box.x + box.width, y: box.y },
+          { x: box.x + box.width, y: box.y + box.height },
+          { x: box.x, y: box.y + box.height }
+        ];
+        const trans = node2.getAbsoluteTransform();
+        points.forEach(function(point) {
+          const transformed = trans.point(point);
+          totalPoints.push(transformed);
+        });
+      });
+      const tr = new Transform();
+      tr.rotate(-Konva.getAngle(this.rotation()));
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      totalPoints.forEach(function(point) {
+        const transformed = tr.point(point);
+        if (minX === void 0) {
+          minX = maxX = transformed.x;
+          minY = maxY = transformed.y;
+        }
+        minX = Math.min(minX, transformed.x);
+        minY = Math.min(minY, transformed.y);
+        maxX = Math.max(maxX, transformed.x);
+        maxY = Math.max(maxY, transformed.y);
+      });
+      tr.invert();
+      const p = tr.point({ x: minX, y: minY });
+      return {
+        x: p.x,
+        y: p.y,
+        width: maxX - minX,
+        height: maxY - minY,
+        rotation: Konva.getAngle(this.rotation())
+      };
+    }
+    getX() {
+      return this._getNodeRect().x;
+    }
+    getY() {
+      return this._getNodeRect().y;
+    }
+    getWidth() {
+      return this._getNodeRect().width;
+    }
+    getHeight() {
+      return this._getNodeRect().height;
+    }
+    _createElements() {
+      this._createBack();
+      ANCHORS_NAMES.forEach((name) => {
+        this._createAnchor(name);
+      });
+      this._createAnchor("rotater");
+      this._elementsCreated = true;
+    }
+    _createAnchor(name) {
+      const anchor = new Rect({
+        stroke: "rgb(0, 161, 255)",
+        fill: "white",
+        strokeWidth: 1,
+        name: name + " _anchor",
+        dragDistance: 0,
+        draggable: true,
+        hitStrokeWidth: TOUCH_DEVICE ? 10 : "auto"
+      });
+      const self2 = this;
+      anchor.on("mousedown touchstart", function(e) {
+        self2._handleMouseDown(e);
+      });
+      anchor.on("dragstart", (e) => {
+        anchor.stopDrag();
+        e.cancelBubble = true;
+      });
+      anchor.on("dragend", (e) => {
+        e.cancelBubble = true;
+      });
+      anchor.on("mouseenter", () => {
+        const rad = Konva.getAngle(this.rotation());
+        const rotateCursor = this.rotateAnchorCursor();
+        const cursor = getCursor(name, rad, rotateCursor);
+        anchor.getStage().content && (anchor.getStage().content.style.cursor = cursor);
+        this._cursorChange = true;
+      });
+      anchor.on("mouseout", () => {
+        anchor.getStage().content && (anchor.getStage().content.style.cursor = "");
+        this._cursorChange = false;
+      });
+      this.add(anchor);
+    }
+    _createBack() {
+      const back = new Shape({
+        name: "back",
+        width: 0,
+        height: 0,
+        sceneFunc(ctx, shape) {
+          const tr = shape.getParent();
+          const padding = tr.padding();
+          const width = shape.width();
+          const height = shape.height();
+          ctx.beginPath();
+          ctx.rect(-padding, -padding, width + padding * 2, height + padding * 2);
+          if (tr.rotateEnabled() && tr.rotateLineVisible()) {
+            const rotateAnchorAngle = tr.rotateAnchorAngle();
+            const rotateAnchorOffset = tr.rotateAnchorOffset();
+            const rad = Util.degToRad(rotateAnchorAngle);
+            const dirX = Math.sin(rad);
+            const dirY = -Math.cos(rad);
+            const cx = width / 2;
+            const cy = height / 2;
+            let t = Infinity;
+            if (dirY < 0) {
+              t = Math.min(t, -cy / dirY);
+            } else if (dirY > 0) {
+              t = Math.min(t, (height - cy) / dirY);
+            }
+            if (dirX < 0) {
+              t = Math.min(t, -cx / dirX);
+            } else if (dirX > 0) {
+              t = Math.min(t, (width - cx) / dirX);
+            }
+            const edgeX = cx + dirX * t;
+            const edgeY = cy + dirY * t;
+            const sign = Util._sign(height);
+            const endX = edgeX + dirX * rotateAnchorOffset * sign;
+            const endY = edgeY + dirY * rotateAnchorOffset * sign;
+            ctx.moveTo(edgeX, edgeY);
+            ctx.lineTo(endX, endY);
+          }
+          ctx.fillStrokeShape(shape);
+        },
+        hitFunc: (ctx, shape) => {
+          if (!this.shouldOverdrawWholeArea()) {
+            return;
+          }
+          const padding = this.padding();
+          ctx.beginPath();
+          ctx.rect(-padding, -padding, shape.width() + padding * 2, shape.height() + padding * 2);
+          ctx.fillStrokeShape(shape);
+        }
+      });
+      this.add(back);
+      this._proxyDrag(back);
+      back.on("dragstart", (e) => {
+        e.cancelBubble = true;
+      });
+      back.on("dragmove", (e) => {
+        e.cancelBubble = true;
+      });
+      back.on("dragend", (e) => {
+        e.cancelBubble = true;
+      });
+      this.on("dragmove", (e) => {
+        this.update();
+      });
+    }
+    _handleMouseDown(e) {
+      if (this._transforming) {
+        return;
+      }
+      this._movingAnchorName = e.target.name().split(" ")[0];
+      const attrs = this._getNodeRect();
+      const width = attrs.width;
+      const height = attrs.height;
+      const hypotenuse = Math.sqrt(Math.pow(width, 2) + Math.pow(height, 2));
+      this.sin = Math.abs(height / hypotenuse);
+      this.cos = Math.abs(width / hypotenuse);
+      if (typeof window !== "undefined") {
+        window.addEventListener("mousemove", this._handleMouseMove);
+        window.addEventListener("touchmove", this._handleMouseMove);
+        window.addEventListener("mouseup", this._handleMouseUp, true);
+        window.addEventListener("touchend", this._handleMouseUp, true);
+      }
+      this._transforming = true;
+      const ap = e.target.getAbsolutePosition();
+      const pos = e.target.getStage().getPointerPosition();
+      this._anchorDragOffset = {
+        x: pos.x - ap.x,
+        y: pos.y - ap.y
+      };
+      activeTransformersCount++;
+      this._fire("transformstart", { evt: e.evt, target: this.getNode() });
+      this._nodes.forEach((target) => {
+        target._fire("transformstart", { evt: e.evt, target });
+      });
+    }
+    _handleMouseMove(e) {
+      let x, y, newHypotenuse;
+      const anchorNode = this.findOne("." + this._movingAnchorName);
+      const stage = anchorNode.getStage();
+      stage.setPointersPositions(e);
+      const pp = stage.getPointerPosition();
+      let newNodePos = {
+        x: pp.x - this._anchorDragOffset.x,
+        y: pp.y - this._anchorDragOffset.y
+      };
+      const oldAbs = anchorNode.getAbsolutePosition();
+      if (this.anchorDragBoundFunc()) {
+        newNodePos = this.anchorDragBoundFunc()(oldAbs, newNodePos, e);
+      }
+      anchorNode.setAbsolutePosition(newNodePos);
+      const newAbs = anchorNode.getAbsolutePosition();
+      if (oldAbs.x === newAbs.x && oldAbs.y === newAbs.y) {
+        return;
+      }
+      if (this._movingAnchorName === "rotater") {
+        const attrs = this._getNodeRect();
+        x = anchorNode.x() - attrs.width / 2;
+        y = -anchorNode.y() + attrs.height / 2;
+        const rotateAnchorAngleRad = Konva.getAngle(this.rotateAnchorAngle());
+        let delta = Math.atan2(-y, x) + Math.PI / 2 - rotateAnchorAngleRad;
+        if (attrs.height < 0) {
+          delta -= Math.PI;
+        }
+        const oldRotation = Konva.getAngle(this.rotation());
+        const newRotation = oldRotation + delta;
+        const tol = Konva.getAngle(this.rotationSnapTolerance());
+        const snappedRot = getSnap(this.rotationSnaps(), newRotation, tol);
+        const diff = snappedRot - attrs.rotation;
+        const shape = rotateAroundCenter(attrs, diff);
+        this._fitNodesInto(shape, e);
+        return;
+      }
+      const shiftBehavior = this.shiftBehavior();
+      let keepProportion;
+      if (shiftBehavior === "inverted") {
+        keepProportion = this.keepRatio() && !e.shiftKey;
+      } else if (shiftBehavior === "none") {
+        keepProportion = this.keepRatio();
+      } else {
+        keepProportion = this.keepRatio() || e.shiftKey;
+      }
+      let centeredScaling = this.centeredScaling() || e.altKey;
+      if (this._movingAnchorName === "top-left") {
+        if (keepProportion) {
+          const comparePoint = centeredScaling ? {
+            x: this.width() / 2,
+            y: this.height() / 2
+          } : {
+            x: this.findOne(".bottom-right").x(),
+            y: this.findOne(".bottom-right").y()
+          };
+          newHypotenuse = Math.sqrt(Math.pow(comparePoint.x - anchorNode.x(), 2) + Math.pow(comparePoint.y - anchorNode.y(), 2));
+          const reverseX = this.findOne(".top-left").x() > comparePoint.x ? -1 : 1;
+          const reverseY = this.findOne(".top-left").y() > comparePoint.y ? -1 : 1;
+          x = newHypotenuse * this.cos * reverseX;
+          y = newHypotenuse * this.sin * reverseY;
+          this.findOne(".top-left").x(comparePoint.x - x);
+          this.findOne(".top-left").y(comparePoint.y - y);
+        }
+      } else if (this._movingAnchorName === "top-center") {
+        this.findOne(".top-left").y(anchorNode.y());
+      } else if (this._movingAnchorName === "top-right") {
+        if (keepProportion) {
+          const comparePoint = centeredScaling ? {
+            x: this.width() / 2,
+            y: this.height() / 2
+          } : {
+            x: this.findOne(".bottom-left").x(),
+            y: this.findOne(".bottom-left").y()
+          };
+          newHypotenuse = Math.sqrt(Math.pow(anchorNode.x() - comparePoint.x, 2) + Math.pow(comparePoint.y - anchorNode.y(), 2));
+          const reverseX = this.findOne(".top-right").x() < comparePoint.x ? -1 : 1;
+          const reverseY = this.findOne(".top-right").y() > comparePoint.y ? -1 : 1;
+          x = newHypotenuse * this.cos * reverseX;
+          y = newHypotenuse * this.sin * reverseY;
+          this.findOne(".top-right").x(comparePoint.x + x);
+          this.findOne(".top-right").y(comparePoint.y - y);
+        }
+        var pos = anchorNode.position();
+        this.findOne(".top-left").y(pos.y);
+        this.findOne(".bottom-right").x(pos.x);
+      } else if (this._movingAnchorName === "middle-left") {
+        this.findOne(".top-left").x(anchorNode.x());
+      } else if (this._movingAnchorName === "middle-right") {
+        this.findOne(".bottom-right").x(anchorNode.x());
+      } else if (this._movingAnchorName === "bottom-left") {
+        if (keepProportion) {
+          const comparePoint = centeredScaling ? {
+            x: this.width() / 2,
+            y: this.height() / 2
+          } : {
+            x: this.findOne(".top-right").x(),
+            y: this.findOne(".top-right").y()
+          };
+          newHypotenuse = Math.sqrt(Math.pow(comparePoint.x - anchorNode.x(), 2) + Math.pow(anchorNode.y() - comparePoint.y, 2));
+          const reverseX = comparePoint.x < anchorNode.x() ? -1 : 1;
+          const reverseY = anchorNode.y() < comparePoint.y ? -1 : 1;
+          x = newHypotenuse * this.cos * reverseX;
+          y = newHypotenuse * this.sin * reverseY;
+          anchorNode.x(comparePoint.x - x);
+          anchorNode.y(comparePoint.y + y);
+        }
+        pos = anchorNode.position();
+        this.findOne(".top-left").x(pos.x);
+        this.findOne(".bottom-right").y(pos.y);
+      } else if (this._movingAnchorName === "bottom-center") {
+        this.findOne(".bottom-right").y(anchorNode.y());
+      } else if (this._movingAnchorName === "bottom-right") {
+        if (keepProportion) {
+          const comparePoint = centeredScaling ? {
+            x: this.width() / 2,
+            y: this.height() / 2
+          } : {
+            x: this.findOne(".top-left").x(),
+            y: this.findOne(".top-left").y()
+          };
+          newHypotenuse = Math.sqrt(Math.pow(anchorNode.x() - comparePoint.x, 2) + Math.pow(anchorNode.y() - comparePoint.y, 2));
+          const reverseX = this.findOne(".bottom-right").x() < comparePoint.x ? -1 : 1;
+          const reverseY = this.findOne(".bottom-right").y() < comparePoint.y ? -1 : 1;
+          x = newHypotenuse * this.cos * reverseX;
+          y = newHypotenuse * this.sin * reverseY;
+          this.findOne(".bottom-right").x(comparePoint.x + x);
+          this.findOne(".bottom-right").y(comparePoint.y + y);
+        }
+      } else {
+        console.error(new Error("Wrong position argument of selection resizer: " + this._movingAnchorName));
+      }
+      centeredScaling = this.centeredScaling() || e.altKey;
+      if (centeredScaling) {
+        const topLeft = this.findOne(".top-left");
+        const bottomRight = this.findOne(".bottom-right");
+        const topOffsetX = topLeft.x();
+        const topOffsetY = topLeft.y();
+        const bottomOffsetX = this.getWidth() - bottomRight.x();
+        const bottomOffsetY = this.getHeight() - bottomRight.y();
+        bottomRight.move({
+          x: -topOffsetX,
+          y: -topOffsetY
+        });
+        topLeft.move({
+          x: bottomOffsetX,
+          y: bottomOffsetY
+        });
+      }
+      const absPos = this.findOne(".top-left").getAbsolutePosition();
+      x = absPos.x;
+      y = absPos.y;
+      const width = this.findOne(".bottom-right").x() - this.findOne(".top-left").x();
+      const height = this.findOne(".bottom-right").y() - this.findOne(".top-left").y();
+      this._fitNodesInto({
+        x,
+        y,
+        width,
+        height,
+        rotation: Konva.getAngle(this.rotation())
+      }, e);
+    }
+    _handleMouseUp(e) {
+      this._removeEvents(e);
+    }
+    getAbsoluteTransform() {
+      return this.getTransform();
+    }
+    _removeEvents(e) {
+      var _a;
+      if (this._transforming) {
+        this._transforming = false;
+        if (typeof window !== "undefined") {
+          window.removeEventListener("mousemove", this._handleMouseMove);
+          window.removeEventListener("touchmove", this._handleMouseMove);
+          window.removeEventListener("mouseup", this._handleMouseUp, true);
+          window.removeEventListener("touchend", this._handleMouseUp, true);
+        }
+        const node = this.getNode();
+        activeTransformersCount--;
+        this._fire("transformend", { evt: e, target: node });
+        (_a = this.getLayer()) === null || _a === void 0 ? void 0 : _a.batchDraw();
+        if (node) {
+          this._nodes.forEach((target) => {
+            var _a2;
+            target._fire("transformend", { evt: e, target });
+            (_a2 = target.getLayer()) === null || _a2 === void 0 ? void 0 : _a2.batchDraw();
+          });
+        }
+        this._movingAnchorName = null;
+      }
+    }
+    _fitNodesInto(newAttrs, evt) {
+      const oldAttrs = this._getNodeRect();
+      const minSize = 1;
+      if (Util._inRange(newAttrs.width, -this.padding() * 2 - minSize, minSize)) {
+        this.update();
+        return;
+      }
+      if (Util._inRange(newAttrs.height, -this.padding() * 2 - minSize, minSize)) {
+        this.update();
+        return;
+      }
+      const t = new Transform();
+      t.rotate(Konva.getAngle(this.rotation()));
+      if (this._movingAnchorName && newAttrs.width < 0 && this._movingAnchorName.indexOf("left") >= 0) {
+        const offset = t.point({
+          x: -this.padding() * 2,
+          y: 0
+        });
+        newAttrs.x += offset.x;
+        newAttrs.y += offset.y;
+        newAttrs.width += this.padding() * 2;
+        this._movingAnchorName = this._movingAnchorName.replace("left", "right");
+        this._anchorDragOffset.x -= offset.x;
+        this._anchorDragOffset.y -= offset.y;
+      } else if (this._movingAnchorName && newAttrs.width < 0 && this._movingAnchorName.indexOf("right") >= 0) {
+        const offset = t.point({
+          x: this.padding() * 2,
+          y: 0
+        });
+        this._movingAnchorName = this._movingAnchorName.replace("right", "left");
+        this._anchorDragOffset.x -= offset.x;
+        this._anchorDragOffset.y -= offset.y;
+        newAttrs.width += this.padding() * 2;
+      }
+      if (this._movingAnchorName && newAttrs.height < 0 && this._movingAnchorName.indexOf("top") >= 0) {
+        const offset = t.point({
+          x: 0,
+          y: -this.padding() * 2
+        });
+        newAttrs.x += offset.x;
+        newAttrs.y += offset.y;
+        this._movingAnchorName = this._movingAnchorName.replace("top", "bottom");
+        this._anchorDragOffset.x -= offset.x;
+        this._anchorDragOffset.y -= offset.y;
+        newAttrs.height += this.padding() * 2;
+      } else if (this._movingAnchorName && newAttrs.height < 0 && this._movingAnchorName.indexOf("bottom") >= 0) {
+        const offset = t.point({
+          x: 0,
+          y: this.padding() * 2
+        });
+        this._movingAnchorName = this._movingAnchorName.replace("bottom", "top");
+        this._anchorDragOffset.x -= offset.x;
+        this._anchorDragOffset.y -= offset.y;
+        newAttrs.height += this.padding() * 2;
+      }
+      if (this.boundBoxFunc()) {
+        const bounded = this.boundBoxFunc()(oldAttrs, newAttrs);
+        if (bounded) {
+          newAttrs = bounded;
+        } else {
+          Util.warn("boundBoxFunc returned falsy. You should return new bound rect from it!");
+        }
+      }
+      const baseSize = 1e7;
+      const oldTr = new Transform();
+      oldTr.translate(oldAttrs.x, oldAttrs.y);
+      oldTr.rotate(oldAttrs.rotation);
+      oldTr.scale(oldAttrs.width / baseSize, oldAttrs.height / baseSize);
+      const newTr = new Transform();
+      const newScaleX = newAttrs.width / baseSize;
+      const newScaleY = newAttrs.height / baseSize;
+      if (this.flipEnabled() === false) {
+        newTr.translate(newAttrs.x, newAttrs.y);
+        newTr.rotate(newAttrs.rotation);
+        newTr.translate(newAttrs.width < 0 ? newAttrs.width : 0, newAttrs.height < 0 ? newAttrs.height : 0);
+        newTr.scale(Math.abs(newScaleX), Math.abs(newScaleY));
+      } else {
+        newTr.translate(newAttrs.x, newAttrs.y);
+        newTr.rotate(newAttrs.rotation);
+        newTr.scale(newScaleX, newScaleY);
+      }
+      const delta = newTr.multiply(oldTr.invert());
+      this._nodes.forEach((node) => {
+        var _a;
+        if (!node.getStage()) {
+          return;
+        }
+        const parentTransform = node.getParent().getAbsoluteTransform();
+        const localTransform = node.getTransform().copy();
+        localTransform.translate(node.offsetX(), node.offsetY());
+        const newLocalTransform = new Transform();
+        newLocalTransform.multiply(parentTransform.copy().invert()).multiply(delta).multiply(parentTransform).multiply(localTransform);
+        const attrs = newLocalTransform.decompose();
+        node.setAttrs(attrs);
+        (_a = node.getLayer()) === null || _a === void 0 ? void 0 : _a.batchDraw();
+      });
+      this.rotation(Util._getRotation(newAttrs.rotation));
+      this._nodes.forEach((node) => {
+        this._fire("transform", { evt, target: node });
+        node._fire("transform", { evt, target: node });
+      });
+      this._resetTransformCache();
+      this.update();
+      this.getLayer().batchDraw();
+    }
+    forceUpdate() {
+      this._resetTransformCache();
+      this.update();
+    }
+    _batchChangeChild(selector, attrs) {
+      const anchor = this.findOne(selector);
+      anchor.setAttrs(attrs);
+    }
+    update() {
+      var _a;
+      const attrs = this._getNodeRect();
+      this.rotation(Util._getRotation(attrs.rotation));
+      const width = attrs.width;
+      const height = attrs.height;
+      const enabledAnchors = this.enabledAnchors();
+      const resizeEnabled = this.resizeEnabled();
+      const padding = this.padding();
+      const anchorSize = this.anchorSize();
+      const anchors = this.find("._anchor");
+      anchors.forEach((node) => {
+        node.setAttrs({
+          width: anchorSize,
+          height: anchorSize,
+          offsetX: anchorSize / 2,
+          offsetY: anchorSize / 2,
+          stroke: this.anchorStroke(),
+          strokeWidth: this.anchorStrokeWidth(),
+          fill: this.anchorFill(),
+          cornerRadius: this.anchorCornerRadius()
+        });
+      });
+      this._batchChangeChild(".top-left", {
+        x: 0,
+        y: 0,
+        offsetX: anchorSize / 2 + padding,
+        offsetY: anchorSize / 2 + padding,
+        visible: resizeEnabled && enabledAnchors.indexOf("top-left") >= 0
+      });
+      this._batchChangeChild(".top-center", {
+        x: width / 2,
+        y: 0,
+        offsetY: anchorSize / 2 + padding,
+        visible: resizeEnabled && enabledAnchors.indexOf("top-center") >= 0
+      });
+      this._batchChangeChild(".top-right", {
+        x: width,
+        y: 0,
+        offsetX: anchorSize / 2 - padding,
+        offsetY: anchorSize / 2 + padding,
+        visible: resizeEnabled && enabledAnchors.indexOf("top-right") >= 0
+      });
+      this._batchChangeChild(".middle-left", {
+        x: 0,
+        y: height / 2,
+        offsetX: anchorSize / 2 + padding,
+        visible: resizeEnabled && enabledAnchors.indexOf("middle-left") >= 0
+      });
+      this._batchChangeChild(".middle-right", {
+        x: width,
+        y: height / 2,
+        offsetX: anchorSize / 2 - padding,
+        visible: resizeEnabled && enabledAnchors.indexOf("middle-right") >= 0
+      });
+      this._batchChangeChild(".bottom-left", {
+        x: 0,
+        y: height,
+        offsetX: anchorSize / 2 + padding,
+        offsetY: anchorSize / 2 - padding,
+        visible: resizeEnabled && enabledAnchors.indexOf("bottom-left") >= 0
+      });
+      this._batchChangeChild(".bottom-center", {
+        x: width / 2,
+        y: height,
+        offsetY: anchorSize / 2 - padding,
+        visible: resizeEnabled && enabledAnchors.indexOf("bottom-center") >= 0
+      });
+      this._batchChangeChild(".bottom-right", {
+        x: width,
+        y: height,
+        offsetX: anchorSize / 2 - padding,
+        offsetY: anchorSize / 2 - padding,
+        visible: resizeEnabled && enabledAnchors.indexOf("bottom-right") >= 0
+      });
+      const rotateAnchorAngle = this.rotateAnchorAngle();
+      const rotateAnchorOffset = this.rotateAnchorOffset();
+      const rad = Util.degToRad(rotateAnchorAngle);
+      const dirX = Math.sin(rad);
+      const dirY = -Math.cos(rad);
+      const cx = width / 2;
+      const cy = height / 2;
+      let t = Infinity;
+      if (dirY < 0) {
+        t = Math.min(t, -cy / dirY);
+      } else if (dirY > 0) {
+        t = Math.min(t, (height - cy) / dirY);
+      }
+      if (dirX < 0) {
+        t = Math.min(t, -cx / dirX);
+      } else if (dirX > 0) {
+        t = Math.min(t, (width - cx) / dirX);
+      }
+      const edgeX = cx + dirX * t;
+      const edgeY = cy + dirY * t;
+      const sign = Util._sign(height);
+      this._batchChangeChild(".rotater", {
+        x: edgeX + dirX * rotateAnchorOffset * sign,
+        y: edgeY + dirY * rotateAnchorOffset * sign - padding * dirY,
+        visible: this.rotateEnabled()
+      });
+      this._batchChangeChild(".back", {
+        width,
+        height,
+        visible: this.borderEnabled(),
+        stroke: this.borderStroke(),
+        strokeWidth: this.borderStrokeWidth(),
+        dash: this.borderDash(),
+        draggable: this.nodes().some((node) => node.draggable()),
+        x: 0,
+        y: 0
+      });
+      const styleFunc = this.anchorStyleFunc();
+      if (styleFunc) {
+        anchors.forEach((node) => {
+          styleFunc(node);
+        });
+      }
+      (_a = this.getLayer()) === null || _a === void 0 ? void 0 : _a.batchDraw();
+    }
+    isTransforming() {
+      return this._transforming;
+    }
+    stopTransform() {
+      if (this._transforming) {
+        this._removeEvents();
+        const anchorNode = this.findOne("." + this._movingAnchorName);
+        if (anchorNode) {
+          anchorNode.stopDrag();
+        }
+      }
+    }
+    destroy() {
+      if (this.getStage() && this._cursorChange) {
+        this.getStage().content && (this.getStage().content.style.cursor = "");
+      }
+      Group.prototype.destroy.call(this);
+      this.detach();
+      this._removeEvents();
+      return this;
+    }
+    add(...children) {
+      if (this._elementsCreated) {
+        Util.error("You cannot add external nodes to the Transformer. Use tr.nodes([node]) instead.");
+        return this;
+      }
+      return super.add(...children);
+    }
+    toObject() {
+      return Node2.prototype.toObject.call(this);
+    }
+    clone(obj) {
+      const node = Node2.prototype.clone.call(this, obj);
+      return node;
+    }
+    getClientRect() {
+      if (this.nodes().length > 0) {
+        return super.getClientRect();
+      } else {
+        return { x: 0, y: 0, width: 0, height: 0 };
+      }
+    }
+  };
+  Transformer.isTransforming = () => {
+    return activeTransformersCount > 0;
+  };
+  function validateAnchors(val) {
+    if (!(val instanceof Array)) {
+      Util.warn("enabledAnchors value should be an array");
+    }
+    if (val instanceof Array) {
+      val.forEach(function(name) {
+        if (ANCHORS_NAMES.indexOf(name) === -1) {
+          Util.warn("Unknown anchor name: " + name + ". Available names are: " + ANCHORS_NAMES.join(", "));
+        }
+      });
+    }
+    return val || [];
+  }
+  Transformer.prototype.className = "Transformer";
+  _registerNode(Transformer);
+  Factory.addGetterSetter(Transformer, "enabledAnchors", ANCHORS_NAMES, validateAnchors);
+  Factory.addGetterSetter(Transformer, "flipEnabled", true, getBooleanValidator());
+  Factory.addGetterSetter(Transformer, "resizeEnabled", true);
+  Factory.addGetterSetter(Transformer, "anchorSize", 10, getNumberValidator());
+  Factory.addGetterSetter(Transformer, "rotateEnabled", true);
+  Factory.addGetterSetter(Transformer, "rotateLineVisible", true);
+  Factory.addGetterSetter(Transformer, "rotationSnaps", []);
+  Factory.addGetterSetter(Transformer, "rotateAnchorOffset", 50, getNumberValidator());
+  Factory.addGetterSetter(Transformer, "rotateAnchorAngle", 0, getNumberValidator());
+  Factory.addGetterSetter(Transformer, "rotateAnchorCursor", "crosshair");
+  Factory.addGetterSetter(Transformer, "rotationSnapTolerance", 5, getNumberValidator());
+  Factory.addGetterSetter(Transformer, "borderEnabled", true);
+  Factory.addGetterSetter(Transformer, "anchorStroke", "rgb(0, 161, 255)");
+  Factory.addGetterSetter(Transformer, "anchorStrokeWidth", 1, getNumberValidator());
+  Factory.addGetterSetter(Transformer, "anchorFill", "white");
+  Factory.addGetterSetter(Transformer, "anchorCornerRadius", 0, getNumberValidator());
+  Factory.addGetterSetter(Transformer, "borderStroke", "rgb(0, 161, 255)");
+  Factory.addGetterSetter(Transformer, "borderStrokeWidth", 1, getNumberValidator());
+  Factory.addGetterSetter(Transformer, "borderDash");
+  Factory.addGetterSetter(Transformer, "keepRatio", true);
+  Factory.addGetterSetter(Transformer, "shiftBehavior", "default");
+  Factory.addGetterSetter(Transformer, "centeredScaling", false);
+  Factory.addGetterSetter(Transformer, "ignoreStroke", false);
+  Factory.addGetterSetter(Transformer, "padding", 0, getNumberValidator());
+  Factory.addGetterSetter(Transformer, "nodes");
+  Factory.addGetterSetter(Transformer, "node");
+  Factory.addGetterSetter(Transformer, "boundBoxFunc");
+  Factory.addGetterSetter(Transformer, "anchorDragBoundFunc");
+  Factory.addGetterSetter(Transformer, "anchorStyleFunc");
+  Factory.addGetterSetter(Transformer, "shouldOverdrawWholeArea", false);
+  Factory.addGetterSetter(Transformer, "useSingleNodeRotation", true);
+  Factory.backCompat(Transformer, {
+    lineEnabled: "borderEnabled",
+    rotateHandlerOffset: "rotateAnchorOffset",
+    enabledHandlers: "enabledAnchors"
+  });
+
+  // codex_image/webui/frontend/src/image-editor-canvas.ts
+  var IMAGE_EDITOR_MAX_EXPORT_EDGE = 4096;
+  var IMAGE_EDITOR_LAYER_THUMB_SIZE = 96;
+  var pixelSnapshots = /* @__PURE__ */ new WeakMap();
+  function markImageEditorCanvasChanged(canvas) {
+    pixelSnapshots.delete(canvas);
+  }
+  function rememberImageEditorCanvasSnapshot(canvas, snapshot2) {
+    pixelSnapshots.set(canvas, snapshot2);
+  }
+  function captureImageEditorCanvas(canvas) {
+    const previous = pixelSnapshots.get(canvas);
+    if (previous && previous.width === canvas.width && previous.height === canvas.height && previous.width > 0) return previous;
+    const snapshot2 = imageEditorCanvasSnapshot(canvas);
+    if (!snapshot2) throw new Error(translate("imageEditor.canvasCreateFailed"));
+    pixelSnapshots.set(canvas, snapshot2);
+    return snapshot2;
+  }
+  function editedUploadFilename(name) {
+    const sourceName3 = String(name || "input.png");
+    const dotIndex = sourceName3.lastIndexOf(".");
+    const base = dotIndex > 0 ? sourceName3.slice(0, dotIndex) : sourceName3;
+    return `${base}-edited.png`;
+  }
+  function imageEditorCanvasSnapshot(canvas) {
+    if (!canvas) return null;
+    const snapshot2 = document.createElement("canvas");
+    snapshot2.width = canvas.width;
+    snapshot2.height = canvas.height;
+    const ctx = snapshot2.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(canvas, 0, 0);
+    return snapshot2;
+  }
+  function imageEditorLayerAttrs(node) {
+    return {
+      x: node.x(),
+      y: node.y(),
+      width: node.width(),
+      height: node.height(),
+      scaleX: node.scaleX(),
+      scaleY: node.scaleY(),
+      rotation: node.rotation(),
+      opacity: node.opacity()
+    };
+  }
+  async function loadImageEditorImage(file) {
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.decoding = "async";
+      image.src = objectUrl;
+      await image.decode();
+      return image;
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+  function imageEditorExportDimensions(image) {
+    const width = image.naturalWidth || image.width;
+    const height = image.naturalHeight || image.height;
+    const longest = Math.max(width, height);
+    if (longest <= IMAGE_EDITOR_MAX_EXPORT_EDGE) {
+      return { width, height, scale: 1 };
+    }
+    const scale = IMAGE_EDITOR_MAX_EXPORT_EDGE / longest;
+    return {
+      width: Math.max(1, Math.round(width * scale)),
+      height: Math.max(1, Math.round(height * scale)),
+      scale
+    };
+  }
+  function imageEditorCanvasFromImage(image, dimensions2 = imageEditorExportDimensions(image)) {
+    const canvas = document.createElement("canvas");
+    canvas.width = dimensions2.width;
+    canvas.height = dimensions2.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error(translate("imageEditor.canvasCreateFailed"));
+    ctx.drawImage(image, 0, 0, dimensions2.width, dimensions2.height);
+    return canvas;
+  }
+  function imageEditorClampedCanvasDimensions(width, height) {
+    return {
+      width: Math.max(1, Math.min(IMAGE_EDITOR_MAX_EXPORT_EDGE, Math.round(width))),
+      height: Math.max(1, Math.min(IMAGE_EDITOR_MAX_EXPORT_EDGE, Math.round(height)))
+    };
+  }
+  function resizeImageEditorBackingCanvas(canvas, width, height, offsetX, offsetY) {
+    if (!canvas) return;
+    if (canvas.width === width && canvas.height === height && !offsetX && !offsetY) return;
+    markImageEditorCanvasChanged(canvas);
+    const snapshot2 = imageEditorCanvasSnapshot(canvas);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    canvas.width = width;
+    canvas.height = height;
+    ctx.clearRect(0, 0, width, height);
+    if (snapshot2) {
+      ctx.drawImage(snapshot2, offsetX, offsetY);
+      snapshot2.width = snapshot2.height = 0;
+    }
+  }
+  function imageEditorExportBlob(canvas) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) {
+          resolve(blob);
+        } else {
+          reject(new Error(translate("imageEditor.saveFailed")));
+        }
+      }, "image/png");
+    });
+  }
+  function imageEditorLayerThumbnailUrl(layer) {
+    if (!layer.canvas?.width || !layer.canvas?.height) return "";
+    try {
+      const thumbnailCanvas = document.createElement("canvas");
+      thumbnailCanvas.width = IMAGE_EDITOR_LAYER_THUMB_SIZE;
+      thumbnailCanvas.height = IMAGE_EDITOR_LAYER_THUMB_SIZE;
+      const ctx = thumbnailCanvas.getContext("2d");
+      if (!ctx) return "";
+      const scale = Math.min(
+        thumbnailCanvas.width / Math.max(1, layer.canvas.width),
+        thumbnailCanvas.height / Math.max(1, layer.canvas.height)
+      );
+      const width = Math.max(1, Math.round(layer.canvas.width * scale));
+      const height = Math.max(1, Math.round(layer.canvas.height * scale));
+      ctx.drawImage(
+        layer.canvas,
+        Math.round((thumbnailCanvas.width - width) / 2),
+        Math.round((thumbnailCanvas.height - height) / 2),
+        width,
+        height
+      );
+      return thumbnailCanvas.toDataURL("image/png");
+    } catch {
+      return "";
+    }
+  }
 
   // node_modules/konva/lib/shapes/Line.js
   function getControlPoints(x0, y0, x1, y1, x2, y2, t) {
@@ -34327,4035 +35540,6 @@ js: import "konva/skia-backend";
   Factory.addGetterSetter(Arrow, "pointerAtBeginning", false);
   Factory.addGetterSetter(Arrow, "pointerAtEnding", true);
 
-  // node_modules/konva/lib/shapes/Circle.js
-  var Circle = class extends Shape {
-    _sceneFunc(context) {
-      context.beginPath();
-      context.arc(0, 0, this.attrs.radius || 0, 0, Math.PI * 2, false);
-      context.closePath();
-      context.fillStrokeShape(this);
-    }
-    getWidth() {
-      return this.radius() * 2;
-    }
-    getHeight() {
-      return this.radius() * 2;
-    }
-    setWidth(width) {
-      if (this.radius() !== width / 2) {
-        this.radius(width / 2);
-      }
-    }
-    setHeight(height) {
-      if (this.radius() !== height / 2) {
-        this.radius(height / 2);
-      }
-    }
-  };
-  Circle.prototype._centroid = true;
-  Circle.prototype.className = "Circle";
-  Circle.prototype._attrsAffectingSize = ["radius"];
-  _registerNode(Circle);
-  Factory.addGetterSetter(Circle, "radius", 0, getNumberValidator());
-
-  // node_modules/konva/lib/shapes/Ellipse.js
-  var Ellipse = class extends Shape {
-    _sceneFunc(context) {
-      const rx = this.radiusX(), ry = this.radiusY();
-      context.beginPath();
-      context.save();
-      if (rx !== ry) {
-        context.scale(1, ry / rx);
-      }
-      context.arc(0, 0, rx, 0, Math.PI * 2, false);
-      context.restore();
-      context.closePath();
-      context.fillStrokeShape(this);
-    }
-    getWidth() {
-      return this.radiusX() * 2;
-    }
-    getHeight() {
-      return this.radiusY() * 2;
-    }
-    setWidth(width) {
-      this.radiusX(width / 2);
-    }
-    setHeight(height) {
-      this.radiusY(height / 2);
-    }
-  };
-  Ellipse.prototype.className = "Ellipse";
-  Ellipse.prototype._centroid = true;
-  Ellipse.prototype._attrsAffectingSize = ["radiusX", "radiusY"];
-  _registerNode(Ellipse);
-  Factory.addComponentsGetterSetter(Ellipse, "radius", ["x", "y"]);
-  Factory.addGetterSetter(Ellipse, "radiusX", 0, getNumberValidator());
-  Factory.addGetterSetter(Ellipse, "radiusY", 0, getNumberValidator());
-
-  // node_modules/konva/lib/shapes/Image.js
-  var Image2 = class _Image extends Shape {
-    constructor(attrs) {
-      super(attrs);
-      this._loadListener = () => {
-        this._requestDraw();
-      };
-      this.on("imageChange.konva", (props) => {
-        this._removeImageLoad(props.oldVal);
-        this._setImageLoad();
-      });
-      this._setImageLoad();
-    }
-    _setImageLoad() {
-      const image = this.image();
-      if (image && image.complete) {
-        return;
-      }
-      if (image && image.readyState === 4) {
-        return;
-      }
-      if (image && image["addEventListener"]) {
-        image["addEventListener"]("load", this._loadListener);
-      }
-    }
-    _removeImageLoad(image) {
-      if (image && image["removeEventListener"]) {
-        image["removeEventListener"]("load", this._loadListener);
-      }
-    }
-    destroy() {
-      this._removeImageLoad(this.image());
-      super.destroy();
-      return this;
-    }
-    _useBufferCanvas() {
-      const hasCornerRadius = !!this.cornerRadius();
-      const hasShadow = this.hasShadow();
-      if (hasCornerRadius && hasShadow) {
-        return true;
-      }
-      return super._useBufferCanvas(true);
-    }
-    _sceneFunc(context) {
-      const width = this.getWidth();
-      const height = this.getHeight();
-      const cornerRadius = this.cornerRadius();
-      const image = this.attrs.image;
-      let params;
-      if (image) {
-        const cropWidth = this.attrs.cropWidth;
-        const cropHeight = this.attrs.cropHeight;
-        if (cropWidth && cropHeight) {
-          params = [
-            image,
-            this.cropX(),
-            this.cropY(),
-            cropWidth,
-            cropHeight,
-            0,
-            0,
-            width,
-            height
-          ];
-        } else {
-          params = [image, 0, 0, width, height];
-        }
-      }
-      if (this.hasFill() || this.hasStroke() || cornerRadius) {
-        context.beginPath();
-        cornerRadius ? Util.drawRoundedRectPath(context, width, height, cornerRadius) : context.rect(0, 0, width, height);
-        context.closePath();
-        context.fillStrokeShape(this);
-      }
-      if (image) {
-        if (cornerRadius) {
-          context.clip();
-        }
-        context.drawImage.apply(context, params);
-      }
-    }
-    _hitFunc(context) {
-      const width = this.width(), height = this.height(), cornerRadius = this.cornerRadius();
-      context.beginPath();
-      if (!cornerRadius) {
-        context.rect(0, 0, width, height);
-      } else {
-        Util.drawRoundedRectPath(context, width, height, cornerRadius);
-      }
-      context.closePath();
-      context.fillStrokeShape(this);
-    }
-    getWidth() {
-      var _a, _b, _c;
-      return (_c = (_a = this.attrs.width) !== null && _a !== void 0 ? _a : (_b = this.image()) === null || _b === void 0 ? void 0 : _b.width) !== null && _c !== void 0 ? _c : 0;
-    }
-    getHeight() {
-      var _a, _b, _c;
-      return (_c = (_a = this.attrs.height) !== null && _a !== void 0 ? _a : (_b = this.image()) === null || _b === void 0 ? void 0 : _b.height) !== null && _c !== void 0 ? _c : 0;
-    }
-    static fromURL(url, callback, onError = null) {
-      const img = Util.createImageElement();
-      img.onload = function() {
-        const image = new _Image({
-          image: img
-        });
-        callback(image);
-      };
-      img.onerror = onError;
-      img.crossOrigin = "Anonymous";
-      img.src = url;
-    }
-  };
-  Image2.prototype.className = "Image";
-  Image2.prototype._attrsAffectingSize = ["image"];
-  _registerNode(Image2);
-  Factory.addGetterSetter(Image2, "cornerRadius", 0, getNumberOrArrayOfNumbersValidator(4));
-  Factory.addGetterSetter(Image2, "image");
-  Factory.addComponentsGetterSetter(Image2, "crop", ["x", "y", "width", "height"]);
-  Factory.addGetterSetter(Image2, "cropX", 0, getNumberValidator());
-  Factory.addGetterSetter(Image2, "cropY", 0, getNumberValidator());
-  Factory.addGetterSetter(Image2, "cropWidth", 0, getNumberValidator());
-  Factory.addGetterSetter(Image2, "cropHeight", 0, getNumberValidator());
-
-  // node_modules/konva/lib/shapes/Label.js
-  var ATTR_CHANGE_LIST = [
-    "fontFamily",
-    "fontSize",
-    "fontStyle",
-    "padding",
-    "lineHeight",
-    "text",
-    "width",
-    "height",
-    "pointerDirection",
-    "pointerWidth",
-    "pointerHeight"
-  ];
-  var CHANGE_KONVA = "Change.konva";
-  var NONE = "none";
-  var UP = "up";
-  var RIGHT = "right";
-  var DOWN = "down";
-  var LEFT = "left";
-  var attrChangeListLen = ATTR_CHANGE_LIST.length;
-  var Label = class extends Group {
-    constructor(config) {
-      super(config);
-      this.on("add.konva", function(evt) {
-        this._addListeners(evt.child);
-        this._sync();
-      });
-    }
-    getText() {
-      return this.find("Text")[0];
-    }
-    getTag() {
-      return this.find("Tag")[0];
-    }
-    _addListeners(text) {
-      let that = this, n;
-      const func = function() {
-        that._sync();
-      };
-      for (n = 0; n < attrChangeListLen; n++) {
-        text.on(ATTR_CHANGE_LIST[n] + CHANGE_KONVA, func);
-      }
-    }
-    getWidth() {
-      return this.getText().width();
-    }
-    getHeight() {
-      return this.getText().height();
-    }
-    _sync() {
-      let text = this.getText(), tag = this.getTag(), width, height, pointerDirection, pointerWidth, x, y, pointerHeight;
-      if (text && tag) {
-        width = text.width();
-        height = text.height();
-        pointerDirection = tag.pointerDirection();
-        pointerWidth = tag.pointerWidth();
-        pointerHeight = tag.pointerHeight();
-        x = 0;
-        y = 0;
-        switch (pointerDirection) {
-          case UP:
-            x = width / 2;
-            y = -1 * pointerHeight;
-            break;
-          case RIGHT:
-            x = width + pointerWidth;
-            y = height / 2;
-            break;
-          case DOWN:
-            x = width / 2;
-            y = height + pointerHeight;
-            break;
-          case LEFT:
-            x = -1 * pointerWidth;
-            y = height / 2;
-            break;
-        }
-        tag.setAttrs({
-          x: -1 * x,
-          y: -1 * y,
-          width,
-          height
-        });
-        text.setAttrs({
-          x: -1 * x,
-          y: -1 * y
-        });
-      }
-    }
-  };
-  Label.prototype.className = "Label";
-  _registerNode(Label);
-  var Tag = class extends Shape {
-    _sceneFunc(context) {
-      const width = this.width(), height = this.height(), pointerDirection = this.pointerDirection(), pointerWidth = this.pointerWidth(), pointerHeight = this.pointerHeight(), cornerRadius = this.cornerRadius();
-      let topLeft = 0;
-      let topRight = 0;
-      let bottomLeft = 0;
-      let bottomRight = 0;
-      if (typeof cornerRadius === "number") {
-        topLeft = topRight = bottomLeft = bottomRight = Math.min(cornerRadius, width / 2, height / 2);
-      } else {
-        topLeft = Math.min(cornerRadius[0] || 0, width / 2, height / 2);
-        topRight = Math.min(cornerRadius[1] || 0, width / 2, height / 2);
-        bottomRight = Math.min(cornerRadius[2] || 0, width / 2, height / 2);
-        bottomLeft = Math.min(cornerRadius[3] || 0, width / 2, height / 2);
-      }
-      context.beginPath();
-      context.moveTo(topLeft, 0);
-      if (pointerDirection === UP) {
-        context.lineTo((width - pointerWidth) / 2, 0);
-        context.lineTo(width / 2, -1 * pointerHeight);
-        context.lineTo((width + pointerWidth) / 2, 0);
-      }
-      context.lineTo(width - topRight, 0);
-      context.arc(width - topRight, topRight, topRight, Math.PI * 3 / 2, 0, false);
-      if (pointerDirection === RIGHT) {
-        context.lineTo(width, (height - pointerHeight) / 2);
-        context.lineTo(width + pointerWidth, height / 2);
-        context.lineTo(width, (height + pointerHeight) / 2);
-      }
-      context.lineTo(width, height - bottomRight);
-      context.arc(width - bottomRight, height - bottomRight, bottomRight, 0, Math.PI / 2, false);
-      if (pointerDirection === DOWN) {
-        context.lineTo((width + pointerWidth) / 2, height);
-        context.lineTo(width / 2, height + pointerHeight);
-        context.lineTo((width - pointerWidth) / 2, height);
-      }
-      context.lineTo(bottomLeft, height);
-      context.arc(bottomLeft, height - bottomLeft, bottomLeft, Math.PI / 2, Math.PI, false);
-      if (pointerDirection === LEFT) {
-        context.lineTo(0, (height + pointerHeight) / 2);
-        context.lineTo(-1 * pointerWidth, height / 2);
-        context.lineTo(0, (height - pointerHeight) / 2);
-      }
-      context.lineTo(0, topLeft);
-      context.arc(topLeft, topLeft, topLeft, Math.PI, Math.PI * 3 / 2, false);
-      context.closePath();
-      context.fillStrokeShape(this);
-    }
-    getSelfRect() {
-      let x = 0, y = 0, pointerWidth = this.pointerWidth(), pointerHeight = this.pointerHeight(), direction = this.pointerDirection(), width = this.width(), height = this.height();
-      if (direction === UP) {
-        y -= pointerHeight;
-        height += pointerHeight;
-      } else if (direction === DOWN) {
-        height += pointerHeight;
-      } else if (direction === LEFT) {
-        x -= pointerWidth * 1.5;
-        width += pointerWidth;
-      } else if (direction === RIGHT) {
-        width += pointerWidth * 1.5;
-      }
-      return {
-        x,
-        y,
-        width,
-        height
-      };
-    }
-  };
-  Tag.prototype.className = "Tag";
-  _registerNode(Tag);
-  Factory.addGetterSetter(Tag, "pointerDirection", NONE);
-  Factory.addGetterSetter(Tag, "pointerWidth", 0, getNumberValidator());
-  Factory.addGetterSetter(Tag, "pointerHeight", 0, getNumberValidator());
-  Factory.addGetterSetter(Tag, "cornerRadius", 0, getNumberOrArrayOfNumbersValidator(4));
-
-  // node_modules/konva/lib/shapes/Rect.js
-  var Rect = class extends Shape {
-    _sceneFunc(context) {
-      const cornerRadius = this.cornerRadius(), width = this.width(), height = this.height();
-      context.beginPath();
-      if (!cornerRadius) {
-        context.rect(0, 0, width, height);
-      } else {
-        Util.drawRoundedRectPath(context, width, height, cornerRadius);
-      }
-      context.closePath();
-      context.fillStrokeShape(this);
-    }
-  };
-  Rect.prototype.className = "Rect";
-  _registerNode(Rect);
-  Factory.addGetterSetter(Rect, "cornerRadius", 0, getNumberOrArrayOfNumbersValidator(4));
-
-  // node_modules/konva/lib/shapes/RegularPolygon.js
-  var RegularPolygon = class extends Shape {
-    _sceneFunc(context) {
-      const points = this._getPoints(), radius = this.radius(), sides = this.sides(), cornerRadius = this.cornerRadius();
-      context.beginPath();
-      if (!cornerRadius) {
-        context.moveTo(points[0].x, points[0].y);
-        for (let n = 1; n < points.length; n++) {
-          context.lineTo(points[n].x, points[n].y);
-        }
-      } else {
-        Util.drawRoundedPolygonPath(context, points, sides, radius, cornerRadius);
-      }
-      context.closePath();
-      context.fillStrokeShape(this);
-    }
-    _getPoints() {
-      const sides = this.attrs.sides;
-      const radius = this.attrs.radius || 0;
-      const points = [];
-      for (let n = 0; n < sides; n++) {
-        points.push({
-          x: radius * Math.sin(n * 2 * Math.PI / sides),
-          y: -1 * radius * Math.cos(n * 2 * Math.PI / sides)
-        });
-      }
-      return points;
-    }
-    getSelfRect() {
-      const points = this._getPoints();
-      let minX = points[0].x;
-      let maxX = points[0].x;
-      let minY = points[0].y;
-      let maxY = points[0].y;
-      points.forEach((point) => {
-        minX = Math.min(minX, point.x);
-        maxX = Math.max(maxX, point.x);
-        minY = Math.min(minY, point.y);
-        maxY = Math.max(maxY, point.y);
-      });
-      return {
-        x: minX,
-        y: minY,
-        width: maxX - minX,
-        height: maxY - minY
-      };
-    }
-    getWidth() {
-      return this.radius() * 2;
-    }
-    getHeight() {
-      return this.radius() * 2;
-    }
-    setWidth(width) {
-      this.radius(width / 2);
-    }
-    setHeight(height) {
-      this.radius(height / 2);
-    }
-  };
-  RegularPolygon.prototype.className = "RegularPolygon";
-  RegularPolygon.prototype._centroid = true;
-  RegularPolygon.prototype._attrsAffectingSize = ["radius"];
-  _registerNode(RegularPolygon);
-  Factory.addGetterSetter(RegularPolygon, "radius", 0, getNumberValidator());
-  Factory.addGetterSetter(RegularPolygon, "sides", 0, getNumberValidator());
-  Factory.addGetterSetter(RegularPolygon, "cornerRadius", 0, getNumberOrArrayOfNumbersValidator(4));
-
-  // node_modules/konva/lib/shapes/Ring.js
-  var PIx2 = Math.PI * 2;
-  var Ring = class extends Shape {
-    _sceneFunc(context) {
-      context.beginPath();
-      context.arc(0, 0, this.innerRadius(), 0, PIx2, false);
-      context.moveTo(this.outerRadius(), 0);
-      context.arc(0, 0, this.outerRadius(), PIx2, 0, true);
-      context.closePath();
-      context.fillStrokeShape(this);
-    }
-    getWidth() {
-      return this.outerRadius() * 2;
-    }
-    getHeight() {
-      return this.outerRadius() * 2;
-    }
-    setWidth(width) {
-      this.outerRadius(width / 2);
-    }
-    setHeight(height) {
-      this.outerRadius(height / 2);
-    }
-  };
-  Ring.prototype.className = "Ring";
-  Ring.prototype._centroid = true;
-  Ring.prototype._attrsAffectingSize = ["innerRadius", "outerRadius"];
-  _registerNode(Ring);
-  Factory.addGetterSetter(Ring, "innerRadius", 0, getNumberValidator());
-  Factory.addGetterSetter(Ring, "outerRadius", 0, getNumberValidator());
-
-  // node_modules/konva/lib/shapes/Sprite.js
-  var Sprite = class extends Shape {
-    constructor(config) {
-      super(config);
-      this._updated = true;
-      this.anim = new Animation(() => {
-        const updated = this._updated;
-        this._updated = false;
-        return updated;
-      });
-      this.on("animationChange.konva", function() {
-        this.frameIndex(0);
-      });
-      this.on("frameIndexChange.konva", function() {
-        this._updated = true;
-      });
-      this.on("frameRateChange.konva", function() {
-        if (!this.anim.isRunning()) {
-          return;
-        }
-        clearInterval(this.interval);
-        this._setInterval();
-      });
-    }
-    _sceneFunc(context) {
-      const anim = this.animation(), index = this.frameIndex(), ix4 = index * 4, set = this.animations()[anim], offsets = this.frameOffsets(), x = set[ix4 + 0], y = set[ix4 + 1], width = set[ix4 + 2], height = set[ix4 + 3], image = this.image();
-      if (this.hasFill() || this.hasStroke()) {
-        context.beginPath();
-        context.rect(0, 0, width, height);
-        context.closePath();
-        context.fillStrokeShape(this);
-      }
-      if (image) {
-        if (offsets) {
-          const offset = offsets[anim], ix2 = index * 2;
-          context.drawImage(image, x, y, width, height, offset[ix2 + 0], offset[ix2 + 1], width, height);
-        } else {
-          context.drawImage(image, x, y, width, height, 0, 0, width, height);
-        }
-      }
-    }
-    _hitFunc(context) {
-      const anim = this.animation(), index = this.frameIndex(), ix4 = index * 4, set = this.animations()[anim], offsets = this.frameOffsets(), width = set[ix4 + 2], height = set[ix4 + 3];
-      context.beginPath();
-      if (offsets) {
-        const offset = offsets[anim];
-        const ix2 = index * 2;
-        context.rect(offset[ix2 + 0], offset[ix2 + 1], width, height);
-      } else {
-        context.rect(0, 0, width, height);
-      }
-      context.closePath();
-      context.fillShape(this);
-    }
-    _useBufferCanvas() {
-      return super._useBufferCanvas(true);
-    }
-    _setInterval() {
-      const that = this;
-      this.interval = setInterval(function() {
-        that._updateIndex();
-      }, 1e3 / this.frameRate());
-    }
-    start() {
-      if (this.isRunning()) {
-        return;
-      }
-      const layer = this.getLayer();
-      this.anim.setLayers(layer);
-      this._setInterval();
-      this.anim.start();
-    }
-    stop() {
-      this.anim.stop();
-      clearInterval(this.interval);
-    }
-    isRunning() {
-      return this.anim.isRunning();
-    }
-    _updateIndex() {
-      const index = this.frameIndex(), animation = this.animation(), animations = this.animations(), anim = animations[animation], len = anim.length / 4;
-      if (index < len - 1) {
-        this.frameIndex(index + 1);
-      } else {
-        this.frameIndex(0);
-      }
-    }
-  };
-  Sprite.prototype.className = "Sprite";
-  _registerNode(Sprite);
-  Factory.addGetterSetter(Sprite, "animation");
-  Factory.addGetterSetter(Sprite, "animations");
-  Factory.addGetterSetter(Sprite, "frameOffsets");
-  Factory.addGetterSetter(Sprite, "image");
-  Factory.addGetterSetter(Sprite, "frameIndex", 0, getNumberValidator());
-  Factory.addGetterSetter(Sprite, "frameRate", 17, getNumberValidator());
-  Factory.backCompat(Sprite, {
-    index: "frameIndex",
-    getIndex: "getFrameIndex",
-    setIndex: "setFrameIndex"
-  });
-
-  // node_modules/konva/lib/shapes/Star.js
-  var Star = class extends Shape {
-    _sceneFunc(context) {
-      const innerRadius = this.innerRadius(), outerRadius = this.outerRadius(), numPoints = this.numPoints();
-      context.beginPath();
-      context.moveTo(0, 0 - outerRadius);
-      for (let n = 1; n < numPoints * 2; n++) {
-        const radius = n % 2 === 0 ? outerRadius : innerRadius;
-        const x = radius * Math.sin(n * Math.PI / numPoints);
-        const y = -1 * radius * Math.cos(n * Math.PI / numPoints);
-        context.lineTo(x, y);
-      }
-      context.closePath();
-      context.fillStrokeShape(this);
-    }
-    getWidth() {
-      return this.outerRadius() * 2;
-    }
-    getHeight() {
-      return this.outerRadius() * 2;
-    }
-    setWidth(width) {
-      this.outerRadius(width / 2);
-    }
-    setHeight(height) {
-      this.outerRadius(height / 2);
-    }
-  };
-  Star.prototype.className = "Star";
-  Star.prototype._centroid = true;
-  Star.prototype._attrsAffectingSize = ["innerRadius", "outerRadius"];
-  _registerNode(Star);
-  Factory.addGetterSetter(Star, "numPoints", 5, getNumberValidator());
-  Factory.addGetterSetter(Star, "innerRadius", 0, getNumberValidator());
-  Factory.addGetterSetter(Star, "outerRadius", 0, getNumberValidator());
-
-  // node_modules/konva/lib/shapes/Text.js
-  function stringToArray(string) {
-    return [...string].reduce((acc, char, index, array) => {
-      if (/\p{Emoji}/u.test(char)) {
-        const nextChar = array[index + 1];
-        if (nextChar && /\p{Emoji_Modifier}|\u200D/u.test(nextChar)) {
-          acc.push(char + nextChar);
-          array[index + 1] = "";
-        } else {
-          acc.push(char);
-        }
-      } else if (/\p{Regional_Indicator}{2}/u.test(char + (array[index + 1] || ""))) {
-        acc.push(char + array[index + 1]);
-      } else if (index > 0 && /\p{Mn}|\p{Me}|\p{Mc}/u.test(char)) {
-        acc[acc.length - 1] += char;
-      } else if (char) {
-        acc.push(char);
-      }
-      return acc;
-    }, []);
-  }
-  var AUTO = "auto";
-  var CENTER = "center";
-  var INHERIT = "inherit";
-  var JUSTIFY = "justify";
-  var CHANGE_KONVA2 = "Change.konva";
-  var CONTEXT_2D = "2d";
-  var DASH = "-";
-  var LEFT2 = "left";
-  var TEXT = "text";
-  var TEXT_UPPER = "Text";
-  var TOP = "top";
-  var BOTTOM = "bottom";
-  var MIDDLE = "middle";
-  var NORMAL = "normal";
-  var PX_SPACE = "px ";
-  var SPACE2 = " ";
-  var RIGHT2 = "right";
-  var RTL = "rtl";
-  var WORD = "word";
-  var CHAR = "char";
-  var NONE2 = "none";
-  var ELLIPSIS = "\u2026";
-  var ATTR_CHANGE_LIST2 = [
-    "direction",
-    "fontFamily",
-    "fontSize",
-    "fontStyle",
-    "fontVariant",
-    "padding",
-    "align",
-    "verticalAlign",
-    "lineHeight",
-    "text",
-    "width",
-    "height",
-    "wrap",
-    "ellipsis",
-    "letterSpacing"
-  ];
-  var attrChangeListLen2 = ATTR_CHANGE_LIST2.length;
-  var _shadowOpacityBuggy = null;
-  function hasShadowOpacityBug() {
-    if (_shadowOpacityBuggy !== null) {
-      return _shadowOpacityBuggy;
-    }
-    _shadowOpacityBuggy = false;
-    try {
-      const c = document.createElement("canvas");
-      c.width = 10;
-      c.height = 10;
-      const ctx = c.getContext(CONTEXT_2D);
-      if (ctx) {
-        ctx.globalAlpha = 0;
-        ctx.shadowColor = "black";
-        ctx.shadowBlur = 5;
-        ctx.shadowOffsetX = 5;
-        ctx.shadowOffsetY = 5;
-        ctx.fillStyle = "black";
-        ctx.font = "10px Arial";
-        ctx.fillText("X", 0, 10);
-        const data = ctx.getImageData(0, 0, 10, 10).data;
-        for (let i = 3; i < data.length; i += 4) {
-          if (data[i] > 0) {
-            _shadowOpacityBuggy = true;
-            break;
-          }
-        }
-      }
-    } catch (e) {
-    }
-    return _shadowOpacityBuggy;
-  }
-  function normalizeFontFamily(fontFamily) {
-    return fontFamily.split(",").map((family) => {
-      family = family.trim();
-      const hasSpace = family.indexOf(" ") >= 0;
-      const hasQuotes = family.indexOf('"') >= 0 || family.indexOf("'") >= 0;
-      if (hasSpace && !hasQuotes) {
-        family = `"${family}"`;
-      }
-      return family;
-    }).join(", ");
-  }
-  var dummyContext2;
-  function getDummyContext2() {
-    if (dummyContext2) {
-      return dummyContext2;
-    }
-    dummyContext2 = Util.createCanvasElement().getContext(CONTEXT_2D);
-    return dummyContext2;
-  }
-  function _fillFunc2(context) {
-    context.fillText(this._partialText, this._partialTextX, this._partialTextY);
-  }
-  function _strokeFunc2(context) {
-    context.setAttr("miterLimit", 2);
-    context.strokeText(this._partialText, this._partialTextX, this._partialTextY);
-  }
-  function checkDefaultFill(config) {
-    config = config || {};
-    if (!config.fillLinearGradientColorStops && !config.fillRadialGradientColorStops && !config.fillPatternImage) {
-      config.fill = config.fill || "black";
-    }
-    return config;
-  }
-  var Text = class extends Shape {
-    constructor(config) {
-      super(checkDefaultFill(config));
-      this._partialTextX = 0;
-      this._partialTextY = 0;
-      for (let n = 0; n < attrChangeListLen2; n++) {
-        this.on(ATTR_CHANGE_LIST2[n] + CHANGE_KONVA2, this._setTextData);
-      }
-      this._setTextData();
-    }
-    _sceneFunc(context) {
-      var _a, _b;
-      const textArr = this.textArr, textArrLen = textArr.length;
-      if (!this.text()) {
-        return;
-      }
-      let padding = this.padding(), fontSize = this.fontSize(), lineHeightPx = this.lineHeight() * fontSize, verticalAlign = this.verticalAlign(), direction = this.direction(), alignY = 0, align = this.align(), totalWidth = this.getWidth(), letterSpacing = this.letterSpacing(), charRenderFunc = this.charRenderFunc(), fill = this.fill(), textDecoration = this.textDecoration(), underlineOffset = this.underlineOffset(), shouldUnderline = textDecoration.indexOf("underline") !== -1, shouldLineThrough = textDecoration.indexOf("line-through") !== -1, n;
-      direction = direction === INHERIT ? context.direction : direction;
-      let translateY = lineHeightPx / 2;
-      let baseline2 = MIDDLE;
-      if (!Konva.legacyTextRendering) {
-        const metrics = this.measureSize("M");
-        baseline2 = "alphabetic";
-        const ascent = (_a = metrics.fontBoundingBoxAscent) !== null && _a !== void 0 ? _a : metrics.actualBoundingBoxAscent;
-        const descent = (_b = metrics.fontBoundingBoxDescent) !== null && _b !== void 0 ? _b : metrics.actualBoundingBoxDescent;
-        translateY = (ascent - descent) / 2 + lineHeightPx / 2;
-      }
-      if (direction === RTL) {
-        context.setAttr("direction", direction);
-      }
-      context.setAttr("font", this._getContextFont());
-      context.setAttr("textBaseline", baseline2);
-      context.setAttr("textAlign", LEFT2);
-      if (verticalAlign === MIDDLE) {
-        alignY = (this.getHeight() - textArrLen * lineHeightPx - padding * 2) / 2;
-      } else if (verticalAlign === BOTTOM) {
-        alignY = this.getHeight() - textArrLen * lineHeightPx - padding * 2;
-      }
-      context.translate(padding, alignY + padding);
-      for (n = 0; n < textArrLen; n++) {
-        let lineTranslateX = 0;
-        let lineTranslateY = 0;
-        const obj = textArr[n], text = obj.text, width = obj.width, lastLine = obj.lastInParagraph;
-        context.save();
-        if (align === RIGHT2) {
-          lineTranslateX += totalWidth - width - padding * 2;
-        } else if (align === CENTER) {
-          lineTranslateX += (totalWidth - width - padding * 2) / 2;
-        }
-        if (shouldUnderline) {
-          context.save();
-          context.beginPath();
-          const yOffset = underlineOffset !== null && underlineOffset !== void 0 ? underlineOffset : !Konva.legacyTextRendering ? Math.round(fontSize / 4) : Math.round(fontSize / 2);
-          const x = lineTranslateX;
-          const y = translateY + lineTranslateY + yOffset;
-          context.moveTo(x, y);
-          const lineWidth = align === JUSTIFY && !lastLine ? totalWidth - padding * 2 : width;
-          context.lineTo(x + Math.round(lineWidth), y);
-          context.lineWidth = fontSize / 15;
-          const gradient = this._getLinearGradient();
-          context.strokeStyle = gradient || fill;
-          context.stroke();
-          context.restore();
-        }
-        const lineThroughStartX = lineTranslateX;
-        if (direction !== RTL && (letterSpacing !== 0 || align === JUSTIFY || charRenderFunc)) {
-          const spacesNumber = text.split(" ").length - 1;
-          const array = stringToArray(text);
-          for (let li = 0; li < array.length; li++) {
-            const letter = array[li];
-            if (letter === " " && !lastLine && align === JUSTIFY) {
-              lineTranslateX += (totalWidth - padding * 2 - width) / spacesNumber;
-            }
-            this._partialTextX = lineTranslateX;
-            this._partialTextY = translateY + lineTranslateY;
-            this._partialText = letter;
-            if (charRenderFunc) {
-              context.save();
-              const previousLines = textArr.slice(0, n);
-              const previousGraphemes = previousLines.reduce((acc, line) => acc + stringToArray(line.text).length, 0);
-              const charIndex = li + previousGraphemes;
-              charRenderFunc({
-                char: letter,
-                index: charIndex,
-                x: lineTranslateX,
-                y: translateY + lineTranslateY,
-                lineIndex: n,
-                column: li,
-                isLastInLine: lastLine,
-                width: this.measureSize(letter).width,
-                context
-              });
-            }
-            context.fillStrokeShape(this);
-            if (charRenderFunc) {
-              context.restore();
-            }
-            lineTranslateX += this.measureSize(letter).width + letterSpacing;
-          }
-        } else {
-          if (letterSpacing !== 0) {
-            context.setAttr("letterSpacing", `${letterSpacing}px`);
-          }
-          this._partialTextX = lineTranslateX;
-          this._partialTextY = translateY + lineTranslateY;
-          this._partialText = text;
-          context.fillStrokeShape(this);
-        }
-        if (shouldLineThrough) {
-          context.save();
-          context.beginPath();
-          const yOffset = !Konva.legacyTextRendering ? -Math.round(fontSize / 4) : 0;
-          const x = lineThroughStartX;
-          context.moveTo(x, translateY + lineTranslateY + yOffset);
-          const lineWidth = align === JUSTIFY && !lastLine ? totalWidth - padding * 2 : width;
-          context.lineTo(x + Math.round(lineWidth), translateY + lineTranslateY + yOffset);
-          context.lineWidth = fontSize / 15;
-          const gradient = this._getLinearGradient();
-          context.strokeStyle = gradient || fill;
-          context.stroke();
-          context.restore();
-        }
-        context.restore();
-        if (textArrLen > 1) {
-          translateY += lineHeightPx;
-        }
-      }
-    }
-    _hitFunc(context) {
-      const width = this.getWidth(), height = this.getHeight();
-      context.beginPath();
-      context.rect(0, 0, width, height);
-      context.closePath();
-      context.fillStrokeShape(this);
-    }
-    setText(text) {
-      const str = Util._isString(text) ? text : text === null || text === void 0 ? "" : text + "";
-      this._setAttr(TEXT, str);
-      return this;
-    }
-    getWidth() {
-      const isAuto = this.attrs.width === AUTO || this.attrs.width === void 0;
-      return isAuto ? this.getTextWidth() + this.padding() * 2 : this.attrs.width;
-    }
-    getHeight() {
-      const isAuto = this.attrs.height === AUTO || this.attrs.height === void 0;
-      return isAuto ? this.fontSize() * this.textArr.length * this.lineHeight() + this.padding() * 2 : this.attrs.height;
-    }
-    getTextWidth() {
-      return this.textWidth;
-    }
-    getTextHeight() {
-      Util.warn("text.getTextHeight() method is deprecated. Use text.height() - for full height and text.fontSize() - for one line height.");
-      return this.textHeight;
-    }
-    measureSize(text) {
-      var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l;
-      let _context = getDummyContext2(), fontSize = this.fontSize(), metrics;
-      _context.save();
-      _context.font = this._getContextFont();
-      metrics = _context.measureText(text);
-      _context.restore();
-      const scaleFactor = fontSize / 100;
-      return {
-        actualBoundingBoxAscent: (_a = metrics.actualBoundingBoxAscent) !== null && _a !== void 0 ? _a : 71.58203125 * scaleFactor,
-        actualBoundingBoxDescent: (_b = metrics.actualBoundingBoxDescent) !== null && _b !== void 0 ? _b : 0,
-        actualBoundingBoxLeft: (_c = metrics.actualBoundingBoxLeft) !== null && _c !== void 0 ? _c : -7.421875 * scaleFactor,
-        actualBoundingBoxRight: (_d = metrics.actualBoundingBoxRight) !== null && _d !== void 0 ? _d : 75.732421875 * scaleFactor,
-        alphabeticBaseline: (_e = metrics.alphabeticBaseline) !== null && _e !== void 0 ? _e : 0,
-        emHeightAscent: (_f = metrics.emHeightAscent) !== null && _f !== void 0 ? _f : 100 * scaleFactor,
-        emHeightDescent: (_g = metrics.emHeightDescent) !== null && _g !== void 0 ? _g : -20 * scaleFactor,
-        fontBoundingBoxAscent: (_h = metrics.fontBoundingBoxAscent) !== null && _h !== void 0 ? _h : 91 * scaleFactor,
-        fontBoundingBoxDescent: (_j = metrics.fontBoundingBoxDescent) !== null && _j !== void 0 ? _j : 21 * scaleFactor,
-        hangingBaseline: (_k = metrics.hangingBaseline) !== null && _k !== void 0 ? _k : 72.80000305175781 * scaleFactor,
-        ideographicBaseline: (_l = metrics.ideographicBaseline) !== null && _l !== void 0 ? _l : -21 * scaleFactor,
-        width: metrics.width,
-        height: fontSize
-      };
-    }
-    _getContextFont() {
-      return this.fontStyle() + SPACE2 + this.fontVariant() + SPACE2 + (this.fontSize() + PX_SPACE) + normalizeFontFamily(this.fontFamily());
-    }
-    _addTextLine(line) {
-      const align = this.align();
-      if (align === JUSTIFY) {
-        line = line.trim();
-      }
-      const width = this._getTextWidth(line);
-      return this.textArr.push({
-        text: line,
-        width,
-        lastInParagraph: false
-      });
-    }
-    _getTextWidth(text) {
-      const letterSpacing = this.letterSpacing();
-      const length = text.length;
-      return getDummyContext2().measureText(text).width + letterSpacing * length;
-    }
-    _setTextData() {
-      let lines = this.text().split("\n"), fontSize = +this.fontSize(), textWidth = 0, lineHeightPx = this.lineHeight() * fontSize, width = this.attrs.width, height = this.attrs.height, fixedWidth = width !== AUTO && width !== void 0, fixedHeight = height !== AUTO && height !== void 0, padding = this.padding(), maxWidth = width - padding * 2, maxHeightPx = height - padding * 2, currentHeightPx = 0, wrap = this.wrap(), shouldWrap = wrap !== NONE2, wrapAtWord = wrap !== CHAR && shouldWrap, shouldAddEllipsis = this.ellipsis();
-      this.textArr = [];
-      getDummyContext2().font = this._getContextFont();
-      const additionalWidth = shouldAddEllipsis ? this._getTextWidth(ELLIPSIS) : 0;
-      for (let i = 0, max = lines.length; i < max; ++i) {
-        let line = lines[i];
-        let lineWidth = this._getTextWidth(line);
-        if (fixedWidth && lineWidth > maxWidth) {
-          while (line.length > 0) {
-            let low = 0, high = stringToArray(line).length, match = "", matchWidth = 0;
-            while (low < high) {
-              const mid = low + high >>> 1, lineArray = stringToArray(line), substr = lineArray.slice(0, mid + 1).join(""), substrWidth = this._getTextWidth(substr);
-              const shouldConsiderEllipsis = shouldAddEllipsis && fixedHeight && currentHeightPx + lineHeightPx > maxHeightPx;
-              const effectiveWidth = shouldConsiderEllipsis ? substrWidth + additionalWidth : substrWidth;
-              if (effectiveWidth <= maxWidth) {
-                low = mid + 1;
-                match = substr;
-                matchWidth = substrWidth;
-              } else {
-                high = mid;
-              }
-            }
-            if (match) {
-              if (wrapAtWord) {
-                const lineArray2 = stringToArray(line);
-                const matchArray = stringToArray(match);
-                const nextChar = lineArray2[matchArray.length];
-                const nextIsSpaceOrDash = nextChar === SPACE2 || nextChar === DASH;
-                let wrapIndex;
-                if (nextIsSpaceOrDash && matchWidth <= maxWidth) {
-                  wrapIndex = matchArray.length;
-                } else {
-                  const lastSpaceIndex = matchArray.lastIndexOf(SPACE2);
-                  const lastDashIndex = matchArray.lastIndexOf(DASH);
-                  wrapIndex = Math.max(lastSpaceIndex, lastDashIndex) + 1;
-                }
-                if (wrapIndex > 0) {
-                  low = wrapIndex;
-                  match = lineArray2.slice(0, low).join("");
-                  matchWidth = this._getTextWidth(match);
-                }
-              }
-              match = match.trimRight();
-              this._addTextLine(match);
-              textWidth = Math.max(textWidth, matchWidth);
-              currentHeightPx += lineHeightPx;
-              const shouldHandleEllipsis = this._shouldHandleEllipsis(currentHeightPx);
-              if (shouldHandleEllipsis) {
-                this._tryToAddEllipsisToLastLine();
-                break;
-              }
-              const lineArray = stringToArray(line);
-              line = lineArray.slice(low).join("").trimLeft();
-              if (line.length > 0) {
-                lineWidth = this._getTextWidth(line);
-                if (lineWidth <= maxWidth) {
-                  this._addTextLine(line);
-                  currentHeightPx += lineHeightPx;
-                  textWidth = Math.max(textWidth, lineWidth);
-                  break;
-                }
-              }
-            } else {
-              break;
-            }
-          }
-        } else {
-          this._addTextLine(line);
-          currentHeightPx += lineHeightPx;
-          textWidth = Math.max(textWidth, lineWidth);
-          if (this._shouldHandleEllipsis(currentHeightPx) && i < max - 1) {
-            this._tryToAddEllipsisToLastLine();
-          }
-        }
-        if (this.textArr[this.textArr.length - 1]) {
-          this.textArr[this.textArr.length - 1].lastInParagraph = true;
-        }
-        if (fixedHeight && currentHeightPx + lineHeightPx > maxHeightPx) {
-          break;
-        }
-      }
-      this.textHeight = fontSize;
-      this.textWidth = textWidth;
-    }
-    _shouldHandleEllipsis(currentHeightPx) {
-      const fontSize = +this.fontSize(), lineHeightPx = this.lineHeight() * fontSize, height = this.attrs.height, fixedHeight = height !== AUTO && height !== void 0, padding = this.padding(), maxHeightPx = height - padding * 2, wrap = this.wrap(), shouldWrap = wrap !== NONE2;
-      return !shouldWrap || fixedHeight && currentHeightPx + lineHeightPx > maxHeightPx;
-    }
-    _tryToAddEllipsisToLastLine() {
-      const width = this.attrs.width, fixedWidth = width !== AUTO && width !== void 0, padding = this.padding(), maxWidth = width - padding * 2, shouldAddEllipsis = this.ellipsis();
-      const lastLine = this.textArr[this.textArr.length - 1];
-      if (!lastLine || !shouldAddEllipsis) {
-        return;
-      }
-      if (fixedWidth) {
-        const haveSpace = this._getTextWidth(lastLine.text + ELLIPSIS) < maxWidth;
-        if (!haveSpace) {
-          lastLine.text = lastLine.text.slice(0, lastLine.text.length - 3);
-        }
-      }
-      this.textArr.splice(this.textArr.length - 1, 1);
-      this._addTextLine(lastLine.text + ELLIPSIS);
-    }
-    getStrokeScaleEnabled() {
-      return true;
-    }
-    _useBufferCanvas() {
-      const hasLine = this.textDecoration().indexOf("underline") !== -1 || this.textDecoration().indexOf("line-through") !== -1;
-      const hasShadow = this.hasShadow();
-      if (hasLine && hasShadow) {
-        return true;
-      }
-      if (hasShadow && this.getAbsoluteOpacity() !== 1 && hasShadowOpacityBug()) {
-        return true;
-      }
-      return super._useBufferCanvas();
-    }
-  };
-  Text.prototype._fillFunc = _fillFunc2;
-  Text.prototype._strokeFunc = _strokeFunc2;
-  Text.prototype.className = TEXT_UPPER;
-  Text.prototype._attrsAffectingSize = [
-    "text",
-    "fontSize",
-    "padding",
-    "wrap",
-    "lineHeight",
-    "letterSpacing"
-  ];
-  _registerNode(Text);
-  Factory.overWriteSetter(Text, "width", getNumberOrAutoValidator());
-  Factory.overWriteSetter(Text, "height", getNumberOrAutoValidator());
-  Factory.addGetterSetter(Text, "direction", INHERIT);
-  Factory.addGetterSetter(Text, "fontFamily", "Arial");
-  Factory.addGetterSetter(Text, "fontSize", 12, getNumberValidator());
-  Factory.addGetterSetter(Text, "fontStyle", NORMAL);
-  Factory.addGetterSetter(Text, "fontVariant", NORMAL);
-  Factory.addGetterSetter(Text, "padding", 0, getNumberValidator());
-  Factory.addGetterSetter(Text, "align", LEFT2);
-  Factory.addGetterSetter(Text, "verticalAlign", TOP);
-  Factory.addGetterSetter(Text, "lineHeight", 1, getNumberValidator());
-  Factory.addGetterSetter(Text, "wrap", WORD);
-  Factory.addGetterSetter(Text, "ellipsis", false, getBooleanValidator());
-  Factory.addGetterSetter(Text, "letterSpacing", 0, getNumberValidator());
-  Factory.addGetterSetter(Text, "text", "", getStringValidator());
-  Factory.addGetterSetter(Text, "textDecoration", "");
-  Factory.addGetterSetter(Text, "underlineOffset", void 0, getNumberValidator());
-  Factory.addGetterSetter(Text, "charRenderFunc", void 0);
-
-  // node_modules/konva/lib/shapes/TextPath.js
-  var EMPTY_STRING2 = "";
-  var NORMAL2 = "normal";
-  function _fillFunc3(context) {
-    context.fillText(this.partialText, 0, 0);
-  }
-  function _strokeFunc3(context) {
-    context.strokeText(this.partialText, 0, 0);
-  }
-  var TextPath = class extends Shape {
-    constructor(config) {
-      super(config);
-      this.dummyCanvas = Util.createCanvasElement();
-      this.dataArray = [];
-      this._readDataAttribute();
-      this.on("dataChange.konva", function() {
-        this._readDataAttribute();
-        this._setTextData();
-      });
-      this.on("textChange.konva alignChange.konva letterSpacingChange.konva kerningFuncChange.konva fontSizeChange.konva fontFamilyChange.konva directionChange.konva", this._setTextData);
-      this._setTextData();
-    }
-    _getTextPathLength() {
-      return Path.getPathLength(this.dataArray);
-    }
-    _getPointAtLength(length) {
-      if (!this.attrs.data) {
-        return null;
-      }
-      const totalLength = this.pathLength;
-      if (length > totalLength) {
-        return null;
-      }
-      return Path.getPointAtLengthOfDataArray(length, this.dataArray);
-    }
-    _readDataAttribute() {
-      this.dataArray = Path.parsePathData(this.attrs.data);
-      this.pathLength = this._getTextPathLength();
-    }
-    _sceneFunc(context) {
-      context.setAttr("font", this._getContextFont());
-      context.setAttr("textBaseline", this.textBaseline());
-      context.setAttr("textAlign", "left");
-      context.save();
-      const textDecoration = this.textDecoration();
-      const fill = this.fill();
-      const fontSize = this.fontSize();
-      const glyphInfo = this.glyphInfo;
-      const hasUnderline = textDecoration.indexOf("underline") !== -1;
-      const hasLineThrough = textDecoration.indexOf("line-through") !== -1;
-      if (hasUnderline) {
-        context.beginPath();
-      }
-      for (let i = 0; i < glyphInfo.length; i++) {
-        context.save();
-        const p0 = glyphInfo[i].p0;
-        context.translate(p0.x, p0.y);
-        context.rotate(glyphInfo[i].rotation);
-        this.partialText = glyphInfo[i].text;
-        context.fillStrokeShape(this);
-        if (hasUnderline) {
-          if (i === 0) {
-            context.moveTo(0, fontSize / 2 + 1);
-          }
-          context.lineTo(glyphInfo[i].width, fontSize / 2 + 1);
-        }
-        context.restore();
-      }
-      if (hasUnderline) {
-        context.strokeStyle = fill;
-        context.lineWidth = fontSize / 20;
-        context.stroke();
-      }
-      if (hasLineThrough) {
-        context.beginPath();
-        for (let i = 0; i < glyphInfo.length; i++) {
-          context.save();
-          const p0 = glyphInfo[i].p0;
-          context.translate(p0.x, p0.y);
-          context.rotate(glyphInfo[i].rotation);
-          if (i === 0) {
-            context.moveTo(0, 0);
-          }
-          context.lineTo(glyphInfo[i].width, 0);
-          context.restore();
-        }
-        context.strokeStyle = fill;
-        context.lineWidth = fontSize / 20;
-        context.stroke();
-      }
-      context.restore();
-    }
-    _hitFunc(context) {
-      context.beginPath();
-      const glyphInfo = this.glyphInfo;
-      if (glyphInfo.length >= 1) {
-        const p0 = glyphInfo[0].p0;
-        context.moveTo(p0.x, p0.y);
-      }
-      for (let i = 0; i < glyphInfo.length; i++) {
-        const p1 = glyphInfo[i].p1;
-        context.lineTo(p1.x, p1.y);
-      }
-      context.setAttr("lineWidth", this.fontSize());
-      context.setAttr("strokeStyle", this.colorKey);
-      context.stroke();
-    }
-    getTextWidth() {
-      return this.textWidth;
-    }
-    getTextHeight() {
-      Util.warn("text.getTextHeight() method is deprecated. Use text.height() - for full height and text.fontSize() - for one line height.");
-      return this.textHeight;
-    }
-    setText(text) {
-      return Text.prototype.setText.call(this, text);
-    }
-    _getContextFont() {
-      return Text.prototype._getContextFont.call(this);
-    }
-    _getTextSize(text) {
-      const dummyCanvas = this.dummyCanvas;
-      const _context = dummyCanvas.getContext("2d");
-      _context.save();
-      _context.font = this._getContextFont();
-      const metrics = _context.measureText(text);
-      _context.restore();
-      return {
-        width: metrics.width,
-        height: parseInt(`${this.fontSize()}`, 10)
-      };
-    }
-    _setTextData() {
-      const charArr = stringToArray(this.text());
-      if (this.direction() === "rtl") {
-        charArr.reverse();
-      }
-      const chars = [];
-      let width = 0;
-      for (let i = 0; i < charArr.length; i++) {
-        chars.push({
-          char: charArr[i],
-          width: this._getTextSize(charArr[i]).width
-        });
-        width += chars[i].width;
-      }
-      const { width: fullTextWidth, height } = this._getTextSize(this.attrs.text);
-      this.textWidth = width;
-      this.textHeight = height;
-      this.glyphInfo = [];
-      if (!this.attrs.data) {
-        return null;
-      }
-      const letterSpacing = this.letterSpacing();
-      const align = this.align();
-      const kerningFunc = this.kerningFunc();
-      const kerningAdjustment = Math.max(0, width - fullTextWidth);
-      const textWidth = Math.max(this.textWidth + ((this.attrs.text || "").length - 1) * letterSpacing, 0);
-      let offset = 0;
-      if (align === "center") {
-        offset = Math.max(0, this.pathLength / 2 - textWidth / 2);
-      }
-      if (align === "right") {
-        offset = Math.max(0, this.pathLength - textWidth);
-      }
-      let offsetToGlyph = offset;
-      for (let i = 0; i < chars.length; i++) {
-        const charStartPoint = this._getPointAtLength(offsetToGlyph);
-        if (!charStartPoint)
-          return;
-        const char = chars[i].char;
-        let glyphWidth = chars[i].width + letterSpacing;
-        if (char === " " && align === "justify") {
-          const numberOfSpaces = this.text().split(" ").length - 1;
-          glyphWidth += (this.pathLength - textWidth) / numberOfSpaces;
-        }
-        const charEndLength = offsetToGlyph + glyphWidth;
-        const charEndPoint = this._getPointAtLength(charEndLength > this.pathLength && charEndLength - this.pathLength <= kerningAdjustment ? this.pathLength : charEndLength);
-        if (!charEndPoint) {
-          return;
-        }
-        const width2 = Path.getLineLength(charStartPoint.x, charStartPoint.y, charEndPoint.x, charEndPoint.y);
-        let kern = 0;
-        if (kerningFunc) {
-          try {
-            kern = kerningFunc(chars[i - 1].char, char) * this.fontSize();
-          } catch (e) {
-            kern = 0;
-          }
-        }
-        charStartPoint.x += kern;
-        charEndPoint.x += kern;
-        this.textWidth += kern;
-        const midpoint = Path.getPointOnLine(kern + width2 / 2, charStartPoint.x, charStartPoint.y, charEndPoint.x, charEndPoint.y);
-        const rotation = Math.atan2(charEndPoint.y - charStartPoint.y, charEndPoint.x - charStartPoint.x);
-        this.glyphInfo.push({
-          transposeX: midpoint.x,
-          transposeY: midpoint.y,
-          text: charArr[i],
-          rotation,
-          p0: charStartPoint,
-          p1: charEndPoint,
-          width: width2
-        });
-        offsetToGlyph += glyphWidth;
-      }
-    }
-    getSelfRect() {
-      if (!this.glyphInfo.length) {
-        return {
-          x: 0,
-          y: 0,
-          width: 0,
-          height: 0
-        };
-      }
-      const points = [];
-      this.glyphInfo.forEach(function(info) {
-        points.push(info.p0.x);
-        points.push(info.p0.y);
-        points.push(info.p1.x);
-        points.push(info.p1.y);
-      });
-      let minX = points[0] || 0;
-      let maxX = points[0] || 0;
-      let minY = points[1] || 0;
-      let maxY = points[1] || 0;
-      let x, y;
-      for (let i = 0; i < points.length / 2; i++) {
-        x = points[i * 2];
-        y = points[i * 2 + 1];
-        minX = Math.min(minX, x);
-        maxX = Math.max(maxX, x);
-        minY = Math.min(minY, y);
-        maxY = Math.max(maxY, y);
-      }
-      const fontSize = this.fontSize();
-      return {
-        x: minX - fontSize / 2,
-        y: minY - fontSize / 2,
-        width: maxX - minX + fontSize,
-        height: maxY - minY + fontSize
-      };
-    }
-    destroy() {
-      Util.releaseCanvas(this.dummyCanvas);
-      return super.destroy();
-    }
-  };
-  TextPath.prototype._fillFunc = _fillFunc3;
-  TextPath.prototype._strokeFunc = _strokeFunc3;
-  TextPath.prototype._fillFuncHit = _fillFunc3;
-  TextPath.prototype._strokeFuncHit = _strokeFunc3;
-  TextPath.prototype.className = "TextPath";
-  TextPath.prototype._attrsAffectingSize = ["text", "fontSize", "data"];
-  _registerNode(TextPath);
-  Factory.addGetterSetter(TextPath, "data");
-  Factory.addGetterSetter(TextPath, "fontFamily", "Arial");
-  Factory.addGetterSetter(TextPath, "fontSize", 12, getNumberValidator());
-  Factory.addGetterSetter(TextPath, "fontStyle", NORMAL2);
-  Factory.addGetterSetter(TextPath, "align", "left");
-  Factory.addGetterSetter(TextPath, "letterSpacing", 0, getNumberValidator());
-  Factory.addGetterSetter(TextPath, "textBaseline", "middle");
-  Factory.addGetterSetter(TextPath, "fontVariant", NORMAL2);
-  Factory.addGetterSetter(TextPath, "text", EMPTY_STRING2);
-  Factory.addGetterSetter(TextPath, "textDecoration", "");
-  Factory.addGetterSetter(TextPath, "kerningFunc", void 0);
-  Factory.addGetterSetter(TextPath, "direction", "inherit");
-
-  // node_modules/konva/lib/shapes/Transformer.js
-  var EVENTS_NAME = "tr-konva";
-  var ATTR_CHANGE_LIST3 = [
-    "resizeEnabledChange",
-    "rotateAnchorOffsetChange",
-    "rotateAnchorAngleChange",
-    "rotateEnabledChange",
-    "enabledAnchorsChange",
-    "anchorSizeChange",
-    "borderEnabledChange",
-    "borderStrokeChange",
-    "borderStrokeWidthChange",
-    "borderDashChange",
-    "anchorStrokeChange",
-    "anchorStrokeWidthChange",
-    "anchorFillChange",
-    "anchorCornerRadiusChange",
-    "ignoreStrokeChange",
-    "anchorStyleFuncChange"
-  ].map((e) => e + `.${EVENTS_NAME}`).join(" ");
-  var NODES_RECT = "nodesRect";
-  var TRANSFORM_CHANGE_STR2 = [
-    "widthChange",
-    "heightChange",
-    "scaleXChange",
-    "scaleYChange",
-    "skewXChange",
-    "skewYChange",
-    "rotationChange",
-    "offsetXChange",
-    "offsetYChange",
-    "transformsEnabledChange",
-    "strokeWidthChange",
-    "draggableChange"
-  ];
-  var ANGLES = {
-    "top-left": -45,
-    "top-center": 0,
-    "top-right": 45,
-    "middle-right": -90,
-    "middle-left": 90,
-    "bottom-left": -135,
-    "bottom-center": 180,
-    "bottom-right": 135
-  };
-  var TOUCH_DEVICE = "ontouchstart" in Konva._global;
-  function getCursor(anchorName, rad, rotateCursor) {
-    if (anchorName === "rotater") {
-      return rotateCursor;
-    }
-    rad += Util.degToRad(ANGLES[anchorName] || 0);
-    const angle = (Util.radToDeg(rad) % 360 + 360) % 360;
-    if (Util._inRange(angle, 315 + 22.5, 360) || Util._inRange(angle, 0, 22.5)) {
-      return "ns-resize";
-    } else if (Util._inRange(angle, 45 - 22.5, 45 + 22.5)) {
-      return "nesw-resize";
-    } else if (Util._inRange(angle, 90 - 22.5, 90 + 22.5)) {
-      return "ew-resize";
-    } else if (Util._inRange(angle, 135 - 22.5, 135 + 22.5)) {
-      return "nwse-resize";
-    } else if (Util._inRange(angle, 180 - 22.5, 180 + 22.5)) {
-      return "ns-resize";
-    } else if (Util._inRange(angle, 225 - 22.5, 225 + 22.5)) {
-      return "nesw-resize";
-    } else if (Util._inRange(angle, 270 - 22.5, 270 + 22.5)) {
-      return "ew-resize";
-    } else if (Util._inRange(angle, 315 - 22.5, 315 + 22.5)) {
-      return "nwse-resize";
-    } else {
-      Util.error("Transformer has unknown angle for cursor detection: " + angle);
-      return "pointer";
-    }
-  }
-  var ANCHORS_NAMES = [
-    "top-left",
-    "top-center",
-    "top-right",
-    "middle-right",
-    "middle-left",
-    "bottom-left",
-    "bottom-center",
-    "bottom-right"
-  ];
-  var MAX_SAFE_INTEGER = 1e8;
-  function getCenter(shape) {
-    return {
-      x: shape.x + shape.width / 2 * Math.cos(shape.rotation) + shape.height / 2 * Math.sin(-shape.rotation),
-      y: shape.y + shape.height / 2 * Math.cos(shape.rotation) + shape.width / 2 * Math.sin(shape.rotation)
-    };
-  }
-  function rotateAroundPoint(shape, angleRad, point) {
-    const x = point.x + (shape.x - point.x) * Math.cos(angleRad) - (shape.y - point.y) * Math.sin(angleRad);
-    const y = point.y + (shape.x - point.x) * Math.sin(angleRad) + (shape.y - point.y) * Math.cos(angleRad);
-    return {
-      ...shape,
-      rotation: shape.rotation + angleRad,
-      x,
-      y
-    };
-  }
-  function rotateAroundCenter(shape, deltaRad) {
-    const center = getCenter(shape);
-    return rotateAroundPoint(shape, deltaRad, center);
-  }
-  function getSnap(snaps, newRotationRad, tol) {
-    let snapped = newRotationRad;
-    for (let i = 0; i < snaps.length; i++) {
-      const angle = Konva.getAngle(snaps[i]);
-      const absDiff = Math.abs(angle - newRotationRad) % (Math.PI * 2);
-      const dif = Math.min(absDiff, Math.PI * 2 - absDiff);
-      if (dif < tol) {
-        snapped = angle;
-      }
-    }
-    return snapped;
-  }
-  var activeTransformersCount = 0;
-  var Transformer = class extends Group {
-    constructor(config) {
-      super(config);
-      this._movingAnchorName = null;
-      this._transforming = false;
-      this._elementsCreated = false;
-      this._createElements();
-      this._handleMouseMove = this._handleMouseMove.bind(this);
-      this._handleMouseUp = this._handleMouseUp.bind(this);
-      this.update = this.update.bind(this);
-      this.on(ATTR_CHANGE_LIST3, this.update);
-      if (this.getNode()) {
-        this.update();
-      }
-    }
-    attachTo(node) {
-      this.setNode(node);
-      return this;
-    }
-    setNode(node) {
-      Util.warn("tr.setNode(shape), tr.node(shape) and tr.attachTo(shape) methods are deprecated. Please use tr.nodes(nodesArray) instead.");
-      return this.setNodes([node]);
-    }
-    getNode() {
-      return this._nodes && this._nodes[0];
-    }
-    _getEventNamespace() {
-      return EVENTS_NAME + this._id;
-    }
-    setNodes(nodes = []) {
-      if (this._nodes && this._nodes.length) {
-        this.detach();
-      }
-      const filteredNodes = nodes.filter((node) => {
-        if (node.isAncestorOf(this)) {
-          Util.error("Konva.Transformer cannot be an a child of the node you are trying to attach");
-          return false;
-        }
-        return true;
-      });
-      this._nodes = nodes = filteredNodes;
-      if (nodes.length === 1 && this.useSingleNodeRotation()) {
-        this.rotation(nodes[0].getAbsoluteRotation());
-      } else {
-        this.rotation(0);
-      }
-      this._nodes.forEach((node) => {
-        const onChange = () => {
-          if (this.nodes().length === 1 && this.useSingleNodeRotation()) {
-            this.rotation(this.nodes()[0].getAbsoluteRotation());
-          }
-          this._resetTransformCache();
-          if (!this._transforming && !this.isDragging()) {
-            this.update();
-          }
-        };
-        if (node._attrsAffectingSize.length) {
-          const additionalEvents = node._attrsAffectingSize.map((prop) => prop + "Change." + this._getEventNamespace()).join(" ");
-          node.on(additionalEvents, onChange);
-        }
-        node.on(TRANSFORM_CHANGE_STR2.map((e) => e + `.${this._getEventNamespace()}`).join(" "), onChange);
-        node.on(`absoluteTransformChange.${this._getEventNamespace()}`, onChange);
-        this._proxyDrag(node);
-      });
-      this._resetTransformCache();
-      const elementsCreated = !!this.findOne(".top-left");
-      if (elementsCreated) {
-        this.update();
-      }
-      return this;
-    }
-    _proxyDrag(node) {
-      let lastPos;
-      node.on(`dragstart.${this._getEventNamespace()}`, (e) => {
-        lastPos = node.getAbsolutePosition();
-        if (!this.isDragging() && node !== this.findOne(".back")) {
-          this.startDrag(e, false);
-        }
-      });
-      node.on(`dragmove.${this._getEventNamespace()}`, (e) => {
-        if (!lastPos) {
-          return;
-        }
-        const abs = node.getAbsolutePosition();
-        const dx = abs.x - lastPos.x;
-        const dy = abs.y - lastPos.y;
-        this.nodes().forEach((otherNode) => {
-          if (otherNode === node) {
-            return;
-          }
-          if (otherNode.isDragging()) {
-            return;
-          }
-          const otherAbs = otherNode.getAbsolutePosition();
-          otherNode.setAbsolutePosition({
-            x: otherAbs.x + dx,
-            y: otherAbs.y + dy
-          });
-          otherNode.startDrag(e);
-        });
-        lastPos = null;
-      });
-    }
-    getNodes() {
-      return this._nodes || [];
-    }
-    getActiveAnchor() {
-      return this._movingAnchorName;
-    }
-    detach() {
-      if (this._nodes) {
-        this._nodes.forEach((node) => {
-          node.off("." + this._getEventNamespace());
-        });
-      }
-      this._nodes = [];
-      this._resetTransformCache();
-    }
-    _resetTransformCache() {
-      this._clearCache(NODES_RECT);
-      this._clearCache("transform");
-      this._clearSelfAndDescendantCache("absoluteTransform");
-    }
-    _getNodeRect() {
-      return this._getCache(NODES_RECT, this.__getNodeRect);
-    }
-    __getNodeShape(node, rot = this.rotation(), relative) {
-      const rect = node.getClientRect({
-        skipTransform: true,
-        skipShadow: true,
-        skipStroke: this.ignoreStroke()
-      });
-      const absScale = node.getAbsoluteScale(relative);
-      const absPos = node.getAbsolutePosition(relative);
-      const dx = rect.x * absScale.x - node.offsetX() * absScale.x;
-      const dy = rect.y * absScale.y - node.offsetY() * absScale.y;
-      const rotation = (Konva.getAngle(node.getAbsoluteRotation()) + Math.PI * 2) % (Math.PI * 2);
-      const box = {
-        x: absPos.x + dx * Math.cos(rotation) + dy * Math.sin(-rotation),
-        y: absPos.y + dy * Math.cos(rotation) + dx * Math.sin(rotation),
-        width: rect.width * absScale.x,
-        height: rect.height * absScale.y,
-        rotation
-      };
-      return rotateAroundPoint(box, -Konva.getAngle(rot), {
-        x: 0,
-        y: 0
-      });
-    }
-    __getNodeRect() {
-      const node = this.getNode();
-      if (!node) {
-        return {
-          x: -MAX_SAFE_INTEGER,
-          y: -MAX_SAFE_INTEGER,
-          width: 0,
-          height: 0,
-          rotation: 0
-        };
-      }
-      const totalPoints = [];
-      this.nodes().map((node2) => {
-        const box = node2.getClientRect({
-          skipTransform: true,
-          skipShadow: true,
-          skipStroke: this.ignoreStroke()
-        });
-        const points = [
-          { x: box.x, y: box.y },
-          { x: box.x + box.width, y: box.y },
-          { x: box.x + box.width, y: box.y + box.height },
-          { x: box.x, y: box.y + box.height }
-        ];
-        const trans = node2.getAbsoluteTransform();
-        points.forEach(function(point) {
-          const transformed = trans.point(point);
-          totalPoints.push(transformed);
-        });
-      });
-      const tr = new Transform();
-      tr.rotate(-Konva.getAngle(this.rotation()));
-      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-      totalPoints.forEach(function(point) {
-        const transformed = tr.point(point);
-        if (minX === void 0) {
-          minX = maxX = transformed.x;
-          minY = maxY = transformed.y;
-        }
-        minX = Math.min(minX, transformed.x);
-        minY = Math.min(minY, transformed.y);
-        maxX = Math.max(maxX, transformed.x);
-        maxY = Math.max(maxY, transformed.y);
-      });
-      tr.invert();
-      const p = tr.point({ x: minX, y: minY });
-      return {
-        x: p.x,
-        y: p.y,
-        width: maxX - minX,
-        height: maxY - minY,
-        rotation: Konva.getAngle(this.rotation())
-      };
-    }
-    getX() {
-      return this._getNodeRect().x;
-    }
-    getY() {
-      return this._getNodeRect().y;
-    }
-    getWidth() {
-      return this._getNodeRect().width;
-    }
-    getHeight() {
-      return this._getNodeRect().height;
-    }
-    _createElements() {
-      this._createBack();
-      ANCHORS_NAMES.forEach((name) => {
-        this._createAnchor(name);
-      });
-      this._createAnchor("rotater");
-      this._elementsCreated = true;
-    }
-    _createAnchor(name) {
-      const anchor = new Rect({
-        stroke: "rgb(0, 161, 255)",
-        fill: "white",
-        strokeWidth: 1,
-        name: name + " _anchor",
-        dragDistance: 0,
-        draggable: true,
-        hitStrokeWidth: TOUCH_DEVICE ? 10 : "auto"
-      });
-      const self2 = this;
-      anchor.on("mousedown touchstart", function(e) {
-        self2._handleMouseDown(e);
-      });
-      anchor.on("dragstart", (e) => {
-        anchor.stopDrag();
-        e.cancelBubble = true;
-      });
-      anchor.on("dragend", (e) => {
-        e.cancelBubble = true;
-      });
-      anchor.on("mouseenter", () => {
-        const rad = Konva.getAngle(this.rotation());
-        const rotateCursor = this.rotateAnchorCursor();
-        const cursor = getCursor(name, rad, rotateCursor);
-        anchor.getStage().content && (anchor.getStage().content.style.cursor = cursor);
-        this._cursorChange = true;
-      });
-      anchor.on("mouseout", () => {
-        anchor.getStage().content && (anchor.getStage().content.style.cursor = "");
-        this._cursorChange = false;
-      });
-      this.add(anchor);
-    }
-    _createBack() {
-      const back = new Shape({
-        name: "back",
-        width: 0,
-        height: 0,
-        sceneFunc(ctx, shape) {
-          const tr = shape.getParent();
-          const padding = tr.padding();
-          const width = shape.width();
-          const height = shape.height();
-          ctx.beginPath();
-          ctx.rect(-padding, -padding, width + padding * 2, height + padding * 2);
-          if (tr.rotateEnabled() && tr.rotateLineVisible()) {
-            const rotateAnchorAngle = tr.rotateAnchorAngle();
-            const rotateAnchorOffset = tr.rotateAnchorOffset();
-            const rad = Util.degToRad(rotateAnchorAngle);
-            const dirX = Math.sin(rad);
-            const dirY = -Math.cos(rad);
-            const cx = width / 2;
-            const cy = height / 2;
-            let t = Infinity;
-            if (dirY < 0) {
-              t = Math.min(t, -cy / dirY);
-            } else if (dirY > 0) {
-              t = Math.min(t, (height - cy) / dirY);
-            }
-            if (dirX < 0) {
-              t = Math.min(t, -cx / dirX);
-            } else if (dirX > 0) {
-              t = Math.min(t, (width - cx) / dirX);
-            }
-            const edgeX = cx + dirX * t;
-            const edgeY = cy + dirY * t;
-            const sign = Util._sign(height);
-            const endX = edgeX + dirX * rotateAnchorOffset * sign;
-            const endY = edgeY + dirY * rotateAnchorOffset * sign;
-            ctx.moveTo(edgeX, edgeY);
-            ctx.lineTo(endX, endY);
-          }
-          ctx.fillStrokeShape(shape);
-        },
-        hitFunc: (ctx, shape) => {
-          if (!this.shouldOverdrawWholeArea()) {
-            return;
-          }
-          const padding = this.padding();
-          ctx.beginPath();
-          ctx.rect(-padding, -padding, shape.width() + padding * 2, shape.height() + padding * 2);
-          ctx.fillStrokeShape(shape);
-        }
-      });
-      this.add(back);
-      this._proxyDrag(back);
-      back.on("dragstart", (e) => {
-        e.cancelBubble = true;
-      });
-      back.on("dragmove", (e) => {
-        e.cancelBubble = true;
-      });
-      back.on("dragend", (e) => {
-        e.cancelBubble = true;
-      });
-      this.on("dragmove", (e) => {
-        this.update();
-      });
-    }
-    _handleMouseDown(e) {
-      if (this._transforming) {
-        return;
-      }
-      this._movingAnchorName = e.target.name().split(" ")[0];
-      const attrs = this._getNodeRect();
-      const width = attrs.width;
-      const height = attrs.height;
-      const hypotenuse = Math.sqrt(Math.pow(width, 2) + Math.pow(height, 2));
-      this.sin = Math.abs(height / hypotenuse);
-      this.cos = Math.abs(width / hypotenuse);
-      if (typeof window !== "undefined") {
-        window.addEventListener("mousemove", this._handleMouseMove);
-        window.addEventListener("touchmove", this._handleMouseMove);
-        window.addEventListener("mouseup", this._handleMouseUp, true);
-        window.addEventListener("touchend", this._handleMouseUp, true);
-      }
-      this._transforming = true;
-      const ap = e.target.getAbsolutePosition();
-      const pos = e.target.getStage().getPointerPosition();
-      this._anchorDragOffset = {
-        x: pos.x - ap.x,
-        y: pos.y - ap.y
-      };
-      activeTransformersCount++;
-      this._fire("transformstart", { evt: e.evt, target: this.getNode() });
-      this._nodes.forEach((target) => {
-        target._fire("transformstart", { evt: e.evt, target });
-      });
-    }
-    _handleMouseMove(e) {
-      let x, y, newHypotenuse;
-      const anchorNode = this.findOne("." + this._movingAnchorName);
-      const stage = anchorNode.getStage();
-      stage.setPointersPositions(e);
-      const pp = stage.getPointerPosition();
-      let newNodePos = {
-        x: pp.x - this._anchorDragOffset.x,
-        y: pp.y - this._anchorDragOffset.y
-      };
-      const oldAbs = anchorNode.getAbsolutePosition();
-      if (this.anchorDragBoundFunc()) {
-        newNodePos = this.anchorDragBoundFunc()(oldAbs, newNodePos, e);
-      }
-      anchorNode.setAbsolutePosition(newNodePos);
-      const newAbs = anchorNode.getAbsolutePosition();
-      if (oldAbs.x === newAbs.x && oldAbs.y === newAbs.y) {
-        return;
-      }
-      if (this._movingAnchorName === "rotater") {
-        const attrs = this._getNodeRect();
-        x = anchorNode.x() - attrs.width / 2;
-        y = -anchorNode.y() + attrs.height / 2;
-        const rotateAnchorAngleRad = Konva.getAngle(this.rotateAnchorAngle());
-        let delta = Math.atan2(-y, x) + Math.PI / 2 - rotateAnchorAngleRad;
-        if (attrs.height < 0) {
-          delta -= Math.PI;
-        }
-        const oldRotation = Konva.getAngle(this.rotation());
-        const newRotation = oldRotation + delta;
-        const tol = Konva.getAngle(this.rotationSnapTolerance());
-        const snappedRot = getSnap(this.rotationSnaps(), newRotation, tol);
-        const diff = snappedRot - attrs.rotation;
-        const shape = rotateAroundCenter(attrs, diff);
-        this._fitNodesInto(shape, e);
-        return;
-      }
-      const shiftBehavior = this.shiftBehavior();
-      let keepProportion;
-      if (shiftBehavior === "inverted") {
-        keepProportion = this.keepRatio() && !e.shiftKey;
-      } else if (shiftBehavior === "none") {
-        keepProportion = this.keepRatio();
-      } else {
-        keepProportion = this.keepRatio() || e.shiftKey;
-      }
-      let centeredScaling = this.centeredScaling() || e.altKey;
-      if (this._movingAnchorName === "top-left") {
-        if (keepProportion) {
-          const comparePoint = centeredScaling ? {
-            x: this.width() / 2,
-            y: this.height() / 2
-          } : {
-            x: this.findOne(".bottom-right").x(),
-            y: this.findOne(".bottom-right").y()
-          };
-          newHypotenuse = Math.sqrt(Math.pow(comparePoint.x - anchorNode.x(), 2) + Math.pow(comparePoint.y - anchorNode.y(), 2));
-          const reverseX = this.findOne(".top-left").x() > comparePoint.x ? -1 : 1;
-          const reverseY = this.findOne(".top-left").y() > comparePoint.y ? -1 : 1;
-          x = newHypotenuse * this.cos * reverseX;
-          y = newHypotenuse * this.sin * reverseY;
-          this.findOne(".top-left").x(comparePoint.x - x);
-          this.findOne(".top-left").y(comparePoint.y - y);
-        }
-      } else if (this._movingAnchorName === "top-center") {
-        this.findOne(".top-left").y(anchorNode.y());
-      } else if (this._movingAnchorName === "top-right") {
-        if (keepProportion) {
-          const comparePoint = centeredScaling ? {
-            x: this.width() / 2,
-            y: this.height() / 2
-          } : {
-            x: this.findOne(".bottom-left").x(),
-            y: this.findOne(".bottom-left").y()
-          };
-          newHypotenuse = Math.sqrt(Math.pow(anchorNode.x() - comparePoint.x, 2) + Math.pow(comparePoint.y - anchorNode.y(), 2));
-          const reverseX = this.findOne(".top-right").x() < comparePoint.x ? -1 : 1;
-          const reverseY = this.findOne(".top-right").y() > comparePoint.y ? -1 : 1;
-          x = newHypotenuse * this.cos * reverseX;
-          y = newHypotenuse * this.sin * reverseY;
-          this.findOne(".top-right").x(comparePoint.x + x);
-          this.findOne(".top-right").y(comparePoint.y - y);
-        }
-        var pos = anchorNode.position();
-        this.findOne(".top-left").y(pos.y);
-        this.findOne(".bottom-right").x(pos.x);
-      } else if (this._movingAnchorName === "middle-left") {
-        this.findOne(".top-left").x(anchorNode.x());
-      } else if (this._movingAnchorName === "middle-right") {
-        this.findOne(".bottom-right").x(anchorNode.x());
-      } else if (this._movingAnchorName === "bottom-left") {
-        if (keepProportion) {
-          const comparePoint = centeredScaling ? {
-            x: this.width() / 2,
-            y: this.height() / 2
-          } : {
-            x: this.findOne(".top-right").x(),
-            y: this.findOne(".top-right").y()
-          };
-          newHypotenuse = Math.sqrt(Math.pow(comparePoint.x - anchorNode.x(), 2) + Math.pow(anchorNode.y() - comparePoint.y, 2));
-          const reverseX = comparePoint.x < anchorNode.x() ? -1 : 1;
-          const reverseY = anchorNode.y() < comparePoint.y ? -1 : 1;
-          x = newHypotenuse * this.cos * reverseX;
-          y = newHypotenuse * this.sin * reverseY;
-          anchorNode.x(comparePoint.x - x);
-          anchorNode.y(comparePoint.y + y);
-        }
-        pos = anchorNode.position();
-        this.findOne(".top-left").x(pos.x);
-        this.findOne(".bottom-right").y(pos.y);
-      } else if (this._movingAnchorName === "bottom-center") {
-        this.findOne(".bottom-right").y(anchorNode.y());
-      } else if (this._movingAnchorName === "bottom-right") {
-        if (keepProportion) {
-          const comparePoint = centeredScaling ? {
-            x: this.width() / 2,
-            y: this.height() / 2
-          } : {
-            x: this.findOne(".top-left").x(),
-            y: this.findOne(".top-left").y()
-          };
-          newHypotenuse = Math.sqrt(Math.pow(anchorNode.x() - comparePoint.x, 2) + Math.pow(anchorNode.y() - comparePoint.y, 2));
-          const reverseX = this.findOne(".bottom-right").x() < comparePoint.x ? -1 : 1;
-          const reverseY = this.findOne(".bottom-right").y() < comparePoint.y ? -1 : 1;
-          x = newHypotenuse * this.cos * reverseX;
-          y = newHypotenuse * this.sin * reverseY;
-          this.findOne(".bottom-right").x(comparePoint.x + x);
-          this.findOne(".bottom-right").y(comparePoint.y + y);
-        }
-      } else {
-        console.error(new Error("Wrong position argument of selection resizer: " + this._movingAnchorName));
-      }
-      centeredScaling = this.centeredScaling() || e.altKey;
-      if (centeredScaling) {
-        const topLeft = this.findOne(".top-left");
-        const bottomRight = this.findOne(".bottom-right");
-        const topOffsetX = topLeft.x();
-        const topOffsetY = topLeft.y();
-        const bottomOffsetX = this.getWidth() - bottomRight.x();
-        const bottomOffsetY = this.getHeight() - bottomRight.y();
-        bottomRight.move({
-          x: -topOffsetX,
-          y: -topOffsetY
-        });
-        topLeft.move({
-          x: bottomOffsetX,
-          y: bottomOffsetY
-        });
-      }
-      const absPos = this.findOne(".top-left").getAbsolutePosition();
-      x = absPos.x;
-      y = absPos.y;
-      const width = this.findOne(".bottom-right").x() - this.findOne(".top-left").x();
-      const height = this.findOne(".bottom-right").y() - this.findOne(".top-left").y();
-      this._fitNodesInto({
-        x,
-        y,
-        width,
-        height,
-        rotation: Konva.getAngle(this.rotation())
-      }, e);
-    }
-    _handleMouseUp(e) {
-      this._removeEvents(e);
-    }
-    getAbsoluteTransform() {
-      return this.getTransform();
-    }
-    _removeEvents(e) {
-      var _a;
-      if (this._transforming) {
-        this._transforming = false;
-        if (typeof window !== "undefined") {
-          window.removeEventListener("mousemove", this._handleMouseMove);
-          window.removeEventListener("touchmove", this._handleMouseMove);
-          window.removeEventListener("mouseup", this._handleMouseUp, true);
-          window.removeEventListener("touchend", this._handleMouseUp, true);
-        }
-        const node = this.getNode();
-        activeTransformersCount--;
-        this._fire("transformend", { evt: e, target: node });
-        (_a = this.getLayer()) === null || _a === void 0 ? void 0 : _a.batchDraw();
-        if (node) {
-          this._nodes.forEach((target) => {
-            var _a2;
-            target._fire("transformend", { evt: e, target });
-            (_a2 = target.getLayer()) === null || _a2 === void 0 ? void 0 : _a2.batchDraw();
-          });
-        }
-        this._movingAnchorName = null;
-      }
-    }
-    _fitNodesInto(newAttrs, evt) {
-      const oldAttrs = this._getNodeRect();
-      const minSize = 1;
-      if (Util._inRange(newAttrs.width, -this.padding() * 2 - minSize, minSize)) {
-        this.update();
-        return;
-      }
-      if (Util._inRange(newAttrs.height, -this.padding() * 2 - minSize, minSize)) {
-        this.update();
-        return;
-      }
-      const t = new Transform();
-      t.rotate(Konva.getAngle(this.rotation()));
-      if (this._movingAnchorName && newAttrs.width < 0 && this._movingAnchorName.indexOf("left") >= 0) {
-        const offset = t.point({
-          x: -this.padding() * 2,
-          y: 0
-        });
-        newAttrs.x += offset.x;
-        newAttrs.y += offset.y;
-        newAttrs.width += this.padding() * 2;
-        this._movingAnchorName = this._movingAnchorName.replace("left", "right");
-        this._anchorDragOffset.x -= offset.x;
-        this._anchorDragOffset.y -= offset.y;
-      } else if (this._movingAnchorName && newAttrs.width < 0 && this._movingAnchorName.indexOf("right") >= 0) {
-        const offset = t.point({
-          x: this.padding() * 2,
-          y: 0
-        });
-        this._movingAnchorName = this._movingAnchorName.replace("right", "left");
-        this._anchorDragOffset.x -= offset.x;
-        this._anchorDragOffset.y -= offset.y;
-        newAttrs.width += this.padding() * 2;
-      }
-      if (this._movingAnchorName && newAttrs.height < 0 && this._movingAnchorName.indexOf("top") >= 0) {
-        const offset = t.point({
-          x: 0,
-          y: -this.padding() * 2
-        });
-        newAttrs.x += offset.x;
-        newAttrs.y += offset.y;
-        this._movingAnchorName = this._movingAnchorName.replace("top", "bottom");
-        this._anchorDragOffset.x -= offset.x;
-        this._anchorDragOffset.y -= offset.y;
-        newAttrs.height += this.padding() * 2;
-      } else if (this._movingAnchorName && newAttrs.height < 0 && this._movingAnchorName.indexOf("bottom") >= 0) {
-        const offset = t.point({
-          x: 0,
-          y: this.padding() * 2
-        });
-        this._movingAnchorName = this._movingAnchorName.replace("bottom", "top");
-        this._anchorDragOffset.x -= offset.x;
-        this._anchorDragOffset.y -= offset.y;
-        newAttrs.height += this.padding() * 2;
-      }
-      if (this.boundBoxFunc()) {
-        const bounded = this.boundBoxFunc()(oldAttrs, newAttrs);
-        if (bounded) {
-          newAttrs = bounded;
-        } else {
-          Util.warn("boundBoxFunc returned falsy. You should return new bound rect from it!");
-        }
-      }
-      const baseSize = 1e7;
-      const oldTr = new Transform();
-      oldTr.translate(oldAttrs.x, oldAttrs.y);
-      oldTr.rotate(oldAttrs.rotation);
-      oldTr.scale(oldAttrs.width / baseSize, oldAttrs.height / baseSize);
-      const newTr = new Transform();
-      const newScaleX = newAttrs.width / baseSize;
-      const newScaleY = newAttrs.height / baseSize;
-      if (this.flipEnabled() === false) {
-        newTr.translate(newAttrs.x, newAttrs.y);
-        newTr.rotate(newAttrs.rotation);
-        newTr.translate(newAttrs.width < 0 ? newAttrs.width : 0, newAttrs.height < 0 ? newAttrs.height : 0);
-        newTr.scale(Math.abs(newScaleX), Math.abs(newScaleY));
-      } else {
-        newTr.translate(newAttrs.x, newAttrs.y);
-        newTr.rotate(newAttrs.rotation);
-        newTr.scale(newScaleX, newScaleY);
-      }
-      const delta = newTr.multiply(oldTr.invert());
-      this._nodes.forEach((node) => {
-        var _a;
-        if (!node.getStage()) {
-          return;
-        }
-        const parentTransform = node.getParent().getAbsoluteTransform();
-        const localTransform = node.getTransform().copy();
-        localTransform.translate(node.offsetX(), node.offsetY());
-        const newLocalTransform = new Transform();
-        newLocalTransform.multiply(parentTransform.copy().invert()).multiply(delta).multiply(parentTransform).multiply(localTransform);
-        const attrs = newLocalTransform.decompose();
-        node.setAttrs(attrs);
-        (_a = node.getLayer()) === null || _a === void 0 ? void 0 : _a.batchDraw();
-      });
-      this.rotation(Util._getRotation(newAttrs.rotation));
-      this._nodes.forEach((node) => {
-        this._fire("transform", { evt, target: node });
-        node._fire("transform", { evt, target: node });
-      });
-      this._resetTransformCache();
-      this.update();
-      this.getLayer().batchDraw();
-    }
-    forceUpdate() {
-      this._resetTransformCache();
-      this.update();
-    }
-    _batchChangeChild(selector, attrs) {
-      const anchor = this.findOne(selector);
-      anchor.setAttrs(attrs);
-    }
-    update() {
-      var _a;
-      const attrs = this._getNodeRect();
-      this.rotation(Util._getRotation(attrs.rotation));
-      const width = attrs.width;
-      const height = attrs.height;
-      const enabledAnchors = this.enabledAnchors();
-      const resizeEnabled = this.resizeEnabled();
-      const padding = this.padding();
-      const anchorSize = this.anchorSize();
-      const anchors = this.find("._anchor");
-      anchors.forEach((node) => {
-        node.setAttrs({
-          width: anchorSize,
-          height: anchorSize,
-          offsetX: anchorSize / 2,
-          offsetY: anchorSize / 2,
-          stroke: this.anchorStroke(),
-          strokeWidth: this.anchorStrokeWidth(),
-          fill: this.anchorFill(),
-          cornerRadius: this.anchorCornerRadius()
-        });
-      });
-      this._batchChangeChild(".top-left", {
-        x: 0,
-        y: 0,
-        offsetX: anchorSize / 2 + padding,
-        offsetY: anchorSize / 2 + padding,
-        visible: resizeEnabled && enabledAnchors.indexOf("top-left") >= 0
-      });
-      this._batchChangeChild(".top-center", {
-        x: width / 2,
-        y: 0,
-        offsetY: anchorSize / 2 + padding,
-        visible: resizeEnabled && enabledAnchors.indexOf("top-center") >= 0
-      });
-      this._batchChangeChild(".top-right", {
-        x: width,
-        y: 0,
-        offsetX: anchorSize / 2 - padding,
-        offsetY: anchorSize / 2 + padding,
-        visible: resizeEnabled && enabledAnchors.indexOf("top-right") >= 0
-      });
-      this._batchChangeChild(".middle-left", {
-        x: 0,
-        y: height / 2,
-        offsetX: anchorSize / 2 + padding,
-        visible: resizeEnabled && enabledAnchors.indexOf("middle-left") >= 0
-      });
-      this._batchChangeChild(".middle-right", {
-        x: width,
-        y: height / 2,
-        offsetX: anchorSize / 2 - padding,
-        visible: resizeEnabled && enabledAnchors.indexOf("middle-right") >= 0
-      });
-      this._batchChangeChild(".bottom-left", {
-        x: 0,
-        y: height,
-        offsetX: anchorSize / 2 + padding,
-        offsetY: anchorSize / 2 - padding,
-        visible: resizeEnabled && enabledAnchors.indexOf("bottom-left") >= 0
-      });
-      this._batchChangeChild(".bottom-center", {
-        x: width / 2,
-        y: height,
-        offsetY: anchorSize / 2 - padding,
-        visible: resizeEnabled && enabledAnchors.indexOf("bottom-center") >= 0
-      });
-      this._batchChangeChild(".bottom-right", {
-        x: width,
-        y: height,
-        offsetX: anchorSize / 2 - padding,
-        offsetY: anchorSize / 2 - padding,
-        visible: resizeEnabled && enabledAnchors.indexOf("bottom-right") >= 0
-      });
-      const rotateAnchorAngle = this.rotateAnchorAngle();
-      const rotateAnchorOffset = this.rotateAnchorOffset();
-      const rad = Util.degToRad(rotateAnchorAngle);
-      const dirX = Math.sin(rad);
-      const dirY = -Math.cos(rad);
-      const cx = width / 2;
-      const cy = height / 2;
-      let t = Infinity;
-      if (dirY < 0) {
-        t = Math.min(t, -cy / dirY);
-      } else if (dirY > 0) {
-        t = Math.min(t, (height - cy) / dirY);
-      }
-      if (dirX < 0) {
-        t = Math.min(t, -cx / dirX);
-      } else if (dirX > 0) {
-        t = Math.min(t, (width - cx) / dirX);
-      }
-      const edgeX = cx + dirX * t;
-      const edgeY = cy + dirY * t;
-      const sign = Util._sign(height);
-      this._batchChangeChild(".rotater", {
-        x: edgeX + dirX * rotateAnchorOffset * sign,
-        y: edgeY + dirY * rotateAnchorOffset * sign - padding * dirY,
-        visible: this.rotateEnabled()
-      });
-      this._batchChangeChild(".back", {
-        width,
-        height,
-        visible: this.borderEnabled(),
-        stroke: this.borderStroke(),
-        strokeWidth: this.borderStrokeWidth(),
-        dash: this.borderDash(),
-        draggable: this.nodes().some((node) => node.draggable()),
-        x: 0,
-        y: 0
-      });
-      const styleFunc = this.anchorStyleFunc();
-      if (styleFunc) {
-        anchors.forEach((node) => {
-          styleFunc(node);
-        });
-      }
-      (_a = this.getLayer()) === null || _a === void 0 ? void 0 : _a.batchDraw();
-    }
-    isTransforming() {
-      return this._transforming;
-    }
-    stopTransform() {
-      if (this._transforming) {
-        this._removeEvents();
-        const anchorNode = this.findOne("." + this._movingAnchorName);
-        if (anchorNode) {
-          anchorNode.stopDrag();
-        }
-      }
-    }
-    destroy() {
-      if (this.getStage() && this._cursorChange) {
-        this.getStage().content && (this.getStage().content.style.cursor = "");
-      }
-      Group.prototype.destroy.call(this);
-      this.detach();
-      this._removeEvents();
-      return this;
-    }
-    add(...children) {
-      if (this._elementsCreated) {
-        Util.error("You cannot add external nodes to the Transformer. Use tr.nodes([node]) instead.");
-        return this;
-      }
-      return super.add(...children);
-    }
-    toObject() {
-      return Node2.prototype.toObject.call(this);
-    }
-    clone(obj) {
-      const node = Node2.prototype.clone.call(this, obj);
-      return node;
-    }
-    getClientRect() {
-      if (this.nodes().length > 0) {
-        return super.getClientRect();
-      } else {
-        return { x: 0, y: 0, width: 0, height: 0 };
-      }
-    }
-  };
-  Transformer.isTransforming = () => {
-    return activeTransformersCount > 0;
-  };
-  function validateAnchors(val) {
-    if (!(val instanceof Array)) {
-      Util.warn("enabledAnchors value should be an array");
-    }
-    if (val instanceof Array) {
-      val.forEach(function(name) {
-        if (ANCHORS_NAMES.indexOf(name) === -1) {
-          Util.warn("Unknown anchor name: " + name + ". Available names are: " + ANCHORS_NAMES.join(", "));
-        }
-      });
-    }
-    return val || [];
-  }
-  Transformer.prototype.className = "Transformer";
-  _registerNode(Transformer);
-  Factory.addGetterSetter(Transformer, "enabledAnchors", ANCHORS_NAMES, validateAnchors);
-  Factory.addGetterSetter(Transformer, "flipEnabled", true, getBooleanValidator());
-  Factory.addGetterSetter(Transformer, "resizeEnabled", true);
-  Factory.addGetterSetter(Transformer, "anchorSize", 10, getNumberValidator());
-  Factory.addGetterSetter(Transformer, "rotateEnabled", true);
-  Factory.addGetterSetter(Transformer, "rotateLineVisible", true);
-  Factory.addGetterSetter(Transformer, "rotationSnaps", []);
-  Factory.addGetterSetter(Transformer, "rotateAnchorOffset", 50, getNumberValidator());
-  Factory.addGetterSetter(Transformer, "rotateAnchorAngle", 0, getNumberValidator());
-  Factory.addGetterSetter(Transformer, "rotateAnchorCursor", "crosshair");
-  Factory.addGetterSetter(Transformer, "rotationSnapTolerance", 5, getNumberValidator());
-  Factory.addGetterSetter(Transformer, "borderEnabled", true);
-  Factory.addGetterSetter(Transformer, "anchorStroke", "rgb(0, 161, 255)");
-  Factory.addGetterSetter(Transformer, "anchorStrokeWidth", 1, getNumberValidator());
-  Factory.addGetterSetter(Transformer, "anchorFill", "white");
-  Factory.addGetterSetter(Transformer, "anchorCornerRadius", 0, getNumberValidator());
-  Factory.addGetterSetter(Transformer, "borderStroke", "rgb(0, 161, 255)");
-  Factory.addGetterSetter(Transformer, "borderStrokeWidth", 1, getNumberValidator());
-  Factory.addGetterSetter(Transformer, "borderDash");
-  Factory.addGetterSetter(Transformer, "keepRatio", true);
-  Factory.addGetterSetter(Transformer, "shiftBehavior", "default");
-  Factory.addGetterSetter(Transformer, "centeredScaling", false);
-  Factory.addGetterSetter(Transformer, "ignoreStroke", false);
-  Factory.addGetterSetter(Transformer, "padding", 0, getNumberValidator());
-  Factory.addGetterSetter(Transformer, "nodes");
-  Factory.addGetterSetter(Transformer, "node");
-  Factory.addGetterSetter(Transformer, "boundBoxFunc");
-  Factory.addGetterSetter(Transformer, "anchorDragBoundFunc");
-  Factory.addGetterSetter(Transformer, "anchorStyleFunc");
-  Factory.addGetterSetter(Transformer, "shouldOverdrawWholeArea", false);
-  Factory.addGetterSetter(Transformer, "useSingleNodeRotation", true);
-  Factory.backCompat(Transformer, {
-    lineEnabled: "borderEnabled",
-    rotateHandlerOffset: "rotateAnchorOffset",
-    enabledHandlers: "enabledAnchors"
-  });
-
-  // node_modules/konva/lib/shapes/Wedge.js
-  var Wedge = class extends Shape {
-    _sceneFunc(context) {
-      context.beginPath();
-      context.arc(0, 0, this.radius(), 0, Konva.getAngle(this.angle()), this.clockwise());
-      context.lineTo(0, 0);
-      context.closePath();
-      context.fillStrokeShape(this);
-    }
-    getWidth() {
-      return this.radius() * 2;
-    }
-    getHeight() {
-      return this.radius() * 2;
-    }
-    setWidth(width) {
-      this.radius(width / 2);
-    }
-    setHeight(height) {
-      this.radius(height / 2);
-    }
-  };
-  Wedge.prototype.className = "Wedge";
-  Wedge.prototype._centroid = true;
-  Wedge.prototype._attrsAffectingSize = ["radius"];
-  _registerNode(Wedge);
-  Factory.addGetterSetter(Wedge, "radius", 0, getNumberValidator());
-  Factory.addGetterSetter(Wedge, "angle", 0, getNumberValidator());
-  Factory.addGetterSetter(Wedge, "clockwise", false);
-  Factory.backCompat(Wedge, {
-    angleDeg: "angle",
-    getAngleDeg: "getAngle",
-    setAngleDeg: "setAngle"
-  });
-
-  // node_modules/konva/lib/filters/Blur.js
-  function BlurStack() {
-    this.r = 0;
-    this.g = 0;
-    this.b = 0;
-    this.a = 0;
-    this.next = null;
-  }
-  var mul_table = [
-    512,
-    512,
-    456,
-    512,
-    328,
-    456,
-    335,
-    512,
-    405,
-    328,
-    271,
-    456,
-    388,
-    335,
-    292,
-    512,
-    454,
-    405,
-    364,
-    328,
-    298,
-    271,
-    496,
-    456,
-    420,
-    388,
-    360,
-    335,
-    312,
-    292,
-    273,
-    512,
-    482,
-    454,
-    428,
-    405,
-    383,
-    364,
-    345,
-    328,
-    312,
-    298,
-    284,
-    271,
-    259,
-    496,
-    475,
-    456,
-    437,
-    420,
-    404,
-    388,
-    374,
-    360,
-    347,
-    335,
-    323,
-    312,
-    302,
-    292,
-    282,
-    273,
-    265,
-    512,
-    497,
-    482,
-    468,
-    454,
-    441,
-    428,
-    417,
-    405,
-    394,
-    383,
-    373,
-    364,
-    354,
-    345,
-    337,
-    328,
-    320,
-    312,
-    305,
-    298,
-    291,
-    284,
-    278,
-    271,
-    265,
-    259,
-    507,
-    496,
-    485,
-    475,
-    465,
-    456,
-    446,
-    437,
-    428,
-    420,
-    412,
-    404,
-    396,
-    388,
-    381,
-    374,
-    367,
-    360,
-    354,
-    347,
-    341,
-    335,
-    329,
-    323,
-    318,
-    312,
-    307,
-    302,
-    297,
-    292,
-    287,
-    282,
-    278,
-    273,
-    269,
-    265,
-    261,
-    512,
-    505,
-    497,
-    489,
-    482,
-    475,
-    468,
-    461,
-    454,
-    447,
-    441,
-    435,
-    428,
-    422,
-    417,
-    411,
-    405,
-    399,
-    394,
-    389,
-    383,
-    378,
-    373,
-    368,
-    364,
-    359,
-    354,
-    350,
-    345,
-    341,
-    337,
-    332,
-    328,
-    324,
-    320,
-    316,
-    312,
-    309,
-    305,
-    301,
-    298,
-    294,
-    291,
-    287,
-    284,
-    281,
-    278,
-    274,
-    271,
-    268,
-    265,
-    262,
-    259,
-    257,
-    507,
-    501,
-    496,
-    491,
-    485,
-    480,
-    475,
-    470,
-    465,
-    460,
-    456,
-    451,
-    446,
-    442,
-    437,
-    433,
-    428,
-    424,
-    420,
-    416,
-    412,
-    408,
-    404,
-    400,
-    396,
-    392,
-    388,
-    385,
-    381,
-    377,
-    374,
-    370,
-    367,
-    363,
-    360,
-    357,
-    354,
-    350,
-    347,
-    344,
-    341,
-    338,
-    335,
-    332,
-    329,
-    326,
-    323,
-    320,
-    318,
-    315,
-    312,
-    310,
-    307,
-    304,
-    302,
-    299,
-    297,
-    294,
-    292,
-    289,
-    287,
-    285,
-    282,
-    280,
-    278,
-    275,
-    273,
-    271,
-    269,
-    267,
-    265,
-    263,
-    261,
-    259
-  ];
-  var shg_table = [
-    9,
-    11,
-    12,
-    13,
-    13,
-    14,
-    14,
-    15,
-    15,
-    15,
-    15,
-    16,
-    16,
-    16,
-    16,
-    17,
-    17,
-    17,
-    17,
-    17,
-    17,
-    17,
-    18,
-    18,
-    18,
-    18,
-    18,
-    18,
-    18,
-    18,
-    18,
-    19,
-    19,
-    19,
-    19,
-    19,
-    19,
-    19,
-    19,
-    19,
-    19,
-    19,
-    19,
-    19,
-    19,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    20,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    21,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    22,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    23,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24
-  ];
-  function filterGaussBlurRGBA(imageData, radius) {
-    const pixels = imageData.data, width = imageData.width, height = imageData.height;
-    let p, yi, yw, r_sum, g_sum, b_sum, a_sum, r_out_sum, g_out_sum, b_out_sum, a_out_sum, r_in_sum, g_in_sum, b_in_sum, a_in_sum, pr, pg, pb, pa, rbs;
-    const div = radius + radius + 1, widthMinus1 = width - 1, heightMinus1 = height - 1, radiusPlus1 = radius + 1, sumFactor = radiusPlus1 * (radiusPlus1 + 1) / 2, stackStart = new BlurStack(), mul_sum = mul_table[radius], shg_sum = shg_table[radius];
-    let stackEnd = null, stack = stackStart, stackIn = null, stackOut = null;
-    for (let i = 1; i < div; i++) {
-      stack = stack.next = new BlurStack();
-      if (i === radiusPlus1) {
-        stackEnd = stack;
-      }
-    }
-    stack.next = stackStart;
-    yw = yi = 0;
-    for (let y = 0; y < height; y++) {
-      r_in_sum = g_in_sum = b_in_sum = a_in_sum = r_sum = g_sum = b_sum = a_sum = 0;
-      r_out_sum = radiusPlus1 * (pr = pixels[yi]);
-      g_out_sum = radiusPlus1 * (pg = pixels[yi + 1]);
-      b_out_sum = radiusPlus1 * (pb = pixels[yi + 2]);
-      a_out_sum = radiusPlus1 * (pa = pixels[yi + 3]);
-      r_sum += sumFactor * pr;
-      g_sum += sumFactor * pg;
-      b_sum += sumFactor * pb;
-      a_sum += sumFactor * pa;
-      stack = stackStart;
-      for (let i = 0; i < radiusPlus1; i++) {
-        stack.r = pr;
-        stack.g = pg;
-        stack.b = pb;
-        stack.a = pa;
-        stack = stack.next;
-      }
-      for (let i = 1; i < radiusPlus1; i++) {
-        p = yi + ((widthMinus1 < i ? widthMinus1 : i) << 2);
-        r_sum += (stack.r = pr = pixels[p]) * (rbs = radiusPlus1 - i);
-        g_sum += (stack.g = pg = pixels[p + 1]) * rbs;
-        b_sum += (stack.b = pb = pixels[p + 2]) * rbs;
-        a_sum += (stack.a = pa = pixels[p + 3]) * rbs;
-        r_in_sum += pr;
-        g_in_sum += pg;
-        b_in_sum += pb;
-        a_in_sum += pa;
-        stack = stack.next;
-      }
-      stackIn = stackStart;
-      stackOut = stackEnd;
-      for (let x = 0; x < width; x++) {
-        pixels[yi + 3] = pa = a_sum * mul_sum >> shg_sum;
-        if (pa !== 0) {
-          pa = 255 / pa;
-          pixels[yi] = (r_sum * mul_sum >> shg_sum) * pa;
-          pixels[yi + 1] = (g_sum * mul_sum >> shg_sum) * pa;
-          pixels[yi + 2] = (b_sum * mul_sum >> shg_sum) * pa;
-        } else {
-          pixels[yi] = pixels[yi + 1] = pixels[yi + 2] = 0;
-        }
-        r_sum -= r_out_sum;
-        g_sum -= g_out_sum;
-        b_sum -= b_out_sum;
-        a_sum -= a_out_sum;
-        r_out_sum -= stackIn.r;
-        g_out_sum -= stackIn.g;
-        b_out_sum -= stackIn.b;
-        a_out_sum -= stackIn.a;
-        p = yw + ((p = x + radius + 1) < widthMinus1 ? p : widthMinus1) << 2;
-        r_in_sum += stackIn.r = pixels[p];
-        g_in_sum += stackIn.g = pixels[p + 1];
-        b_in_sum += stackIn.b = pixels[p + 2];
-        a_in_sum += stackIn.a = pixels[p + 3];
-        r_sum += r_in_sum;
-        g_sum += g_in_sum;
-        b_sum += b_in_sum;
-        a_sum += a_in_sum;
-        stackIn = stackIn.next;
-        r_out_sum += pr = stackOut.r;
-        g_out_sum += pg = stackOut.g;
-        b_out_sum += pb = stackOut.b;
-        a_out_sum += pa = stackOut.a;
-        r_in_sum -= pr;
-        g_in_sum -= pg;
-        b_in_sum -= pb;
-        a_in_sum -= pa;
-        stackOut = stackOut.next;
-        yi += 4;
-      }
-      yw += width;
-    }
-    for (let x = 0; x < width; x++) {
-      g_in_sum = b_in_sum = a_in_sum = r_in_sum = g_sum = b_sum = a_sum = r_sum = 0;
-      yi = x << 2;
-      r_out_sum = radiusPlus1 * (pr = pixels[yi]);
-      g_out_sum = radiusPlus1 * (pg = pixels[yi + 1]);
-      b_out_sum = radiusPlus1 * (pb = pixels[yi + 2]);
-      a_out_sum = radiusPlus1 * (pa = pixels[yi + 3]);
-      r_sum += sumFactor * pr;
-      g_sum += sumFactor * pg;
-      b_sum += sumFactor * pb;
-      a_sum += sumFactor * pa;
-      stack = stackStart;
-      for (let i = 0; i < radiusPlus1; i++) {
-        stack.r = pr;
-        stack.g = pg;
-        stack.b = pb;
-        stack.a = pa;
-        stack = stack.next;
-      }
-      let yp = width;
-      for (let i = 1; i <= radius; i++) {
-        yi = yp + x << 2;
-        r_sum += (stack.r = pr = pixels[yi]) * (rbs = radiusPlus1 - i);
-        g_sum += (stack.g = pg = pixels[yi + 1]) * rbs;
-        b_sum += (stack.b = pb = pixels[yi + 2]) * rbs;
-        a_sum += (stack.a = pa = pixels[yi + 3]) * rbs;
-        r_in_sum += pr;
-        g_in_sum += pg;
-        b_in_sum += pb;
-        a_in_sum += pa;
-        stack = stack.next;
-        if (i < heightMinus1) {
-          yp += width;
-        }
-      }
-      yi = x;
-      stackIn = stackStart;
-      stackOut = stackEnd;
-      for (let y = 0; y < height; y++) {
-        p = yi << 2;
-        pixels[p + 3] = pa = a_sum * mul_sum >> shg_sum;
-        if (pa > 0) {
-          pa = 255 / pa;
-          pixels[p] = (r_sum * mul_sum >> shg_sum) * pa;
-          pixels[p + 1] = (g_sum * mul_sum >> shg_sum) * pa;
-          pixels[p + 2] = (b_sum * mul_sum >> shg_sum) * pa;
-        } else {
-          pixels[p] = pixels[p + 1] = pixels[p + 2] = 0;
-        }
-        r_sum -= r_out_sum;
-        g_sum -= g_out_sum;
-        b_sum -= b_out_sum;
-        a_sum -= a_out_sum;
-        r_out_sum -= stackIn.r;
-        g_out_sum -= stackIn.g;
-        b_out_sum -= stackIn.b;
-        a_out_sum -= stackIn.a;
-        p = x + ((p = y + radiusPlus1) < heightMinus1 ? p : heightMinus1) * width << 2;
-        r_sum += r_in_sum += stackIn.r = pixels[p];
-        g_sum += g_in_sum += stackIn.g = pixels[p + 1];
-        b_sum += b_in_sum += stackIn.b = pixels[p + 2];
-        a_sum += a_in_sum += stackIn.a = pixels[p + 3];
-        stackIn = stackIn.next;
-        r_out_sum += pr = stackOut.r;
-        g_out_sum += pg = stackOut.g;
-        b_out_sum += pb = stackOut.b;
-        a_out_sum += pa = stackOut.a;
-        r_in_sum -= pr;
-        g_in_sum -= pg;
-        b_in_sum -= pb;
-        a_in_sum -= pa;
-        stackOut = stackOut.next;
-        yi += width;
-      }
-    }
-  }
-  var Blur = function Blur2(imageData) {
-    const radius = Math.round(this.blurRadius());
-    if (radius > 0) {
-      filterGaussBlurRGBA(imageData, radius);
-    }
-  };
-  Factory.addGetterSetter(Node2, "blurRadius", 0, getNumberValidator(), Factory.afterSetFilter);
-
-  // node_modules/konva/lib/filters/Brighten.js
-  var Brighten = function(imageData) {
-    const brightness = this.brightness() * 255, data = imageData.data, len = data.length;
-    for (let i = 0; i < len; i += 4) {
-      data[i] += brightness;
-      data[i + 1] += brightness;
-      data[i + 2] += brightness;
-    }
-  };
-  Factory.addGetterSetter(Node2, "brightness", 0, getNumberValidator(), Factory.afterSetFilter);
-
-  // node_modules/konva/lib/filters/Brightness.js
-  var Brightness = function(imageData) {
-    const brightness = this.brightness(), data = imageData.data, len = data.length;
-    for (let i = 0; i < len; i += 4) {
-      data[i] = Math.min(255, data[i] * brightness);
-      data[i + 1] = Math.min(255, data[i + 1] * brightness);
-      data[i + 2] = Math.min(255, data[i + 2] * brightness);
-    }
-  };
-
-  // node_modules/konva/lib/filters/Contrast.js
-  var Contrast = function(imageData) {
-    const adjust = Math.pow((this.contrast() + 100) / 100, 2);
-    const data = imageData.data, nPixels = data.length;
-    let red = 150, green = 150, blue = 150;
-    for (let i = 0; i < nPixels; i += 4) {
-      red = data[i];
-      green = data[i + 1];
-      blue = data[i + 2];
-      red /= 255;
-      red -= 0.5;
-      red *= adjust;
-      red += 0.5;
-      red *= 255;
-      green /= 255;
-      green -= 0.5;
-      green *= adjust;
-      green += 0.5;
-      green *= 255;
-      blue /= 255;
-      blue -= 0.5;
-      blue *= adjust;
-      blue += 0.5;
-      blue *= 255;
-      red = red < 0 ? 0 : red > 255 ? 255 : red;
-      green = green < 0 ? 0 : green > 255 ? 255 : green;
-      blue = blue < 0 ? 0 : blue > 255 ? 255 : blue;
-      data[i] = red;
-      data[i + 1] = green;
-      data[i + 2] = blue;
-    }
-  };
-  Factory.addGetterSetter(Node2, "contrast", 0, getNumberValidator(), Factory.afterSetFilter);
-
-  // node_modules/konva/lib/filters/Emboss.js
-  var Emboss = function(imageData) {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j;
-    const data = imageData.data;
-    const w = imageData.width;
-    const h = imageData.height;
-    const strength01 = Math.min(1, Math.max(0, (_b = (_a = this.embossStrength) === null || _a === void 0 ? void 0 : _a.call(this)) !== null && _b !== void 0 ? _b : 0.5));
-    const whiteLevel01 = Math.min(1, Math.max(0, (_d = (_c = this.embossWhiteLevel) === null || _c === void 0 ? void 0 : _c.call(this)) !== null && _d !== void 0 ? _d : 0.5));
-    const directionMap = {
-      "top-left": 315,
-      top: 270,
-      "top-right": 225,
-      right: 180,
-      "bottom-right": 135,
-      bottom: 90,
-      "bottom-left": 45,
-      left: 0
-    };
-    const directionDeg = (_g = directionMap[(_f = (_e = this.embossDirection) === null || _e === void 0 ? void 0 : _e.call(this)) !== null && _f !== void 0 ? _f : "top-left"]) !== null && _g !== void 0 ? _g : 315;
-    const blend = !!((_j = (_h = this.embossBlend) === null || _h === void 0 ? void 0 : _h.call(this)) !== null && _j !== void 0 ? _j : false);
-    const strength = strength01 * 10;
-    const bias = whiteLevel01 * 255;
-    const dirRad = directionDeg * Math.PI / 180;
-    const cx = Math.cos(dirRad);
-    const cy = Math.sin(dirRad);
-    const SCALE = 128 / 1020 * strength;
-    const src = new Uint8ClampedArray(data);
-    const lum = new Float32Array(w * h);
-    for (let p = 0, i = 0; i < data.length; i += 4, p++) {
-      lum[p] = 0.2126 * src[i] + 0.7152 * src[i + 1] + 0.0722 * src[i + 2];
-    }
-    const Gx = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
-    const Gy = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
-    const OFF = [-w - 1, -w, -w + 1, -1, 0, 1, w - 1, w, w + 1];
-    const clamp8 = (v) => v < 0 ? 0 : v > 255 ? 255 : v;
-    for (let y = 1; y < h - 1; y++) {
-      for (let x = 1; x < w - 1; x++) {
-        const p = y * w + x;
-        let sx = 0, sy = 0;
-        sx += lum[p + OFF[0]] * Gx[0];
-        sy += lum[p + OFF[0]] * Gy[0];
-        sx += lum[p + OFF[1]] * Gx[1];
-        sy += lum[p + OFF[1]] * Gy[1];
-        sx += lum[p + OFF[2]] * Gx[2];
-        sy += lum[p + OFF[2]] * Gy[2];
-        sx += lum[p + OFF[3]] * Gx[3];
-        sy += lum[p + OFF[3]] * Gy[3];
-        sx += lum[p + OFF[5]] * Gx[5];
-        sy += lum[p + OFF[5]] * Gy[5];
-        sx += lum[p + OFF[6]] * Gx[6];
-        sy += lum[p + OFF[6]] * Gy[6];
-        sx += lum[p + OFF[7]] * Gx[7];
-        sy += lum[p + OFF[7]] * Gy[7];
-        sx += lum[p + OFF[8]] * Gx[8];
-        sy += lum[p + OFF[8]] * Gy[8];
-        const r = cx * sx + cy * sy;
-        const outGray = clamp8(bias + r * SCALE);
-        const o = p * 4;
-        if (blend) {
-          const delta = outGray - bias;
-          data[o] = clamp8(src[o] + delta);
-          data[o + 1] = clamp8(src[o + 1] + delta);
-          data[o + 2] = clamp8(src[o + 2] + delta);
-          data[o + 3] = src[o + 3];
-        } else {
-          data[o] = data[o + 1] = data[o + 2] = outGray;
-          data[o + 3] = src[o + 3];
-        }
-      }
-    }
-    for (let x = 0; x < w; x++) {
-      let oTop = x * 4, oBot = ((h - 1) * w + x) * 4;
-      data[oTop] = src[oTop];
-      data[oTop + 1] = src[oTop + 1];
-      data[oTop + 2] = src[oTop + 2];
-      data[oTop + 3] = src[oTop + 3];
-      data[oBot] = src[oBot];
-      data[oBot + 1] = src[oBot + 1];
-      data[oBot + 2] = src[oBot + 2];
-      data[oBot + 3] = src[oBot + 3];
-    }
-    for (let y = 1; y < h - 1; y++) {
-      let oL = y * w * 4, oR = (y * w + (w - 1)) * 4;
-      data[oL] = src[oL];
-      data[oL + 1] = src[oL + 1];
-      data[oL + 2] = src[oL + 2];
-      data[oL + 3] = src[oL + 3];
-      data[oR] = src[oR];
-      data[oR + 1] = src[oR + 1];
-      data[oR + 2] = src[oR + 2];
-      data[oR + 3] = src[oR + 3];
-    }
-    return imageData;
-  };
-  Factory.addGetterSetter(Node2, "embossStrength", 0.5, getNumberValidator(), Factory.afterSetFilter);
-  Factory.addGetterSetter(Node2, "embossWhiteLevel", 0.5, getNumberValidator(), Factory.afterSetFilter);
-  Factory.addGetterSetter(Node2, "embossDirection", "top-left", void 0, Factory.afterSetFilter);
-  Factory.addGetterSetter(Node2, "embossBlend", false, void 0, Factory.afterSetFilter);
-
-  // node_modules/konva/lib/filters/Enhance.js
-  function remap(fromValue, fromMin, fromMax, toMin, toMax) {
-    const fromRange = fromMax - fromMin, toRange = toMax - toMin;
-    if (fromRange === 0) {
-      return toMin + toRange / 2;
-    }
-    if (toRange === 0) {
-      return toMin;
-    }
-    let toValue = (fromValue - fromMin) / fromRange;
-    toValue = toRange * toValue + toMin;
-    return toValue;
-  }
-  var Enhance = function(imageData) {
-    const data = imageData.data, nSubPixels = data.length;
-    let rMin = data[0], rMax = rMin, r, gMin = data[1], gMax = gMin, g, bMin = data[2], bMax = bMin, b;
-    const enhanceAmount = this.enhance();
-    if (enhanceAmount === 0) {
-      return;
-    }
-    for (let i = 0; i < nSubPixels; i += 4) {
-      r = data[i + 0];
-      if (r < rMin) {
-        rMin = r;
-      } else if (r > rMax) {
-        rMax = r;
-      }
-      g = data[i + 1];
-      if (g < gMin) {
-        gMin = g;
-      } else if (g > gMax) {
-        gMax = g;
-      }
-      b = data[i + 2];
-      if (b < bMin) {
-        bMin = b;
-      } else if (b > bMax) {
-        bMax = b;
-      }
-    }
-    if (rMax === rMin) {
-      rMax = 255;
-      rMin = 0;
-    }
-    if (gMax === gMin) {
-      gMax = 255;
-      gMin = 0;
-    }
-    if (bMax === bMin) {
-      bMax = 255;
-      bMin = 0;
-    }
-    let rGoalMax, rGoalMin, gGoalMax, gGoalMin, bGoalMax, bGoalMin;
-    if (enhanceAmount > 0) {
-      rGoalMax = rMax + enhanceAmount * (255 - rMax);
-      rGoalMin = rMin - enhanceAmount * (rMin - 0);
-      gGoalMax = gMax + enhanceAmount * (255 - gMax);
-      gGoalMin = gMin - enhanceAmount * (gMin - 0);
-      bGoalMax = bMax + enhanceAmount * (255 - bMax);
-      bGoalMin = bMin - enhanceAmount * (bMin - 0);
-    } else {
-      const rMid = (rMax + rMin) * 0.5;
-      rGoalMax = rMax + enhanceAmount * (rMax - rMid);
-      rGoalMin = rMin + enhanceAmount * (rMin - rMid);
-      const gMid = (gMax + gMin) * 0.5;
-      gGoalMax = gMax + enhanceAmount * (gMax - gMid);
-      gGoalMin = gMin + enhanceAmount * (gMin - gMid);
-      const bMid = (bMax + bMin) * 0.5;
-      bGoalMax = bMax + enhanceAmount * (bMax - bMid);
-      bGoalMin = bMin + enhanceAmount * (bMin - bMid);
-    }
-    for (let i = 0; i < nSubPixels; i += 4) {
-      data[i + 0] = remap(data[i + 0], rMin, rMax, rGoalMin, rGoalMax);
-      data[i + 1] = remap(data[i + 1], gMin, gMax, gGoalMin, gGoalMax);
-      data[i + 2] = remap(data[i + 2], bMin, bMax, bGoalMin, bGoalMax);
-    }
-  };
-  Factory.addGetterSetter(Node2, "enhance", 0, getNumberValidator(), Factory.afterSetFilter);
-
-  // node_modules/konva/lib/filters/Grayscale.js
-  var Grayscale = function(imageData) {
-    const data = imageData.data, len = data.length;
-    for (let i = 0; i < len; i += 4) {
-      const brightness = 0.34 * data[i] + 0.5 * data[i + 1] + 0.16 * data[i + 2];
-      data[i] = brightness;
-      data[i + 1] = brightness;
-      data[i + 2] = brightness;
-    }
-  };
-
-  // node_modules/konva/lib/filters/HSL.js
-  Factory.addGetterSetter(Node2, "hue", 0, getNumberValidator(), Factory.afterSetFilter);
-  Factory.addGetterSetter(Node2, "saturation", 0, getNumberValidator(), Factory.afterSetFilter);
-  Factory.addGetterSetter(Node2, "luminance", 0, getNumberValidator(), Factory.afterSetFilter);
-  var HSL = function(imageData) {
-    const data = imageData.data, nPixels = data.length, v = 1, s = Math.pow(2, this.saturation()), h = Math.abs(this.hue() + 360) % 360, l = this.luminance() * 127;
-    const vsu = v * s * Math.cos(h * Math.PI / 180), vsw = v * s * Math.sin(h * Math.PI / 180);
-    const rr = 0.299 * v + 0.701 * vsu + 0.167 * vsw, rg = 0.587 * v - 0.587 * vsu + 0.33 * vsw, rb = 0.114 * v - 0.114 * vsu - 0.497 * vsw;
-    const gr = 0.299 * v - 0.299 * vsu - 0.328 * vsw, gg = 0.587 * v + 0.413 * vsu + 0.035 * vsw, gb = 0.114 * v - 0.114 * vsu + 0.293 * vsw;
-    const br = 0.299 * v - 0.3 * vsu + 1.25 * vsw, bg = 0.587 * v - 0.586 * vsu - 1.05 * vsw, bb = 0.114 * v + 0.886 * vsu - 0.2 * vsw;
-    let r, g, b, a;
-    for (let i = 0; i < nPixels; i += 4) {
-      r = data[i + 0];
-      g = data[i + 1];
-      b = data[i + 2];
-      a = data[i + 3];
-      data[i + 0] = rr * r + rg * g + rb * b + l;
-      data[i + 1] = gr * r + gg * g + gb * b + l;
-      data[i + 2] = br * r + bg * g + bb * b + l;
-      data[i + 3] = a;
-    }
-  };
-
-  // node_modules/konva/lib/filters/HSV.js
-  var HSV = function(imageData) {
-    const data = imageData.data, nPixels = data.length, v = Math.pow(2, this.value()), s = Math.pow(2, this.saturation()), h = Math.abs(this.hue() + 360) % 360;
-    const vsu = v * s * Math.cos(h * Math.PI / 180), vsw = v * s * Math.sin(h * Math.PI / 180);
-    const rr = 0.299 * v + 0.701 * vsu + 0.167 * vsw, rg = 0.587 * v - 0.587 * vsu + 0.33 * vsw, rb = 0.114 * v - 0.114 * vsu - 0.497 * vsw;
-    const gr = 0.299 * v - 0.299 * vsu - 0.328 * vsw, gg = 0.587 * v + 0.413 * vsu + 0.035 * vsw, gb = 0.114 * v - 0.114 * vsu + 0.293 * vsw;
-    const br = 0.299 * v - 0.3 * vsu + 1.25 * vsw, bg = 0.587 * v - 0.586 * vsu - 1.05 * vsw, bb = 0.114 * v + 0.886 * vsu - 0.2 * vsw;
-    for (let i = 0; i < nPixels; i += 4) {
-      const r = data[i + 0];
-      const g = data[i + 1];
-      const b = data[i + 2];
-      const a = data[i + 3];
-      data[i + 0] = rr * r + rg * g + rb * b;
-      data[i + 1] = gr * r + gg * g + gb * b;
-      data[i + 2] = br * r + bg * g + bb * b;
-      data[i + 3] = a;
-    }
-  };
-  Factory.addGetterSetter(Node2, "hue", 0, getNumberValidator(), Factory.afterSetFilter);
-  Factory.addGetterSetter(Node2, "saturation", 0, getNumberValidator(), Factory.afterSetFilter);
-  Factory.addGetterSetter(Node2, "value", 0, getNumberValidator(), Factory.afterSetFilter);
-
-  // node_modules/konva/lib/filters/Invert.js
-  var Invert = function(imageData) {
-    const data = imageData.data, len = data.length;
-    for (let i = 0; i < len; i += 4) {
-      data[i] = 255 - data[i];
-      data[i + 1] = 255 - data[i + 1];
-      data[i + 2] = 255 - data[i + 2];
-    }
-  };
-
-  // node_modules/konva/lib/filters/Kaleidoscope.js
-  var ToPolar = function(src, dst, opt) {
-    const srcPixels = src.data, dstPixels = dst.data, xSize = src.width, ySize = src.height, xMid = opt.polarCenterX || xSize / 2, yMid = opt.polarCenterY || ySize / 2;
-    let rMax = Math.sqrt(xMid * xMid + yMid * yMid);
-    let x = xSize - xMid;
-    let y = ySize - yMid;
-    const rad = Math.sqrt(x * x + y * y);
-    rMax = rad > rMax ? rad : rMax;
-    const rSize = ySize, tSize = xSize;
-    const conversion = 360 / tSize * Math.PI / 180;
-    for (let theta = 0; theta < tSize; theta += 1) {
-      const sin = Math.sin(theta * conversion);
-      const cos = Math.cos(theta * conversion);
-      for (let radius = 0; radius < rSize; radius += 1) {
-        x = Math.floor(xMid + rMax * radius / rSize * cos);
-        y = Math.floor(yMid + rMax * radius / rSize * sin);
-        let i = (y * xSize + x) * 4;
-        const r = srcPixels[i + 0];
-        const g = srcPixels[i + 1];
-        const b = srcPixels[i + 2];
-        const a = srcPixels[i + 3];
-        i = (theta + radius * xSize) * 4;
-        dstPixels[i + 0] = r;
-        dstPixels[i + 1] = g;
-        dstPixels[i + 2] = b;
-        dstPixels[i + 3] = a;
-      }
-    }
-  };
-  var FromPolar = function(src, dst, opt) {
-    const srcPixels = src.data, dstPixels = dst.data, xSize = src.width, ySize = src.height, xMid = opt.polarCenterX || xSize / 2, yMid = opt.polarCenterY || ySize / 2;
-    let rMax = Math.sqrt(xMid * xMid + yMid * yMid);
-    let x = xSize - xMid;
-    let y = ySize - yMid;
-    const rad = Math.sqrt(x * x + y * y);
-    rMax = rad > rMax ? rad : rMax;
-    const rSize = ySize, tSize = xSize, phaseShift = opt.polarRotation || 0;
-    let x1, y1;
-    for (x = 0; x < xSize; x += 1) {
-      for (y = 0; y < ySize; y += 1) {
-        const dx = x - xMid;
-        const dy = y - yMid;
-        const radius = Math.sqrt(dx * dx + dy * dy) * rSize / rMax;
-        let theta = (Math.atan2(dy, dx) * 180 / Math.PI + 360 + phaseShift) % 360;
-        theta = theta * tSize / 360;
-        x1 = Math.floor(theta);
-        y1 = Math.floor(radius);
-        let i = (y1 * xSize + x1) * 4;
-        const r = srcPixels[i + 0];
-        const g = srcPixels[i + 1];
-        const b = srcPixels[i + 2];
-        const a = srcPixels[i + 3];
-        i = (y * xSize + x) * 4;
-        dstPixels[i + 0] = r;
-        dstPixels[i + 1] = g;
-        dstPixels[i + 2] = b;
-        dstPixels[i + 3] = a;
-      }
-    }
-  };
-  var Kaleidoscope = function(imageData) {
-    const xSize = imageData.width, ySize = imageData.height;
-    let x, y, xoff, i, r, g, b, a, srcPos, dstPos;
-    let power = Math.round(this.kaleidoscopePower());
-    const angle = Math.round(this.kaleidoscopeAngle());
-    const offset = Math.floor(xSize * (angle % 360) / 360);
-    if (power < 1) {
-      return;
-    }
-    const tempCanvas = Util.createCanvasElement();
-    tempCanvas.width = xSize;
-    tempCanvas.height = ySize;
-    const scratchData = tempCanvas.getContext("2d").getImageData(0, 0, xSize, ySize);
-    Util.releaseCanvas(tempCanvas);
-    ToPolar(imageData, scratchData, {
-      polarCenterX: xSize / 2,
-      polarCenterY: ySize / 2
-    });
-    let minSectionSize = xSize / Math.pow(2, power);
-    while (minSectionSize <= 8) {
-      minSectionSize = minSectionSize * 2;
-      power -= 1;
-    }
-    minSectionSize = Math.ceil(minSectionSize);
-    let sectionSize = minSectionSize;
-    let xStart = 0, xEnd = sectionSize, xDelta = 1;
-    if (offset + minSectionSize > xSize) {
-      xStart = sectionSize;
-      xEnd = 0;
-      xDelta = -1;
-    }
-    for (y = 0; y < ySize; y += 1) {
-      for (x = xStart; x !== xEnd; x += xDelta) {
-        xoff = Math.round(x + offset) % xSize;
-        srcPos = (xSize * y + xoff) * 4;
-        r = scratchData.data[srcPos + 0];
-        g = scratchData.data[srcPos + 1];
-        b = scratchData.data[srcPos + 2];
-        a = scratchData.data[srcPos + 3];
-        dstPos = (xSize * y + x) * 4;
-        scratchData.data[dstPos + 0] = r;
-        scratchData.data[dstPos + 1] = g;
-        scratchData.data[dstPos + 2] = b;
-        scratchData.data[dstPos + 3] = a;
-      }
-    }
-    for (y = 0; y < ySize; y += 1) {
-      sectionSize = Math.floor(minSectionSize);
-      for (i = 0; i < power; i += 1) {
-        for (x = 0; x < sectionSize + 1; x += 1) {
-          srcPos = (xSize * y + x) * 4;
-          r = scratchData.data[srcPos + 0];
-          g = scratchData.data[srcPos + 1];
-          b = scratchData.data[srcPos + 2];
-          a = scratchData.data[srcPos + 3];
-          dstPos = (xSize * y + sectionSize * 2 - x - 1) * 4;
-          scratchData.data[dstPos + 0] = r;
-          scratchData.data[dstPos + 1] = g;
-          scratchData.data[dstPos + 2] = b;
-          scratchData.data[dstPos + 3] = a;
-        }
-        sectionSize *= 2;
-      }
-    }
-    FromPolar(scratchData, imageData, { polarRotation: 0 });
-  };
-  Factory.addGetterSetter(Node2, "kaleidoscopePower", 2, getNumberValidator(), Factory.afterSetFilter);
-  Factory.addGetterSetter(Node2, "kaleidoscopeAngle", 0, getNumberValidator(), Factory.afterSetFilter);
-
-  // node_modules/konva/lib/filters/Mask.js
-  function pixelAt(idata, x, y) {
-    let idx = (y * idata.width + x) * 4;
-    const d = [];
-    d.push(idata.data[idx++], idata.data[idx++], idata.data[idx++], idata.data[idx++]);
-    return d;
-  }
-  function rgbDistance(p1, p2) {
-    return Math.sqrt(Math.pow(p1[0] - p2[0], 2) + Math.pow(p1[1] - p2[1], 2) + Math.pow(p1[2] - p2[2], 2));
-  }
-  function rgbMean(pTab) {
-    const m = [0, 0, 0];
-    for (let i = 0; i < pTab.length; i++) {
-      m[0] += pTab[i][0];
-      m[1] += pTab[i][1];
-      m[2] += pTab[i][2];
-    }
-    m[0] /= pTab.length;
-    m[1] /= pTab.length;
-    m[2] /= pTab.length;
-    return m;
-  }
-  function backgroundMask(idata, threshold) {
-    const rgbv_no = pixelAt(idata, 0, 0);
-    const rgbv_ne = pixelAt(idata, idata.width - 1, 0);
-    const rgbv_so = pixelAt(idata, 0, idata.height - 1);
-    const rgbv_se = pixelAt(idata, idata.width - 1, idata.height - 1);
-    const thres = threshold || 10;
-    if (rgbDistance(rgbv_no, rgbv_ne) < thres && rgbDistance(rgbv_ne, rgbv_se) < thres && rgbDistance(rgbv_se, rgbv_so) < thres && rgbDistance(rgbv_so, rgbv_no) < thres) {
-      const mean = rgbMean([rgbv_ne, rgbv_no, rgbv_se, rgbv_so]);
-      const mask = [];
-      for (let i = 0; i < idata.width * idata.height; i++) {
-        const d = rgbDistance(mean, [
-          idata.data[i * 4],
-          idata.data[i * 4 + 1],
-          idata.data[i * 4 + 2]
-        ]);
-        mask[i] = d < thres ? 0 : 255;
-      }
-      return mask;
-    }
-  }
-  function applyMask(idata, mask) {
-    for (let i = 0; i < idata.width * idata.height; i++) {
-      idata.data[4 * i + 3] = mask[i];
-    }
-  }
-  function erodeMask(mask, sw, sh) {
-    const weights = [1, 1, 1, 1, 0, 1, 1, 1, 1];
-    const side = Math.round(Math.sqrt(weights.length));
-    const halfSide = Math.floor(side / 2);
-    const maskResult = [];
-    for (let y = 0; y < sh; y++) {
-      for (let x = 0; x < sw; x++) {
-        const so = y * sw + x;
-        let a = 0;
-        for (let cy = 0; cy < side; cy++) {
-          for (let cx = 0; cx < side; cx++) {
-            const scy = y + cy - halfSide;
-            const scx = x + cx - halfSide;
-            if (scy >= 0 && scy < sh && scx >= 0 && scx < sw) {
-              const srcOff = scy * sw + scx;
-              const wt = weights[cy * side + cx];
-              a += mask[srcOff] * wt;
-            }
-          }
-        }
-        maskResult[so] = a === 255 * 8 ? 255 : 0;
-      }
-    }
-    return maskResult;
-  }
-  function dilateMask(mask, sw, sh) {
-    const weights = [1, 1, 1, 1, 1, 1, 1, 1, 1];
-    const side = Math.round(Math.sqrt(weights.length));
-    const halfSide = Math.floor(side / 2);
-    const maskResult = [];
-    for (let y = 0; y < sh; y++) {
-      for (let x = 0; x < sw; x++) {
-        const so = y * sw + x;
-        let a = 0;
-        for (let cy = 0; cy < side; cy++) {
-          for (let cx = 0; cx < side; cx++) {
-            const scy = y + cy - halfSide;
-            const scx = x + cx - halfSide;
-            if (scy >= 0 && scy < sh && scx >= 0 && scx < sw) {
-              const srcOff = scy * sw + scx;
-              const wt = weights[cy * side + cx];
-              a += mask[srcOff] * wt;
-            }
-          }
-        }
-        maskResult[so] = a >= 255 * 4 ? 255 : 0;
-      }
-    }
-    return maskResult;
-  }
-  function smoothEdgeMask(mask, sw, sh) {
-    const weights = [
-      1 / 9,
-      1 / 9,
-      1 / 9,
-      1 / 9,
-      1 / 9,
-      1 / 9,
-      1 / 9,
-      1 / 9,
-      1 / 9
-    ];
-    const side = Math.round(Math.sqrt(weights.length));
-    const halfSide = Math.floor(side / 2);
-    const maskResult = [];
-    for (let y = 0; y < sh; y++) {
-      for (let x = 0; x < sw; x++) {
-        const so = y * sw + x;
-        let a = 0;
-        for (let cy = 0; cy < side; cy++) {
-          for (let cx = 0; cx < side; cx++) {
-            const scy = y + cy - halfSide;
-            const scx = x + cx - halfSide;
-            if (scy >= 0 && scy < sh && scx >= 0 && scx < sw) {
-              const srcOff = scy * sw + scx;
-              const wt = weights[cy * side + cx];
-              a += mask[srcOff] * wt;
-            }
-          }
-        }
-        maskResult[so] = a;
-      }
-    }
-    return maskResult;
-  }
-  var Mask = function(imageData) {
-    const threshold = this.threshold();
-    let mask = backgroundMask(imageData, threshold);
-    if (mask) {
-      mask = erodeMask(mask, imageData.width, imageData.height);
-      mask = dilateMask(mask, imageData.width, imageData.height);
-      mask = smoothEdgeMask(mask, imageData.width, imageData.height);
-      applyMask(imageData, mask);
-    }
-    return imageData;
-  };
-  Factory.addGetterSetter(Node2, "threshold", 0, getNumberValidator(), Factory.afterSetFilter);
-
-  // node_modules/konva/lib/filters/Noise.js
-  var Noise = function(imageData) {
-    const amount = this.noise() * 255, data = imageData.data, nPixels = data.length, half = amount / 2;
-    for (let i = 0; i < nPixels; i += 4) {
-      data[i + 0] += half - 2 * half * Math.random();
-      data[i + 1] += half - 2 * half * Math.random();
-      data[i + 2] += half - 2 * half * Math.random();
-    }
-  };
-  Factory.addGetterSetter(Node2, "noise", 0.2, getNumberValidator(), Factory.afterSetFilter);
-
-  // node_modules/konva/lib/filters/Pixelate.js
-  var Pixelate = function(imageData) {
-    let pixelSize = Math.ceil(this.pixelSize()), width = imageData.width, height = imageData.height, nBinsX = Math.ceil(width / pixelSize), nBinsY = Math.ceil(height / pixelSize), data = imageData.data;
-    if (pixelSize <= 0) {
-      Util.error("pixelSize value can not be <= 0");
-      return;
-    }
-    for (let xBin = 0; xBin < nBinsX; xBin += 1) {
-      for (let yBin = 0; yBin < nBinsY; yBin += 1) {
-        let red = 0;
-        let green = 0;
-        let blue = 0;
-        let alpha = 0;
-        const xBinStart = xBin * pixelSize;
-        const xBinEnd = xBinStart + pixelSize;
-        const yBinStart = yBin * pixelSize;
-        const yBinEnd = yBinStart + pixelSize;
-        let pixelsInBin = 0;
-        for (let x = xBinStart; x < xBinEnd; x += 1) {
-          if (x >= width) {
-            continue;
-          }
-          for (let y = yBinStart; y < yBinEnd; y += 1) {
-            if (y >= height) {
-              continue;
-            }
-            const i = (width * y + x) * 4;
-            red += data[i + 0];
-            green += data[i + 1];
-            blue += data[i + 2];
-            alpha += data[i + 3];
-            pixelsInBin += 1;
-          }
-        }
-        red = red / pixelsInBin;
-        green = green / pixelsInBin;
-        blue = blue / pixelsInBin;
-        alpha = alpha / pixelsInBin;
-        for (let x = xBinStart; x < xBinEnd; x += 1) {
-          if (x >= width) {
-            continue;
-          }
-          for (let y = yBinStart; y < yBinEnd; y += 1) {
-            if (y >= height) {
-              continue;
-            }
-            const i = (width * y + x) * 4;
-            data[i + 0] = red;
-            data[i + 1] = green;
-            data[i + 2] = blue;
-            data[i + 3] = alpha;
-          }
-        }
-      }
-    }
-  };
-  Factory.addGetterSetter(Node2, "pixelSize", 8, getNumberValidator(), Factory.afterSetFilter);
-
-  // node_modules/konva/lib/filters/Posterize.js
-  var Posterize = function(imageData) {
-    const levels = Math.round(this.levels() * 254) + 1, data = imageData.data, len = data.length, scale = 255 / levels;
-    for (let i = 0; i < len; i += 1) {
-      data[i] = Math.floor(data[i] / scale) * scale;
-    }
-  };
-  Factory.addGetterSetter(Node2, "levels", 0.5, getNumberValidator(), Factory.afterSetFilter);
-
-  // node_modules/konva/lib/filters/RGB.js
-  var RGB = function(imageData) {
-    const data = imageData.data, nPixels = data.length, red = this.red(), green = this.green(), blue = this.blue();
-    for (let i = 0; i < nPixels; i += 4) {
-      const brightness = (0.34 * data[i] + 0.5 * data[i + 1] + 0.16 * data[i + 2]) / 255;
-      data[i] = brightness * red;
-      data[i + 1] = brightness * green;
-      data[i + 2] = brightness * blue;
-      data[i + 3] = data[i + 3];
-    }
-  };
-  Factory.addGetterSetter(Node2, "red", 0, function(val) {
-    this._filterUpToDate = false;
-    if (val > 255) {
-      return 255;
-    } else if (val < 0) {
-      return 0;
-    } else {
-      return Math.round(val);
-    }
-  });
-  Factory.addGetterSetter(Node2, "green", 0, function(val) {
-    this._filterUpToDate = false;
-    if (val > 255) {
-      return 255;
-    } else if (val < 0) {
-      return 0;
-    } else {
-      return Math.round(val);
-    }
-  });
-  Factory.addGetterSetter(Node2, "blue", 0, RGBComponent, Factory.afterSetFilter);
-
-  // node_modules/konva/lib/filters/RGBA.js
-  var RGBA = function(imageData) {
-    const data = imageData.data, nPixels = data.length, red = this.red(), green = this.green(), blue = this.blue(), alpha = this.alpha();
-    for (let i = 0; i < nPixels; i += 4) {
-      const ia = 1 - alpha;
-      data[i] = red * alpha + data[i] * ia;
-      data[i + 1] = green * alpha + data[i + 1] * ia;
-      data[i + 2] = blue * alpha + data[i + 2] * ia;
-    }
-  };
-  Factory.addGetterSetter(Node2, "red", 0, function(val) {
-    this._filterUpToDate = false;
-    if (val > 255) {
-      return 255;
-    } else if (val < 0) {
-      return 0;
-    } else {
-      return Math.round(val);
-    }
-  });
-  Factory.addGetterSetter(Node2, "green", 0, function(val) {
-    this._filterUpToDate = false;
-    if (val > 255) {
-      return 255;
-    } else if (val < 0) {
-      return 0;
-    } else {
-      return Math.round(val);
-    }
-  });
-  Factory.addGetterSetter(Node2, "blue", 0, RGBComponent, Factory.afterSetFilter);
-  Factory.addGetterSetter(Node2, "alpha", 1, function(val) {
-    this._filterUpToDate = false;
-    if (val > 1) {
-      return 1;
-    } else if (val < 0) {
-      return 0;
-    } else {
-      return val;
-    }
-  });
-
-  // node_modules/konva/lib/filters/Sepia.js
-  var Sepia = function(imageData) {
-    const data = imageData.data, nPixels = data.length;
-    for (let i = 0; i < nPixels; i += 4) {
-      const r = data[i + 0];
-      const g = data[i + 1];
-      const b = data[i + 2];
-      data[i + 0] = Math.min(255, r * 0.393 + g * 0.769 + b * 0.189);
-      data[i + 1] = Math.min(255, r * 0.349 + g * 0.686 + b * 0.168);
-      data[i + 2] = Math.min(255, r * 0.272 + g * 0.534 + b * 0.131);
-    }
-  };
-
-  // node_modules/konva/lib/filters/Solarize.js
-  var Solarize = function(imageData) {
-    const threshold = 128;
-    const d = imageData.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const r = d[i], g = d[i + 1], b = d[i + 2];
-      const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      if (L >= threshold) {
-        d[i] = 255 - r;
-        d[i + 1] = 255 - g;
-        d[i + 2] = 255 - b;
-      }
-    }
-    return imageData;
-  };
-
-  // node_modules/konva/lib/filters/Threshold.js
-  var Threshold = function(imageData) {
-    const level = this.threshold() * 255, data = imageData.data, len = data.length;
-    for (let i = 0; i < len; i += 1) {
-      data[i] = data[i] < level ? 0 : 255;
-    }
-  };
-  Factory.addGetterSetter(Node2, "threshold", 0.5, getNumberValidator(), Factory.afterSetFilter);
-
-  // node_modules/konva/lib/_FullInternals.js
-  var Konva3 = Konva2.Util._assign(Konva2, {
-    Arc,
-    Arrow,
-    Circle,
-    Ellipse,
-    Image: Image2,
-    Label,
-    Tag,
-    Line,
-    Path,
-    Rect,
-    RegularPolygon,
-    Ring,
-    Sprite,
-    Star,
-    Text,
-    TextPath,
-    Transformer,
-    Wedge,
-    Filters: {
-      Blur,
-      Brightness,
-      Brighten,
-      Contrast,
-      Emboss,
-      Enhance,
-      Grayscale,
-      HSL,
-      HSV,
-      Invert,
-      Kaleidoscope,
-      Mask,
-      Noise,
-      Pixelate,
-      Posterize,
-      RGB,
-      RGBA,
-      Sepia,
-      Solarize,
-      Threshold
-    }
-  });
-
-  // node_modules/konva/lib/index.js
-  var lib_default = Konva3;
-
-  // codex_image/webui/frontend/src/image-editor-canvas.ts
-  var IMAGE_EDITOR_MAX_EXPORT_EDGE = 4096;
-  var IMAGE_EDITOR_LAYER_THUMB_SIZE = 96;
-  var pixelSnapshots = /* @__PURE__ */ new WeakMap();
-  function markImageEditorCanvasChanged(canvas) {
-    pixelSnapshots.delete(canvas);
-  }
-  function rememberImageEditorCanvasSnapshot(canvas, snapshot2) {
-    pixelSnapshots.set(canvas, snapshot2);
-  }
-  function captureImageEditorCanvas(canvas) {
-    const previous = pixelSnapshots.get(canvas);
-    if (previous && previous.width === canvas.width && previous.height === canvas.height && previous.width > 0) return previous;
-    const snapshot2 = imageEditorCanvasSnapshot(canvas);
-    if (!snapshot2) throw new Error(translate("imageEditor.canvasCreateFailed"));
-    pixelSnapshots.set(canvas, snapshot2);
-    return snapshot2;
-  }
-  function editedUploadFilename(name) {
-    const sourceName3 = String(name || "input.png");
-    const dotIndex = sourceName3.lastIndexOf(".");
-    const base = dotIndex > 0 ? sourceName3.slice(0, dotIndex) : sourceName3;
-    return `${base}-edited.png`;
-  }
-  function imageEditorCanvasSnapshot(canvas) {
-    if (!canvas) return null;
-    const snapshot2 = document.createElement("canvas");
-    snapshot2.width = canvas.width;
-    snapshot2.height = canvas.height;
-    const ctx = snapshot2.getContext("2d");
-    if (!ctx) return null;
-    ctx.drawImage(canvas, 0, 0);
-    return snapshot2;
-  }
-  function imageEditorLayerAttrs(node) {
-    return {
-      x: node.x(),
-      y: node.y(),
-      width: node.width(),
-      height: node.height(),
-      scaleX: node.scaleX(),
-      scaleY: node.scaleY(),
-      rotation: node.rotation(),
-      opacity: node.opacity()
-    };
-  }
-  async function loadImageEditorImage(file) {
-    const objectUrl = URL.createObjectURL(file);
-    try {
-      const image = new Image();
-      image.decoding = "async";
-      image.src = objectUrl;
-      await image.decode();
-      return image;
-    } finally {
-      URL.revokeObjectURL(objectUrl);
-    }
-  }
-  function imageEditorExportDimensions(image) {
-    const width = image.naturalWidth || image.width;
-    const height = image.naturalHeight || image.height;
-    const longest = Math.max(width, height);
-    if (longest <= IMAGE_EDITOR_MAX_EXPORT_EDGE) {
-      return { width, height, scale: 1 };
-    }
-    const scale = IMAGE_EDITOR_MAX_EXPORT_EDGE / longest;
-    return {
-      width: Math.max(1, Math.round(width * scale)),
-      height: Math.max(1, Math.round(height * scale)),
-      scale
-    };
-  }
-  function imageEditorCanvasFromImage(image, dimensions2 = imageEditorExportDimensions(image)) {
-    const canvas = document.createElement("canvas");
-    canvas.width = dimensions2.width;
-    canvas.height = dimensions2.height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error(translate("imageEditor.canvasCreateFailed"));
-    ctx.drawImage(image, 0, 0, dimensions2.width, dimensions2.height);
-    return canvas;
-  }
-  function imageEditorClampedCanvasDimensions(width, height) {
-    return {
-      width: Math.max(1, Math.min(IMAGE_EDITOR_MAX_EXPORT_EDGE, Math.round(width))),
-      height: Math.max(1, Math.min(IMAGE_EDITOR_MAX_EXPORT_EDGE, Math.round(height)))
-    };
-  }
-  function resizeImageEditorBackingCanvas(canvas, width, height, offsetX, offsetY) {
-    if (!canvas) return;
-    if (canvas.width === width && canvas.height === height && !offsetX && !offsetY) return;
-    markImageEditorCanvasChanged(canvas);
-    const snapshot2 = imageEditorCanvasSnapshot(canvas);
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    if (!ctx) return;
-    canvas.width = width;
-    canvas.height = height;
-    ctx.clearRect(0, 0, width, height);
-    if (snapshot2) {
-      ctx.drawImage(snapshot2, offsetX, offsetY);
-      snapshot2.width = snapshot2.height = 0;
-    }
-  }
-  function imageEditorExportBlob(canvas) {
-    return new Promise((resolve, reject) => {
-      canvas.toBlob((blob) => {
-        if (blob) {
-          resolve(blob);
-        } else {
-          reject(new Error(translate("imageEditor.saveFailed")));
-        }
-      }, "image/png");
-    });
-  }
-  function imageEditorLayerThumbnailUrl(layer) {
-    if (!layer.canvas?.width || !layer.canvas?.height) return "";
-    try {
-      const thumbnailCanvas = document.createElement("canvas");
-      thumbnailCanvas.width = IMAGE_EDITOR_LAYER_THUMB_SIZE;
-      thumbnailCanvas.height = IMAGE_EDITOR_LAYER_THUMB_SIZE;
-      const ctx = thumbnailCanvas.getContext("2d");
-      if (!ctx) return "";
-      const scale = Math.min(
-        thumbnailCanvas.width / Math.max(1, layer.canvas.width),
-        thumbnailCanvas.height / Math.max(1, layer.canvas.height)
-      );
-      const width = Math.max(1, Math.round(layer.canvas.width * scale));
-      const height = Math.max(1, Math.round(layer.canvas.height * scale));
-      ctx.drawImage(
-        layer.canvas,
-        Math.round((thumbnailCanvas.width - width) / 2),
-        Math.round((thumbnailCanvas.height - height) / 2),
-        width,
-        height
-      );
-      return thumbnailCanvas.toDataURL("image/png");
-    } catch {
-      return "";
-    }
-  }
-
   // codex_image/webui/frontend/src/image-editor-geometry.ts
   function normalizedRect(start, end) {
     const left = Math.min(start.x, end.x);
@@ -38496,7 +35680,7 @@ js: import "konva/skia-backend";
       const points = [start.x, start.y, end.x, end.y];
       const geometry = imageEditorArrowGeometry(start, end, getBrushSettings().strokeWidth);
       if (!previewNode) {
-        previewNode = new lib_default.Arrow({
+        previewNode = new Arrow({
           points,
           stroke: getBrushSettings().color,
           fill: getBrushSettings().color,
@@ -39461,7 +36645,7 @@ js: import "konva/skia-backend";
       imageEditorState.konvaStage?.height?.() || canvas.height,
       Boolean(options.isBase)
     );
-    const node = new lib_default.Image({
+    const node = new Image2({
       image: canvas,
       x: attrs.x,
       y: attrs.y,
@@ -39539,7 +36723,7 @@ js: import "konva/skia-backend";
   }
   function createImageEditorMarkNode() {
     if (!imageEditorState.workCanvas) return null;
-    const markNode = new lib_default.Image({
+    const markNode = new Image2({
       image: imageEditorState.workCanvas,
       x: 0,
       y: 0,
@@ -39569,13 +36753,13 @@ js: import "konva/skia-backend";
     if (!container) throw new Error(translate("imageEditor.canvasCreateFailed"));
     destroyImageEditorKonva();
     container.innerHTML = "";
-    const stage = new lib_default.Stage({
+    const stage = new Core_default.Stage({
       container,
       width,
       height
     });
-    const layer = new lib_default.Layer();
-    const transformer = new lib_default.Transformer({
+    const layer = new Core_default.Layer();
+    const transformer = new Transformer({
       rotateEnabled: true,
       keepRatio: true,
       shiftBehavior: "inverted",

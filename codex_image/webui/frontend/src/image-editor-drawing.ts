@@ -1,4 +1,5 @@
-import Konva from "konva";
+import type { Layer } from "konva/lib/Layer";
+import { Arrow } from "konva/lib/shapes/Arrow";
 import { markImageEditorCanvasChanged } from "./image-editor-canvas";
 import { imageEditorArrowGeometry } from "./image-editor-geometry";
 import type { ImageEditorLayer } from "./image-editor-types";
@@ -6,7 +7,7 @@ import type { ImageEditorLayer } from "./image-editor-types";
 export interface ImageEditorDrawingDependencies {
   getBrushSettings: () => { color: string; strokeWidth: number };
   getOverlayCanvas: () => HTMLCanvasElement | null;
-  getKonvaLayer: () => Konva.Layer | null;
+  getKonvaLayer: () => Layer | null;
   imageEditorBrushBoundaryContext: () => CanvasRenderingContext2D | null;
   imageEditorBrushOverlayContext: () => CanvasRenderingContext2D | null;
   imageEditorContext: () => CanvasRenderingContext2D | null;
@@ -14,7 +15,7 @@ export interface ImageEditorDrawingDependencies {
 
 export function createImageEditorDrawing(dependencies: ImageEditorDrawingDependencies) {
   const { getBrushSettings, getOverlayCanvas, getKonvaLayer, imageEditorBrushBoundaryContext, imageEditorBrushOverlayContext, imageEditorContext } = dependencies;
-  let previewNode: Konva.Arrow | null = null;
+  let previewNode: Arrow | null = null;
   function configureImageEditorStroke(ctx: any, options: any = {}) {
     if (!ctx) return;
     ctx.strokeStyle = getBrushSettings().color;
@@ -98,7 +99,7 @@ export function createImageEditorDrawing(dependencies: ImageEditorDrawingDepende
     const points = [start.x, start.y, end.x, end.y];
     const geometry = imageEditorArrowGeometry(start, end, getBrushSettings().strokeWidth);
     if (!previewNode) {
-      previewNode = new Konva.Arrow({
+      previewNode = new Arrow({
         points,
         stroke: getBrushSettings().color,
         fill: getBrushSettings().color,
