@@ -104,6 +104,8 @@ For source installs only: use **Python 3.11.18, 3.12.16, 3.13.18, 3.14.10, 3.15.
 
 ## Install
 
+These steps install dependencies for both the WebUI and CLI. For the CLI alone, clone the repository and skip to [CLI](#cli).
+
 These commands use a macOS/Linux shell. In Windows PowerShell, replace `python3` with `py -3` (or `python` without the Python Launcher), and `.venv/bin/python` with `.venv\Scripts\python.exe`.
 
 ```bash
@@ -213,11 +215,33 @@ Open Manage Prompt Templates to save and reuse longer prompts, with categories, 
 
 ## CLI
 
+The CLI uses your local Codex login and supports generation, reference images, edits, masks, and `--dry-run`. With the full source environment, run this from the repository root.
+
 ```bash
 .venv/bin/python -m codex_image generate --prompt "A clean product photo of a ceramic mug" --out output/mug.png
 ```
 
-References, editing, masks, and dry runs are supported; see `--help` for all options.
+### Install the CLI alone
+
+From the repository root, create a dedicated virtual environment. The installer checks the Python and pip security baselines above and verifies dependency hashes against the existing locks. The CLI needs only Pillow and certifi at runtime and excludes the WebUI. If pip is outdated, follow the upgrade instructions above using the CLI environment's Python path below.
+
+**macOS or Linux**
+
+```bash
+python3 -m venv ../conjure-cli
+../conjure-cli/bin/python scripts/install-cli.py
+../conjure-cli/bin/codex-image --help
+```
+
+**Windows PowerShell**
+
+```powershell
+py -3 -m venv ..\conjure-cli
+..\conjure-cli\Scripts\python.exe scripts\install-cli.py
+..\conjure-cli\Scripts\codex-image.exe --help
+```
+
+Once the environment is active, use `codex-image` or `python -m codex_image` from any directory. After updating the source, rerun `scripts/install-cli.py` with that environment's Python to upgrade. To uninstall, run `python -m pip uninstall ilab-conjure`. The script refuses to overwrite an installed full package. For the WebUI, follow the [full installation steps](#install) in a separate `.venv`.
 
 ## Development
 

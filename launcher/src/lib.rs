@@ -10,6 +10,7 @@ use std::{
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
+mod browser;
 mod locale;
 pub mod standard_update;
 pub use locale::{
@@ -796,16 +797,16 @@ impl WebUiService {
     }
 
     pub fn open_webui(&self) -> Result<()> {
-        open::that(self.config.url()).context("failed to open WebUI in the default browser")
+        browser::open_url(&self.config.url()).context("failed to open WebUI in the default browser")
     }
 
     pub fn open_settings(&self) -> Result<()> {
-        open::that(self.config.settings_url())
+        browser::open_url(&self.config.settings_url())
             .context("failed to open WebUI settings in the default browser")
     }
 
     pub fn open_history(&self) -> Result<()> {
-        open::that(self.config.history_url())
+        browser::open_url(&self.config.history_url())
             .context("failed to open history library in the default browser")
     }
 
@@ -821,7 +822,8 @@ impl WebUiService {
         match show_platform_update_window(&check, &labels, install_action)? {
             UpdateDialogAction::Close => Ok(UpdateOutcome::Continue),
             UpdateDialogAction::OpenRelease => {
-                open::that(&check.release_url).context("failed to open GitHub release page")?;
+                browser::open_url(&check.release_url)
+                    .context("failed to open GitHub release page")?;
                 Ok(UpdateOutcome::Continue)
             }
             UpdateDialogAction::InstallUpdate => match install_action {
@@ -838,7 +840,7 @@ impl WebUiService {
                         .download_url
                         .as_ref()
                         .ok_or_else(|| anyhow!("standard package download URL is not available"))?;
-                    open::that(url).context("failed to open update package download")?;
+                    browser::open_url(url).context("failed to open update package download")?;
                     Ok(UpdateOutcome::Continue)
                 }
                 UpdateInstallAction::None => Ok(UpdateOutcome::Continue),
@@ -852,7 +854,8 @@ impl WebUiService {
         match show_platform_about_window(&info, &labels)? {
             AboutAction::Close => Ok(UpdateOutcome::Continue),
             AboutAction::OpenProject => {
-                open::that(PROJECT_URL).context("failed to open open-source project page")?;
+                browser::open_url(PROJECT_URL)
+                    .context("failed to open open-source project page")?;
                 Ok(UpdateOutcome::Continue)
             }
             AboutAction::CheckUpdates => self.check_for_updates(locale),

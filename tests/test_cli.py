@@ -166,6 +166,25 @@ class CLITests(unittest.TestCase):
         self.assertEqual(exit_code, 0)
         self.assertEqual(self.out_path.read_bytes(), TEST_PNG_BYTES)
 
+    def test_edit_dry_run_includes_mask_without_generating_an_image(self) -> None:
+        from codex_image.cli import main
+
+        write_auth_file(self.auth_path)
+        image = self.base / "reference.png"
+        image.write_bytes(TEST_PNG_BYTES)
+        transport = FakeTransport([])
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            code = main([
+                "edit", "--prompt", "change background", "--image", str(image), "--mask", str(image),
+                "--auth-file", str(self.auth_path), "--out", str(self.out_path), "--dry-run",
+            ], transport=transport)
+        self.assertEqual(code, 0)
+        tool = json.loads(output.getvalue())["tools"][0]
+        self.assertEqual(tool["action"], "edit")
+        self.assertEqual(tool["input_image_mask"]["image_url"], f"data:image/png;base64,{TEST_PNG_BASE64}")
+        self.assertFalse(transport.requests)
+        self.assertFalse(self.out_path.exists())
+
     def test_run_edit_passes_moderation_to_request(self) -> None:
         write_auth_file(self.auth_path, access_token="cli-token", account_id="acct-cli")
         input_image = self.base / "input.png"

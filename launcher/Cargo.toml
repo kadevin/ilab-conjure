@@ -10,7 +10,6 @@ license = "AGPL-3.0-only"
 anyhow = "1.0"
 base64 = "0.22"
 ed25519-dalek = "3.0"
-open = "5.3.6"
 serde_json = "1.0.157"
 # The launcher streams hashes, uses no clipboard menu commands, and needs
 # an event loop without raw window handles. Keep the Unix desktop backends.

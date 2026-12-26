@@ -10,13 +10,14 @@ import uuid
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Literal
-
-from fastapi import UploadFile
+from typing import TYPE_CHECKING, Any, Iterable, Literal
 
 from .atomic_files import _fsync_parent, atomic_write_text
 from .reference_file_policy import REFERENCE_FILE_TYPES, ReferenceFileFamily
 from .storage_utils import utc_now
+
+if TYPE_CHECKING:
+    from fastapi import UploadFile
 
 
 MAX_REFERENCE_FILE_BYTES = 50 * 1024 * 1024

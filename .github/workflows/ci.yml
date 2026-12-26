@@ -180,6 +180,56 @@ jobs:
       - name: Run isolated browser regressions
         run: npm run test:browser
 
+  cli-install:
+    name: Standalone CLI (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.14.10"
+          cache: pip
+
+      - name: Install CLI and test both entry points outside the checkout
+        shell: bash
+        run: |
+          set -eu
+          python -m venv .venv
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            export PATH="$PWD/.venv/Scripts:$PATH"
+          else
+            export PATH="$PWD/.venv/bin:$PATH"
+          fi
+          python -m pip install --require-hashes -r requirements-build.txt
+          python scripts/install-cli.py
+          python -m pip check
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            python -m unittest tests.test_client tests.test_auth -v
+          fi
+          work=$(mktemp -d)
+          mkdir "$work/tests"
+          cp tests/helpers.py tests/test_cli.py "$work/tests/"
+          cd "$work"
+          python - <<'PY'
+          from importlib.metadata import requires
+          from importlib.util import find_spec
+
+          assert {pin.partition("==")[0].lower() for pin in requires("ilab-conjure")} == {"certifi", "pillow"}
+          for name in ("codex_image.webui", "fastapi", "httpx", "multipart", "starlette", "uvicorn"):
+              assert find_spec(name) is None, name
+          PY
+          codex-image generate --help
+          python -m codex_image edit --help
+          python -m unittest tests.test_cli -v
+
   rust-launcher:
     name: Rust launcher (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
