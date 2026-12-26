@@ -39,9 +39,12 @@ class ReleaseContractTests(unittest.TestCase):
         workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(
             encoding="utf-8"
         )
-        self.assertIn("test ! -e AGENT.md", workflow)
-        self.assertIn("test ! -e AGENTS.md", workflow)
-        self.assertIn("test -f DESIGN.md", workflow)
+        self.assertIn("run: python scripts/check-public-export.py", workflow)
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/check-public-export.py")],
+            cwd=ROOT, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_runtime_version_is_the_single_release_version_source(self) -> None:
         version_source = (ROOT / "codex_image" / "version.py").read_text(encoding="utf-8")

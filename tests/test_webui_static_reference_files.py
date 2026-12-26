@@ -136,7 +136,10 @@ class ReferenceFileFrontendContractTests(unittest.TestCase):
               throw new Error("full filename is not keyboard/title accessible");
             }}
             const classes = tile.children.map((child) => child.className);
-            if (classes.includes("reference-file-meta")) throw new Error("visible metadata leaked into tile");
+            const allowedClasses = ["reference-file-icon", "reference-file-name", "thumb-remove reference-file-remove"];
+            if (classes.length !== allowedClasses.length || classes.some((name) => !allowedClasses.includes(name))) {{
+              throw new Error(`file tile includes a redundant decoration or metadata: ${{classes.join(", ")}}`);
+            }}
             const icons = tile.children.filter((child) => child.className === "reference-file-icon" && child.innerHTML.includes("<svg"));
             if (icons.length !== 1) throw new Error(`expected one SVG icon, got ${{icons.length}}`);
             const names = tile.children.filter((child) => child.className === "reference-file-name" && child.textContent === {filename!r});

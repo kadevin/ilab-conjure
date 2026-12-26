@@ -1,161 +1,131 @@
 # Contributing
 
-Thanks for your interest in improving iLab CONJURE.
+## Development checks
 
-Dependency updates use the hash-locked runtime and build-tool inputs. Use a
-project-local environment with a security-supported Python patch release and
-the Node version in `.node-version`; do not replace system runtimes:
+Keep changes focused. Use a [project-local environment](README.en.md#install)
+with a security-supported Python patch release and the Node version in
+[`.node-version`](.node-version). Leave system runtimes unchanged. Install
+frontend dependencies with `npm ci` and run the relevant checks.
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+python -m tests.frontend_runner
+python -m tests.frontend_runner ux_recovery.test.ts
+python -m tests.frontend_runner tests.test_webui_static_layout.WebUIStaticLayoutTests.test_orientation_events_preserve_requested_direction
+npm run check:webui
+```
+
+Include regenerated assets under `codex_image/webui/static/` with TypeScript
+and CSS changes. After staging, run `python scripts/check-public-export.py`.
+It checks the Git index, including force-added files, using staged content.
+Keep [DESIGN.md](DESIGN.md) tracked. Review the staged diff for credentials,
+private paths, local agent rules, inputs, outputs, task databases and logs.
+Keep all of these out of commits.
+
+The [frontend runner](tests/frontend_runner.py) discovers pure `*.test.ts` and
+`*.test.cjs` suites and inline Node tests marked with `@frontend_test`.
+Local unittest discovery includes them automatically. Keep legacy module
+entrypoints working without adding duplicate wrappers. [CI](.github/workflows/ci.yml)
+runs pure suites once in the WebUI job and sets `ILAB_SKIP_PURE_FRONTEND_TESTS=1`
+in the Python matrix. Tests using the real backend catalog or reference-file
+policy still run on each Python version.
+
+Maintain one source of expectations per contract. See
+[test_generation_catalog.py](tests/test_generation_catalog.py) for model lists,
+[test_webui_static_pwa.py](tests/test_webui_static_pwa.py) for asset URLs and
+[test_release_contracts.py](tests/test_release_contracts.py) for action pins.
+Keep [module and bootstrap](tests/test_webui_static_architecture.py),
+[short-height layout](tests/test_webui_static_short_height.py) and
+[retired account](tests/test_legacy_account_pool_removed.py) checks together
+in their respective suites.
+Preserve retention and compatibility scenarios when sharing fixtures. Assert
+codec payload fields independently so errors in a shared builder can fail tests.
+
+## Browser checks
+
+```bash
+npx --no-install playwright install chromium
+QA_PYTHON=.venv/bin/python npm run test:browser
+```
+
+The [Chromium runner](scripts/check-browser-ci.mjs) lists the automated cases
+and manages its own loopback fixture. For manual acceptance, start
+`.venv/bin/python -m tests.browser_fixture` and open the
+[fixture index](http://127.0.0.1:18792/qa) in the in-app browser. Use a
+dedicated origin with synthetic data only. The harness removes service workers
+and caches there, reloads if needed and disables PWA registration. Stop it with
+Ctrl+C to clean up temporary files.
+
+Run affected pages individually, including the full layout and settings suites
+when CI covers only a subset. Check each JSON report for `passed: true`
+and treat startup errors, unhandled rejections and failed resources as failures.
+Prompt paste also requires zero unexpected requests. For history comparisons,
+pass `--baseline-bundle PATH` and open `/qa/history?variant=baseline`.
+`tests.history_browser_fixture` remains an alias.
+
+The layout and feedback suites simulate coarse-pointer styles and interaction
+states. Model discovery uses synthetic replies. Test native touch and pointer
+events, offline PWA behavior and provider connectivity separately when affected.
+
+For API key autofill, use a separate Chrome or Edge profile with synthetic
+credentials saved for the fixture origin. Reproduce autofill on the previous
+version at `/qa-app` or record the coverage gap. Verify that new and existing
+editors stay empty before and after focus and reopening. Check typing, pasting,
+press-to-reveal masking and cancellation without saving. Never use or record
+real credentials. Static attributes alone cannot establish autofill behavior.
+
+## Dependency updates
 
 ```bash
 pip-compile --generate-hashes --output-file=requirements-webui.txt --strip-extras pyproject.toml requirements-webui.in
 pip-compile --allow-unsafe --generate-hashes --output-file=requirements-build.txt --strip-extras requirements-build.in
 ```
 
-Restore the explicit `--require-hashes` directive after regeneration. Keep
-`colorama` unconditional in the input so pip-compile generates its hashes
-on every platform. Restore `; platform_system == "Windows"` on the output
-`colorama` pin to match Click. The startup check understands this marker.
-Keep the PEP 517 backend in `pyproject.toml` synchronized with
-`requirements-build.in`.
-Audit both Python locks with `pip-audit --disable-pip --require-hashes -r FILE`:
-these fully resolved locks must be checked even when packages are already
-installed in the audit environment. CI uses `python scripts/audit_runtime.py`
-to cover Windows pins on Linux and apply the temporary Pillow exception.
-Also audit the complete npm lock (including build dependencies),
-and `launcher/Cargo.lock`. The dependency-audit workflow runs these checks on
-dependency PRs and weekly; warnings still require a reachability assessment.
-See [dependency security notes](docs/dependency-security.md) for the current
-runtime baseline and deferred upstream warnings.
+Restore `--require-hashes` on both locks. Keep `colorama` unconditional in the
+input for cross-platform hash generation and restore `; platform_system == "Windows"`
+on the output pin for Click and the startup check. Synchronize the PEP 517
+backend in `pyproject.toml` and `requirements-build.in`.
 
-Before opening a pull request:
+Audit both complete Python locks with `pip-audit --disable-pip --require-hashes -r FILE`
+even if packages are installed. For the runtime lock, CI uses
+`python scripts/audit_runtime.py` to include Windows pins on Linux and handle
+the temporary Pillow exception. The [dependency audit](.github/workflows/dependency-audit.yml)
+also checks the full npm lock including build dependencies and `launcher/Cargo.lock`
+on dependency PRs and weekly. Assess warning reachability using the
+[dependency security notes](docs/dependency-security.md).
 
-1. Keep changes focused.
-2. Do not commit local inputs, outputs, credentials, task databases, or logs.
-3. Run the relevant checks:
+## Releases
 
-```bash
-.venv/bin/python -m unittest discover -s tests -v
-npm run check:webui
-```
+Merging to `main` runs CI only. Both [Portable Release](.github/workflows/release-portable.yml)
+entry points require successful CI on the exact commit before packaging.
 
-Frontend TypeScript and CSS changes should include the generated static assets
-under `codex_image/webui/static/`.
+- Push its `vMAJOR.MINOR.PATCH` tag to trigger a release.
+- For a manual run, use the full commit SHA as `ref` and its existing version
+  tag as `release_tag`. A blank tag enables detection. An untagged commit
+  produces development artifacts only.
 
-For focused frontend behavior checks, install Node dependencies with `npm ci`,
-then run the shared runner (Python standard library only):
+Include fixes in the candidate commit. Reruns use the original commit. Never
+move a published tag. Release notes must use the exact Markdown version section
+and have no draft marker. The legacy “本版详情” marker is optional.
 
-```bash
-python -m tests.frontend_runner
-python -m tests.frontend_runner ux_recovery.test.ts
-python -m tests.frontend_runner tests.test_webui_static_layout.WebUIStaticLayoutTests.test_orientation_events_preserve_requested_direction
-```
+Before upload, `scripts/check-package-smoke.py` checks the final ZIP/DMG checksum,
+bundled Python and dependencies, codecs and isolated server routes. Launch every
+supported native package and [test its update path](README.en.md#app-packages).
+Check user confirmation, signatures and hashes for macOS and portable updates,
+manual replacement for standard Windows ZIPs, and preservation of user data.
+Quit the old instance before replacing files. Check that portable updates
+preserve `data/` and back up replaced files in `.backup/`.
+On dependency failure, check connectivity or use a complete package. Preserve
+settings, gallery and task data during recovery.
 
-Local `unittest discover` automatically collects every pure `*.test.ts` and
-`*.test.cjs` file through `test_frontend_suites.py`. Do not add manual wrappers.
-Old domain-specific module commands remain compatibility entrypoints and do not
-duplicate discovery. Inline Node harnesses use `@frontend_test`; the shared runner
-discovers those marked methods as well, preserving their scenarios and test IDs.
-In CI, the WebUI job runs these pure frontend tests once and checks generated assets; the Python version matrix
-sets `ILAB_SKIP_PURE_FRONTEND_TESTS=1` to avoid repeating that work. The two tests
-that pass a real backend catalog into TypeScript, and the reference-file icon test
-that reads the backend file policy, remain in every Python job.
-Keep the full expected model list in `test_generation_catalog.py`, asset URL
-consistency in `test_webui_static_pwa.py`, and action pins in
-`test_release_contracts.py`, rather than copying those lists into feature tests.
-Frontend module and bootstrap contracts live in `test_webui_static_architecture.py`,
-short-height layout contracts in `test_webui_static_short_height.py`, and retired
-account entrypoint contracts in `test_legacy_account_pool_removed.py`. Keep data
-retention and compatibility scenarios even when consolidating their fixtures.
-Codec payload tests must assert independent expected fields, rather than compare
-two callers of the same payload builder. Public repository boundaries are checked
-against the actual Git index and CI guard, not a historical export allowlist.
+`scripts/publish-release.py` signs manifests before external writes, uploads to
+a draft and verifies asset names, sizes and SHA-256 using the numeric draft ID.
+The tag endpoint only returns published releases. Inspect failures before
+retrying. A rerun can resume a draft but cannot overwrite a published release.
+If publication or confirmation fails, check whether the write already succeeded.
+GitHub CLI errors retain bounded, redacted stderr and are never retried automatically.
 
-The real-browser suites share an isolated host:
-
-```bash
-.venv/bin/python -m tests.browser_fixture
-```
-
-Open `http://127.0.0.1:18792/qa` in the in-app browser and run the history,
-image-mentions, prompt-paste, workbench-layout and api-settings pages one at a time. Each page displays a JSON
-report with `passed`; prompt-paste also requires zero unexpected resource
-requests. The host uses synthetic data, binds only to loopback, and removes its
-temporary files on normal shutdown. Stop it with Ctrl+C after acceptance.
-Before each suite, the harness unregisters service workers and clears caches on
-this dedicated fixture origin, reloading once if an old worker still controls it.
-The workbench suite checks viewport and sidebar boundaries, gallery growth, themes,
-parameter layouts and mobile restoration with synthetic data. It also activates
-the coarse-pointer stylesheet branch to verify the three-line prompt minimum at
-the touch font size, including ancestor clipping and toolbar overlap with find
-expanded; this does not emulate native touch events or change matchMedia.
-The API settings suite checks advanced values through folding, saving, reopening,
-cancellation and copying against isolated storage, plus responsive fields in both
-themes and Chinese/English. Model discovery uses a synthetic response; it does not
-verify external provider connectivity or native password-manager autofill.
-The `appearance` page checks the top-bar color popover, live preview, cancellation,
-persistence, both entry pages, light/dark modes, responsive positioning, mobile More
-and settings handoffs, keyboard focus and cross-document synchronization.
-The `workbench-feedback` page checks inline find/replace, focus restoration,
-responsive toolbar geometry, placeholder contrast and shared button/card states
-in both themes. It maps CSS interaction pseudo-classes to equally specific test
-attributes for deterministic color checks; this does not emulate native pointer events.
-The `api-provider-delete` page verifies default reassignment, rejected and delayed
-writes, duplicate actions, preserved credentials and selections, and deletion
-persistence after reload using synthetic providers and the real settings backend.
-The `recent-asset-refresh` page submits synthetic reference images and checks
-that delayed thumbnails do not blank the recent row when it reorders.
-Fixture app pages disable PWA registration and report startup errors, unhandled
-rejections and failed resources as failures. These suites do not test offline PWA
-behavior; do not host them on an origin containing real user data.
-For a history bundle comparison, pass `--baseline-bundle PATH` and open
-`/qa/history?variant=baseline`. The old `tests.history_browser_fixture` command
-remains an alias. CI runs Chromium checks for compact layout, provider deletion,
-task menu deletion, recent reference refresh, backup navigation and transfer
-cancellation with `npm run test:browser`. Install its browser with
-`npx --no-install playwright install chromium`; set `QA_PYTHON` to the project
-Python executable for local runs. The runner owns a loopback-only fixture and
-cleans up its browser and server. Other browser pages remain manual acceptance;
-Node-only tests do not cover these browser behaviors.
-
-API Key autofill changes also need manual Chrome/Edge acceptance on `/qa-app`.
-Use a separate test profile with synthetic credentials saved for the fixture
-origin. First confirm that the previous version actually fills the saved password;
-if it does not, record the reproduction gap rather than claiming autofill coverage.
-With the fix, verify that new and existing provider editors stay empty before and
-after focus and after reopening. Check typing/pasting, press-to-reveal masking,
-and cancellation without saving. Static attribute checks and a browser with no
-matching saved credentials do not replace this check. Never use or record real
-passwords or API keys in acceptance evidence.
-
-Release jobs inspect the final ZIP/DMG with `scripts/check-package-smoke.py`
-before uploading artifacts: archive checksum, bundled Python/dependencies,
-image codecs, and an isolated server's basic routes. These checks do not replace
-native launcher UI or updater acceptance on each supported platform.
-
-`scripts/publish-release.py` prepares signed manifests before external writes,
-uploads only to a draft, and verifies remote asset names, sizes and SHA-256
-before publishing, using the draft's numeric release ID (the tag endpoint only
-returns published releases). Failures before publication leave a draft for
-inspection; an explicit rerun can resume that draft but cannot overwrite a
-published release. If the final publication request or confirmation fails,
-inspect the existing release first: the write may already have succeeded.
-GitHub CLI errors retain bounded, credential-redacted stderr and are never
-automatically retried. Release notes are
-read from the Markdown version section, without requiring the old “本版详情”
-marker. Notes must name the exact version and no longer be marked as a draft.
-
-Merging to `main` runs CI only. Once the exact commit has passed CI, push
-its `vMAJOR.MINOR.PATCH` tag to trigger `Portable Release`. To run manually,
-use the full commit SHA as `ref` and its existing version tag as
-`release_tag`. Leaving `release_tag` blank enables tag detection.
-An untagged commit produces development artifacts only. Both entry points
-require successful CI on the exact commit before packaging starts.
-Include release fixes in the candidate commit. Rerunning an old workflow
-uses its original commit.
-Do not move an existing published tag to pick up fixes.
-
-For a formal release, confirm that `Upload GitHub release assets` ran and
-succeeded, and that its summary reports the expected tag, commit, release ID
-and verified asset count. A green artifacts-only run is not evidence of
-publication. Finally verify the public release's download links, checksums and
-signed update manifest before declaring the release complete.
+Confirm that `Upload GitHub release assets` succeeded and its summary shows
+the expected tag, commit, release ID and verified asset count. An artifacts-only
+run cannot confirm publication. Verify public downloads, checksums and the
+signed update manifest for each platform.

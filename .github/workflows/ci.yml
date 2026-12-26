@@ -268,39 +268,5 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Check public mirror boundaries
-        run: |
-          test ! -e AGENT.md
-          test ! -e AGENTS.md
-          test -f DESIGN.md
-          test ! -d docs/superpowers
-          python - <<'PY'
-          from pathlib import Path
-          import re
-          import sys
-
-          root = Path(".")
-          forbidden_literals = ["/Users" + "/ilab"]
-          secret_pattern = re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")
-          ignored_dirs = {".git", ".venv", "venv", "node_modules", "__pycache__"}
-          problems = []
-
-          for path in root.rglob("*"):
-              if not path.is_file():
-                  continue
-              if any(part in ignored_dirs for part in path.parts):
-                  continue
-              try:
-                  text = path.read_text(encoding="utf-8")
-              except UnicodeDecodeError:
-                  continue
-              for literal in forbidden_literals:
-                  if literal in text:
-                      problems.append(f"{path}: contains {literal}")
-              if secret_pattern.search(text):
-                  problems.append(f"{path}: contains a long sk-* shaped token")
-
-          if problems:
-              print("\n".join(problems), file=sys.stderr)
-              raise SystemExit(1)
-          PY
+      - name: Check the public Git index
+        run: python scripts/check-public-export.py
