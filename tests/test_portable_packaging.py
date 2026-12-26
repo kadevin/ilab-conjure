@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -585,17 +586,31 @@ hdiutil() { printf 'dmg\n' >> "$TRACE"; touch "$DMG_PATH"; }
             self.assertIn("output", text)
             self.assertIn("webui-auth-settings.json", text)
 
-    def test_portable_release_workflow_runs_after_ci_success(self) -> None:
+    def test_portable_release_only_accepts_version_tag_pushes_and_manual_dispatch(self) -> None:
+        text = Path(".github/workflows/release-portable.yml").read_text(encoding="utf-8")
+        triggers = text.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+        self.assertEqual(
+            re.findall(r"^  (\w+):", triggers, flags=re.MULTILINE),
+            ["push", "workflow_dispatch"],
+        )
+        self.assertEqual(
+            triggers.split("  workflow_dispatch:", 1)[0].split(),
+            ["push:", "tags:", "-", "'v[0-9]+.[0-9]+.[0-9]+'"],
+        )
+        self.assertNotIn("github.event.workflow_run", text)
+        self.assertIn("github.event_name == 'workflow_dispatch'", text)
+        self.assertIn("github.ref_type == 'tag' && !github.event.deleted", text)
+        self.assertIn("github.event_name == 'push' && github.sha || inputs.ref", text)
+        self.assertIn("github.event_name == 'push' && github.ref_name || inputs.release_tag", text)
+        self.assertIn('git rev-parse --verify "refs/tags/${INPUT_RELEASE_TAG}^{commit}"', text)
+        self.assertIn('if [[ "$tag_commit" != "$checkout_ref" ]]', text)
+        self.assertEqual(text.count("needs: [resolve-release, verify-ci]"), 4)
+
+    def test_portable_release_builds_and_verifies_all_packages(self) -> None:
         workflow = Path(".github/workflows/release-portable.yml")
         self.assertTrue(workflow.exists(), f"{workflow} should exist")
 
         text = workflow.read_text(encoding="utf-8")
-        self.assertIn("workflow_run:", text)
-        self.assertIn('workflows: ["CI"]', text)
-        self.assertIn("types: [completed]", text)
-        self.assertIn("github.event.workflow_run.conclusion == 'success'", text)
-        self.assertIn("github.event.workflow_run.event == 'push'", text)
-        self.assertIn("github.event.workflow_run.head_branch == 'main'", text)
         self.assertIn("packaging/windows/build-portable.ps1", text)
         self.assertIn("packaging/macos/build-portable.sh", text)
         self.assertIn("packaging/windows/build-app.ps1", text)

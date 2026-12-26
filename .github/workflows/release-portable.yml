@@ -1,11 +1,9 @@
 name: Portable Release
 
 on:
-  workflow_run:
-    workflows: ["CI"]
-    types: [completed]
-    branches:
-      - main
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
   workflow_dispatch:
     inputs:
       ref:
@@ -32,11 +30,7 @@ jobs:
     timeout-minutes: 5
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.event == 'push' &&
-        github.event.workflow_run.head_branch == 'main'
-      )
+      (github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted)
     outputs:
       checkout-ref: ${{ steps.version.outputs.checkout-ref }}
       tag: ${{ steps.version.outputs.tag }}
@@ -45,24 +39,18 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.ref }}
+          ref: ${{ github.event_name == 'push' && github.sha || inputs.ref }}
           fetch-depth: 0
 
       - name: Resolve version
         id: version
         shell: bash
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          WORKFLOW_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+          INPUT_RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.release_tag }}
         run: |
           set -euo pipefail
           git fetch --tags --force
           checkout_ref="$(git rev-parse HEAD)"
-          if [[ "$EVENT_NAME" == "workflow_run" && "$checkout_ref" != "$WORKFLOW_HEAD_SHA" ]]; then
-            echo "Checked out commit does not match the successful CI workflow commit." >&2
-            exit 1
-          fi
 
           tag=""
           if [[ -n "$INPUT_RELEASE_TAG" ]]; then
@@ -113,7 +101,7 @@ jobs:
               echo "Check the Upload GitHub release assets job for confirmed publication."
             else
               echo "Artifacts only: no release tag points at this commit. GitHub publication will be skipped."
-              echo "If a tag is added later, dispatch this workflow with the exact commit ref and release_tag."
+              echo "Push a version tag to trigger a release, or dispatch with the exact commit ref and release_tag."
             fi
           } >> "$GITHUB_STEP_SUMMARY"; then
             echo "::warning::The release intent summary could not be written."
@@ -129,20 +117,9 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          EVENT_NAME: ${{ github.event_name }}
           CHECKOUT_REF: ${{ needs.resolve-release.outputs.checkout-ref }}
-          WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-          WORKFLOW_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
         run: |
           set -euo pipefail
-          if [[ "$EVENT_NAME" == "workflow_run" ]]; then
-            if [[ "$WORKFLOW_RUN_CONCLUSION" == "success" && "$WORKFLOW_RUN_HEAD_SHA" == "$CHECKOUT_REF" ]]; then
-              exit 0
-            fi
-            echo "No successful CI run exists for release commit $CHECKOUT_REF." >&2
-            exit 1
-          fi
-
           runs_file="$RUNNER_TEMP/ci-runs.json"
           gh api --method GET \
             "/repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
