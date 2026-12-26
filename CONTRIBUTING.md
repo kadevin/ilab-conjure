@@ -144,13 +144,14 @@ automatically retried. Release notes are
 read from the Markdown version section, without requiring the old “本版详情”
 marker. Notes must name the exact version and no longer be marked as a draft.
 
-`Portable Release` packages the exact successful CI commit. Without a version
-tag on that commit, it creates development artifacts and skips GitHub publication;
-the run summary explicitly identifies this mode. Creating a tag after that run
-does not trigger publication. After the tag and exact-commit CI are verified,
-dispatch `Portable Release` with `ref` set to the full commit SHA and
-`release_tag` set to the existing `vMAJOR.MINOR.PATCH` tag. The candidate must
-contain the release fixes; rerunning an old run still uses its old candidate.
+Merging to `main` runs CI only. Once the exact commit has passed CI, push
+its `vMAJOR.MINOR.PATCH` tag to trigger `Portable Release`. To run manually,
+use the full commit SHA as `ref` and its existing version tag as
+`release_tag`. Leaving `release_tag` blank enables tag detection.
+An untagged commit produces development artifacts only. Both entry points
+require successful CI on the exact commit before packaging starts.
+Include release fixes in the candidate commit. Rerunning an old workflow
+uses its original commit.
 Do not move an existing published tag to pick up fixes.
 
 For a formal release, confirm that `Upload GitHub release assets` ran and
