@@ -12,9 +12,13 @@ base64 = "0.22"
 ed25519-dalek = "3.0"
 open = "5.3.6"
 serde_json = "1.0.157"
-sha2 = "0.11"
-tray-icon = "0.24.1"
-winit = "0.30"
+# The launcher streams hashes, uses no clipboard menu commands, and needs
+# an event loop without raw window handles. Keep the Unix desktop backends.
+sha2 = { version = "0.11", default-features = false }
+tray-icon = { version = "0.24.1", default-features = false, features = ["gtk"] }
+winit = { version = "0.30", default-features = false, features = [
+    "x11", "wayland", "wayland-dlopen", "wayland-csd-adwaita",
+] }
 
 [[bin]]
 name = "ilab-conjure-standard-updater"

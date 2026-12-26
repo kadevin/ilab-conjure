@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import subprocess
 import unittest
 from datetime import date
+from pathlib import Path
 from unittest.mock import patch
 
 from scripts import audit_runtime
@@ -33,6 +35,24 @@ class RuntimeAuditTests(unittest.TestCase):
                 if exempt:
                     expected.extend(["--ignore-vuln", "CVE-2026-137940"])
                 run.assert_called_once_with(expected, check=False)
+
+    def test_audit_includes_windows_dependencies_and_preserves_hashes(self) -> None:
+        original = audit_runtime.LOCK.read_text(encoding="utf-8")
+        self.assertIn(' ; platform_system == "Windows"', original)
+
+        def check_input(command, *, check):
+            audit_file = Path(command[command.index("-r") + 1])
+            self.assertNotEqual(audit_file, audit_runtime.LOCK)
+            self.assertEqual(
+                audit_file.read_text(encoding="utf-8"),
+                original.replace(' ; platform_system == "Windows"', ''),
+            )
+            return subprocess.CompletedProcess(command, 0)
+
+        with patch("scripts.audit_runtime.subprocess.run", side_effect=check_input) as run:
+            self.assertEqual(audit_runtime.audit_runtime(date(2027, 1, 9)), 0)
+            run.assert_called_once()
+        self.assertEqual(audit_runtime.LOCK.read_text(encoding="utf-8"), original)
 
     def test_both_workflows_keep_the_build_audit_unfiltered(self) -> None:
         for name in ("ci.yml", "dependency-audit.yml"):

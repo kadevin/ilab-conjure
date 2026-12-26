@@ -50,6 +50,7 @@ jobs:
         run: |
           python -m pip install --require-hashes -r requirements-build.txt
           python -m pip install --require-hashes -r requirements-webui.txt
+          python -m codex_image.dependency_check --requirements requirements-webui.txt
 
       - name: Install coverage tool
         if: matrix.python-version == '3.14.10'
@@ -86,6 +87,7 @@ jobs:
         run: |
           python -m pip install --require-hashes -r requirements-build.txt
           python -m pip install --require-hashes -r requirements-webui.txt
+          python -m codex_image.dependency_check --requirements requirements-webui.txt
 
       - name: Verify Windows startup trust and packaging failures
         run: python -m unittest tests.test_runtime_security tests.test_packaging_security -v

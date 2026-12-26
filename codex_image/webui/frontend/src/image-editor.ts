@@ -2,7 +2,9 @@ import { binaryMaskCanvas, overlayPixelsFromMask } from "./image-editor-mask";
 import { NANO_BANANA_3, isNanoBananaProfile, nanoBananaDimensionsValid } from "./nano-banana";
 import { selectedProviderBinding } from "./provider-selection";
 import { rebindEditedImageMentions } from "./prompt-image-mentions";
-import Konva from "konva";
+import Konva from "konva/lib/Core";
+import { Image as KonvaImage } from "konva/lib/shapes/Image";
+import { Transformer } from "konva/lib/shapes/Transformer";
 import { markImageEditorCanvasChanged, captureImageEditorCanvas, rememberImageEditorCanvasSnapshot } from "./image-editor-canvas";
 import { editedUploadFilename, imageEditorCanvasFromImage, imageEditorCanvasSnapshot, imageEditorClampedCanvasDimensions, imageEditorExportBlob, imageEditorExportDimensions, imageEditorLayerAttrs, loadImageEditorImage, resizeImageEditorBackingCanvas } from "./image-editor-canvas";
 import { createImageEditorDrawing } from "./image-editor-drawing";
@@ -542,7 +544,7 @@ function createImageEditorLayerFromCanvas(canvas: HTMLCanvasElement, options: an
     imageEditorState.konvaStage?.height?.() || canvas.height,
     Boolean(options.isBase),
   );
-  const node = new Konva.Image({
+  const node = new KonvaImage({
     image: canvas,
     x: attrs.x,
     y: attrs.y,
@@ -634,7 +636,7 @@ function orderImageEditorKonvaNodes() {
 
 function createImageEditorMarkNode() {
   if (!imageEditorState.workCanvas) return null;
-  const markNode = new Konva.Image({
+  const markNode = new KonvaImage({
     image: imageEditorState.workCanvas,
     x: 0,
     y: 0,
@@ -672,7 +674,7 @@ function initializeImageEditorKonva(width: number, height: number) {
     height,
   });
   const layer = new Konva.Layer();
-  const transformer = new Konva.Transformer({
+  const transformer = new Transformer({
     rotateEnabled: true,
     keepRatio: true,
     shiftBehavior: "inverted",
