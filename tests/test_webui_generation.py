@@ -516,12 +516,14 @@ class WebUIGenerationTests(unittest.TestCase):
         from codex_image.webui.app import create_app
         from codex_image.webui.prompt_snippets import PromptSnippetSettings
 
-        prompt = "人像摄影。~柔光+净背景"
-        expanded_prompt = "人像摄影。使用柔和主光与干净背景"
+        prompt = "~İstanbul，夜景。人像摄影。~柔光+净背景"
+        expanded_prompt = "城市全景，夜景。人像摄影。使用柔和主光与干净背景"
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             snippets_path = root / "prompt-snippets.json"
-            PromptSnippetSettings(snippets_path).create(
+            settings = PromptSnippetSettings(snippets_path)
+            settings.create({"tag": "İstanbul", "content": "城市全景"})
+            settings.create(
                 {
                     "tag": "柔光+净背景",
                     "title": "柔光+净背景",
@@ -558,6 +560,27 @@ class WebUIGenerationTests(unittest.TestCase):
         self.assertEqual(metadata["execution_prompt"], expanded_prompt)
         self.assertEqual(body["request"]["input"][0]["content"][0]["text"], expanded_prompt)
         self.assertEqual(body["request"]["instructions"], "")
+
+    def test_prompt_snippet_tags_with_punctuation_expand(self) -> None:
+        from codex_image.webui.prompt_snippets import PromptSnippetSettings, expand_prompt_snippets
+
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = PromptSnippetSettings(Path(tmp) / "prompt-snippets.json")
+            for tag, content in (("光线", "自然光"), ("光线：侧光", "柔和的侧光"), ("soft(warm)", "soft warm light")):
+                settings.create({"tag": tag, "content": content})
+            snippets = settings.list()
+
+        self.assertEqual(expand_prompt_snippets("人像。~光线：侧光 ~Soft(warm)", snippets), "人像。柔和的侧光 soft warm light")
+        self.assertEqual(expand_prompt_snippets("~光线：正面", snippets), "自然光：正面")
+
+    def test_prompt_snippet_expansion_uses_offsets_in_the_original_text(self) -> None:
+        from codex_image.webui.prompt_snippets import expand_prompt_snippets
+
+        for tag, spelling in (("İstanbul", "i\u0307stanbul"), ("i\u0307stanbul", "İstanbul")):
+            with self.subTest(tag=tag):
+                snippets = [{"tag": tag, "content": "城市全景"}]
+                prompt = f"~{tag} ~{spelling}，~{tag}~{spelling}！~{tag}x"
+                self.assertEqual(expand_prompt_snippets(prompt, snippets), f"城市全景 城市全景，城市全景城市全景！~{tag}x")
 
     def test_edit_route_enqueues_without_calling_client_inline(self) -> None:
         self._assert_route_enqueues_without_calling_client_inline('edit', 'queued edit')

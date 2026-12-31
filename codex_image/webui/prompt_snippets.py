@@ -19,10 +19,8 @@ MAX_PROMPT_SNIPPET_CATEGORY_LENGTH = 32
 MAX_PROMPT_SNIPPET_CONTENT_LENGTH = 4000
 PROMPT_SNIPPET_TRIGGER_CHARS = "~～〜∼˜"
 PROMPT_SNIPPET_BOUNDARY_CHARS = "，。,.；;：:！？!?、（）()[]【】\"'“”‘’"
-_PROMPT_SNIPPET_TOKEN_PATTERN = re.compile(
-    rf"([{re.escape(PROMPT_SNIPPET_TRIGGER_CHARS)}]+)"
-    rf"([^\s{re.escape(PROMPT_SNIPPET_TRIGGER_CHARS + '@#' + PROMPT_SNIPPET_BOUNDARY_CHARS)}]+)"
-)
+_PROMPT_SNIPPET_TRIGGER_PATTERN = re.compile(rf"[{re.escape(PROMPT_SNIPPET_TRIGGER_CHARS)}]+")
+_PROMPT_SNIPPET_TAG_END_CHARS = PROMPT_SNIPPET_TRIGGER_CHARS + "@#" + PROMPT_SNIPPET_BOUNDARY_CHARS
 
 
 class PromptSnippetSettings(StoreLockMixin):
@@ -128,23 +126,29 @@ def expand_prompt_snippets(prompt: Any, snippets: list[dict[str, Any]]) -> str:
         for snippet in snippets
         if isinstance(snippet, dict) and snippet.get("tag") and snippet.get("content")
     }
-    previous_snippet_end = -1
-
-    def replace(match: re.Match[str]) -> str:
-        nonlocal previous_snippet_end
-        previous = text[match.start() - 1] if match.start() > 0 else ""
-        follows_snippet = match.start() == previous_snippet_end
+    # Lowercasing can lengthen a tag (İ → i + combining dot). Use key lengths
+    # only as an upper bound and keep all offsets in the original prompt.
+    max_length = max(map(len, content_by_tag), default=0)
+    if not max_length:
+        return text
+    expanded: list[str] = []
+    copied = 0
+    for match in _PROMPT_SNIPPET_TRIGGER_PATTERN.finditer(text):
+        start, tag_start = match.span()
+        previous = text[start - 1] if start > 0 else ""
+        follows_snippet = start > 0 and start == copied
         if previous and not previous.isspace() and previous not in PROMPT_SNIPPET_BOUNDARY_CHARS and not follows_snippet:
-            previous_snippet_end = -1
-            return match.group(0)
-        content = content_by_tag.get(match.group(2).lower())
-        if not content:
-            previous_snippet_end = -1
-            return match.group(0)
-        previous_snippet_end = match.end()
-        return content
-
-    return _PROMPT_SNIPPET_TOKEN_PATTERN.sub(replace, text)
+            continue
+        # Try longer tags first because punctuation can also be part of a tag.
+        for end in range(min(len(text), tag_start + max_length), tag_start, -1):
+            if end < len(text) and not text[end].isspace() and text[end] not in _PROMPT_SNIPPET_TAG_END_CHARS:
+                continue
+            content = content_by_tag.get(text[tag_start:end].lower())
+            if content:
+                expanded.extend((text[copied:start], content))
+                copied = end
+                break
+    return "".join((*expanded, text[copied:]))
 
 
 def _normalize_prompt_snippets_payload(payload: dict[str, Any], *, default_when_missing: bool) -> dict[str, Any]:

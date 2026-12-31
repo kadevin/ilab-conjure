@@ -306,13 +306,29 @@ function findPromptSnippetRefAt(promptText: any, cursor: any) {
   if (!isPromptSnippetBoundaryChar(previous)) return null;
   let tagStart = cursor + 1;
   while (isPromptSnippetTriggerChar(promptText[tagStart])) tagStart += 1;
-  const rest = promptText.slice(tagStart);
-  const match = rest.match(/^([^\s~～〜∼˜@#，。,.；;：:！？!?、（）()\[\]【】"'“”‘’]+)/);
-  if (!match) return null;
-  const tag = match[1];
-  const snippet = findPromptSnippetByTag(tag);
-  if (!snippet) return null;
-  return { snippet, end: tagStart + tag.length };
+  const matchTag = createPromptSnippetMatcher();
+  return matchTag(promptText, tagStart);
+}
+
+function createPromptSnippetMatcher() {
+  const byTag = new Map<string, NonNullable<ReturnType<typeof normalizePromptSnippet>>>();
+  let maxLength = 0;
+  for (const snippet of state.promptSnippets) {
+    const key = snippet.tag.toLowerCase();
+    byTag.set(key, snippet);
+    maxLength = Math.max(maxLength, key.length);
+  }
+  return (text: string, start: number) => {
+    // A lowercase key can be longer than the input (İ → i + combining dot).
+    // Try the longest candidate first, keeping offsets in the original text.
+    for (let end = Math.min(text.length, start + maxLength); end > start; end--) {
+      const next = text.charAt(end);
+      if (!isPromptSnippetBoundaryChar(next) && !isPromptSnippetTriggerChar(next) && !"@#".includes(next)) continue;
+      const snippet = byTag.get(text.slice(start, end).toLowerCase());
+      if (snippet) return { snippet, end };
+    }
+    return null;
+  };
 }
 
 function findPromptSnippetById(id: any) {
@@ -326,22 +342,20 @@ function findPromptSnippetByTag(tag: any) {
 
 function expandPromptSnippets(prompt: any) {
   const text = String(prompt || "");
-  let previousSnippetEnd = -1;
-  return text.replace(/([~～〜∼˜]+)([^\s~～〜∼˜@#，。,.；;：:！？!?、（）()\[\]【】"'“”‘’]+)/g, (full: any, _trigger: any, tag: any, offset: any) => {
-    const previous = offset > 0 ? text[offset - 1] : "";
-    const followsSnippet = offset === previousSnippetEnd;
-    if (!isPromptSnippetBoundaryChar(previous) && !followsSnippet) {
-      previousSnippetEnd = -1;
-      return full;
-    }
-    const snippet = findPromptSnippetByTag(tag);
-    if (!snippet) {
-      previousSnippetEnd = -1;
-      return full;
-    }
-    previousSnippetEnd = offset + full.length;
-    return snippet.content;
-  });
+  const matchTag = createPromptSnippetMatcher();
+  let expanded = "";
+  let copied = 0;
+  for (const match of text.matchAll(/[~～〜∼˜]+/g)) {
+    const offset = match.index;
+    const followsSnippet = offset > 0 && offset === copied;
+    if (!followsSnippet && !isPromptSnippetBoundaryChar(text.charAt(offset - 1))) continue;
+    const tagStart = offset + match[0].length;
+    const ref = matchTag(text, tagStart);
+    if (!ref) continue;
+    expanded += text.slice(copied, offset) + ref.snippet.content;
+    copied = ref.end;
+  }
+  return expanded + text.slice(copied);
 }
 
 function getPromptSelectionForSnippet() {

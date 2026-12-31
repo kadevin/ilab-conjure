@@ -141,6 +141,17 @@ async function run() {
     check(Boolean(els.promptEditor.querySelector(".prompt-snippet-chip")), "Snippet chip lost");
     check(imageMentionPayload().model_parts.some((part: any) => typeof part === "string" && part.includes("a soft studio light")), "Snippet not expanded");
   });
+  test("restored snippet chips preserve punctuation and the following text", () => {
+    reset();
+    state.promptSnippets = [
+      { id: "city", tag: "İstanbul", content: "城市全景" },
+      { id: "light", tag: "光线：侧光", content: "柔和的侧光，背景虚化" },
+    ];
+    methods.setPromptWithGalleryRefs!("~i\u0307stanbul，夜景。~光线：侧光！", []);
+    check(els.promptEditor.querySelectorAll(".prompt-snippet-chip").length === 2, "Expected both snippet chips");
+    check(methods.getPromptText() === "~İstanbul，夜景。~光线：侧光！", "Restoration changed surrounding text");
+    check(methods.expandPromptSnippets!(methods.getPromptText()) === "城市全景，夜景。柔和的侧光，背景虚化！", "Wrong expansion");
+  });
   test("deleting a focused chip removes only that chip and keeps uploads", () => {
     reset(); add(a); add(b);
     const chip = els.promptEditor.querySelector(".image-mention-chip") as HTMLElement;
