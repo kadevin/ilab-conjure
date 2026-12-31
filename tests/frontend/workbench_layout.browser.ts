@@ -180,7 +180,7 @@ async function run() {
     for (const theme of ['light', 'dark']) {
       find(`[data-theme-option="${theme}"]`).click();
       for (const locale of LOCALES) {
-        w.__codexImageI18n.setLocale(locale);
+        w.__codexImageI18n.setLocale(locale, { persist: false });
         methods.renderTasks!();
         for (const [width, height, sidebar] of [[1920, 1080, 347], [1512, 699, 280]]) {
           await size(width, height, sidebar);
@@ -358,7 +358,7 @@ async function run() {
     state.recentAssets = [{id:'qa-compact-recent',filename:'QA preview',image_url:state.galleryItems[0].image_url}];
     methods.renderRecentAssets!();
     for (const locale of ['zh-CN','en']) {
-      w.__codexImageI18n.setLocale(locale);
+      w.__codexImageI18n.setLocale(locale, { persist: false });
       for (const theme of ['light','dark']) {
         find(`[data-theme-option="${theme}"]`).click();
         for (const {binding,selectionKey} of bindings) {
@@ -450,8 +450,23 @@ async function run() {
   const editorStyle = w.getComputedStyle(editor);
   const threeLinesHeight = 3 * parseFloat(editorStyle.lineHeight) + parseFloat(editorStyle.paddingTop)
     + parseFloat(editorStyle.paddingBottom) + parseFloat(editorStyle.borderTopWidth) + parseFloat(editorStyle.borderBottomWidth);
-  check("short viewport uses the three-line minimum", Math.abs(compactEditorHeight - threeLinesHeight) <= 1,
-    { actual: compactEditorHeight, expected: threeLinesHeight });
+  for (const selector of [".prompt-compose", ".prompt-editor-wrap", "#promptEditor"]) {
+    const minimum = parseFloat(w.getComputedStyle(find(selector)).minHeight);
+    check(`short viewport: ${selector} protects three lines`, Math.abs(minimum - threeLinesHeight) <= 1,
+      { minimum, threeLinesHeight });
+  }
+  // The paired reference panel also needs room for the gallery category buttons.
+  const rail = find("#quickGalleryRail");
+  const categories = [...rail.querySelectorAll<HTMLElement>(".quick-gallery-category")];
+  const galleryHeight = categories.reduce((sum, button) => sum + button.getBoundingClientRect().height, 0)
+    + (categories.length - 1) * parseFloat(w.getComputedStyle(rail).rowGap);
+  check("short viewport fits all gallery categories without scrolling",
+    categories.length === 3 && rail.scrollHeight <= rail.clientHeight + 1);
+  check("short viewport uses the taller of the three-line and gallery minimums",
+    Math.abs(compactEditorHeight - Math.max(threeLinesHeight, galleryHeight)) <= 1,
+    { actual: compactEditorHeight, threeLinesHeight, galleryHeight });
+  check("short viewport keeps both input panels aligned",
+    Math.abs(rect(".image-panel").height - rect(".prompt-panel").height) <= 1);
   methods.setPromptText!("第一行\n第二行\n第三行");
   await pause();
   check("three text lines fit without editor scrolling", editor.scrollHeight <= editor.clientHeight + 1);
@@ -536,13 +551,25 @@ async function run() {
     geometry(`${provider.id} ${binding.id}`, true);
   }
   for (const locale of ["en", "zh-CN"]) {
-    w.__codexImageI18n.setLocale(locale);
+    w.__codexImageI18n.setLocale(locale, { persist: false });
     for (const [width, height] of [[1920, 1080], [1680, 1050], [1600, 900], [1580, 900], [1536, 864], [1440, 900], [1366, 768], [1280, 720]]) {
       await size(width, height); geometry(`${locale} ${width}x${height}`, width === 1920);
     }
   }
+  // A group can clip its last option even when each button fits its own text.
+  for (const [width, height] of [[1280, 720], [1536, 864]]) {
+    await size(width, height);
+    for (const locale of LOCALES) {
+      w.__codexImageI18n.setLocale(locale, { persist: false });
+      const group = find("#orientationGroup");
+      check(`${locale} ${width}x${height}: orientation options and icons fit the group`,
+        group.clientWidth > 0 && group.scrollWidth <= group.clientWidth + 1
+        && [...group.querySelectorAll("button")].every(button => button.scrollWidth <= button.clientWidth + 1),
+        { available: group.clientWidth, content: group.scrollWidth });
+    }
+  }
   for (const locale of ["en", "zh-CN"]) {
-    w.__codexImageI18n.setLocale(locale);
+    w.__codexImageI18n.setLocale(locale, { persist: false });
     await size(390, 844);
     find(".mobile-parameters-button").click(); await pause();
     check(`${locale}: mobile parameter sheet opens`, rect("#mobileParameters .output-panel").height > 0);

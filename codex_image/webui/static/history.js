@@ -1231,7 +1231,7 @@
     "apiSettings.removeBinding": "Remove binding",
     "apiSettings.catalogRequiredForBinding": "The model catalog is unavailable; a binding cannot be added yet.",
     "apiSettings.keepOneBinding": "Each provider must keep at least one model binding.",
-    "apiSettings.bindingRequiredFields": "Choose a model, enter a remote model name, and select at least one operation for every binding.",
+    "apiSettings.bindingRequiredFields": "Choose a model and enter the provider\u2019s model name.",
     "apiSettings.bindingOverlap": "{model} {operation} is handled by more than one binding.",
     "apiSettings.actualRequest": "Actual request",
     "apiSettings.newProviderAction": "New provider",
@@ -1254,6 +1254,10 @@
     "apiSettings.modeImagesShort": "Direct",
     "apiSettings.imageModel": "Image generation model",
     "apiSettings.concurrency": "Concurrency limit",
+    "apiSettings.standard": "Standard",
+    "apiSettings.protocol": "Protocol",
+    "apiSettings.compatibility": "Compatibility",
+    "apiSettings.svgAuthorDefault": "Use {model} if required",
     "apiSettings.svgAuthorModel": "SVG author model",
     "apiSettings.invalidSvgAuthorModel": "Enter a valid SVG model ID without spaces.",
     "apiSettings.concurrencyShort": "Concurrency",
@@ -1279,7 +1283,7 @@
     "apiSettings.deleteProviderStatus": "Provider deleted. Autosaving...",
     "apiSettings.save": "Save API settings",
     "apiSettings.loadFailed": "Failed to load API settings",
-    "apiSettings.savedKeyPlaceholder": "API key is saved on the backend. Enter a new key to replace it.",
+    "apiSettings.savedKeyPlaceholder": "Saved. Enter a new key to replace it.",
     "gemini.storeInteraction": "Let Google store inputs and results for follow-ups",
     "gemini.previousInteractionId": "Previous interaction ID (optional)",
     "apiSettings.vertexHint": "Use a separate Vertex AI provider. Replace PROJECT_ID with your project ID. Enter a short-lived OAuth access token in API Key and replace it when it expires.",
@@ -2556,7 +2560,7 @@
     "apiSettings.removeBinding": "Bindung entfernen",
     "apiSettings.catalogRequiredForBinding": "Modellkatalog nicht verf\xFCgbar; eine Zuordnung kann noch nicht hinzugef\xFCgt werden.",
     "apiSettings.keepOneBinding": "Jeder Anbieter ben\xF6tigt mindestens eine Modellzuordnung.",
-    "apiSettings.bindingRequiredFields": "F\xFCr jede Zuordnung ein Modell w\xE4hlen, einen entfernten Modellnamen eingeben und mindestens einen Vorgang w\xE4hlen.",
+    "apiSettings.bindingRequiredFields": "Modell ausw\xE4hlen und Modellnamen des Anbieters eingeben.",
     "apiSettings.bindingOverlap": "{model} {operation} wird von mehreren Zuordnungen abgedeckt.",
     "apiSettings.actualRequest": "Tats\xE4chliche Anfrage",
     "apiSettings.newProviderAction": "Neuer Anbieter",
@@ -2579,6 +2583,10 @@
     "apiSettings.modeImagesShort": "Direkt",
     "apiSettings.imageModel": "Bildgenerierungsmodell",
     "apiSettings.concurrency": "Parallelit\xE4tslimit",
+    "apiSettings.standard": "Standard",
+    "apiSettings.protocol": "Protokoll",
+    "apiSettings.compatibility": "Kompatibilit\xE4t",
+    "apiSettings.svgAuthorDefault": "Bei Bedarf {model} verwenden",
     "apiSettings.svgAuthorModel": "SVG-Erstellungsmodell",
     "apiSettings.invalidSvgAuthorModel": "Gib eine g\xFCltige SVG-Modell-ID ohne Leerzeichen ein.",
     "apiSettings.concurrencyShort": "Parallelit\xE4t",
@@ -2605,7 +2613,7 @@
     "apiSettings.deleteProviderStatus": "Anbieter gel\xF6scht. Wird automatisch gespeichert...",
     "apiSettings.save": "Speichern Sie die API-Einstellungen",
     "apiSettings.loadFailed": "Die Einstellungen f\xFCr API konnten nicht geladen werden",
-    "apiSettings.savedKeyPlaceholder": "Der Schl\xFCssel API wird im Backend gespeichert. Geben Sie einen neuen Schl\xFCssel ein, um ihn zu ersetzen.",
+    "apiSettings.savedKeyPlaceholder": "Gespeichert. Zum Ersetzen neuen Schl\xFCssel eingeben.",
     "gemini.storeInteraction": "Eingaben und Ergebnisse f\xFCr R\xFCckfragen bei Google speichern",
     "gemini.previousInteractionId": "Vorherige Interaktions-ID (optional)",
     "apiSettings.vertexHint": "Eigenen Vertex AI-Anbieter anlegen und PROJECT_ID durch die Projekt-ID ersetzen. Kurzlebiges OAuth-Zugriffstoken unter API Key eintragen und nach Ablauf erneuern.",
@@ -4044,7 +4052,7 @@
     "apiSettings.removeBinding": "Eliminar v\xEDnculo",
     "apiSettings.catalogRequiredForBinding": "El cat\xE1logo de modelos no est\xE1 disponible; a\xFAn no se puede a\xF1adir una vinculaci\xF3n.",
     "apiSettings.keepOneBinding": "Cada proveedor debe conservar al menos una vinculaci\xF3n de modelo.",
-    "apiSettings.bindingRequiredFields": "En cada vinculaci\xF3n, elige un modelo, escribe el nombre remoto y selecciona al menos una operaci\xF3n.",
+    "apiSettings.bindingRequiredFields": "Elige un modelo e introduce el nombre del modelo del proveedor.",
     "apiSettings.bindingOverlap": "{model} {operation} est\xE1 asignado a m\xE1s de una vinculaci\xF3n.",
     "apiSettings.actualRequest": "Solicitud real",
     "apiSettings.newProviderAction": "Nuevo proveedor",
@@ -4067,6 +4075,10 @@
     "apiSettings.modeImagesShort": "directo",
     "apiSettings.imageModel": "Modelo de generaci\xF3n de im\xE1genes",
     "apiSettings.concurrency": "L\xEDmite de simultaneidad",
+    "apiSettings.standard": "Est\xE1ndar",
+    "apiSettings.protocol": "Protocolo",
+    "apiSettings.compatibility": "Compatibilidad",
+    "apiSettings.svgAuthorDefault": "Usar {model} si se requiere",
     "apiSettings.svgAuthorModel": "Modelo de creaci\xF3n SVG",
     "apiSettings.invalidSvgAuthorModel": "Introduce un ID de modelo SVG v\xE1lido sin espacios.",
     "apiSettings.concurrencyShort": "concurrencia",
@@ -4093,7 +4105,7 @@
     "apiSettings.deleteProviderStatus": "Proveedor eliminado. Guardando autom\xE1ticamente...",
     "apiSettings.save": "Guardar la configuraci\xF3n de API",
     "apiSettings.loadFailed": "No se pudo cargar la configuraci\xF3n API",
-    "apiSettings.savedKeyPlaceholder": "La clave API se guarda en el backend. Ingrese una nueva clave para reemplazarla.",
+    "apiSettings.savedKeyPlaceholder": "Guardada. Introduce otra clave para reemplazarla.",
     "gemini.storeInteraction": "Guardar entradas y resultados en Google para continuar",
     "gemini.previousInteractionId": "ID de interacci\xF3n anterior (opcional)",
     "apiSettings.vertexHint": "Usa un proveedor exclusivo para Vertex AI. Sustituye PROJECT_ID por el ID del proyecto. Introduce un token de acceso OAuth temporal en API Key y renu\xE9valo al caducar.",
@@ -5532,7 +5544,7 @@
     "apiSettings.removeBinding": "Supprimer la liaison",
     "apiSettings.catalogRequiredForBinding": "Le catalogue de mod\xE8les est indisponible ; aucune association ne peut encore \xEAtre ajout\xE9e.",
     "apiSettings.keepOneBinding": "Chaque fournisseur doit conserver au moins une association de mod\xE8le.",
-    "apiSettings.bindingRequiredFields": "Pour chaque association, choisissez un mod\xE8le, saisissez son nom distant et s\xE9lectionnez au moins une op\xE9ration.",
+    "apiSettings.bindingRequiredFields": "Choisissez un mod\xE8le et indiquez son nom chez le fournisseur.",
     "apiSettings.bindingOverlap": "{model} {operation} correspond \xE0 plusieurs associations.",
     "apiSettings.actualRequest": "Requ\xEAte effective",
     "apiSettings.newProviderAction": "Nouveau fournisseur",
@@ -5555,6 +5567,10 @@
     "apiSettings.modeImagesShort": "Direct",
     "apiSettings.imageModel": "Mod\xE8le de g\xE9n\xE9ration d\u2019images",
     "apiSettings.concurrency": "Limite de simultan\xE9it\xE9",
+    "apiSettings.standard": "Standard",
+    "apiSettings.protocol": "Protocole",
+    "apiSettings.compatibility": "Compatibilit\xE9",
+    "apiSettings.svgAuthorDefault": "Utiliser {model} si n\xE9cessaire",
     "apiSettings.svgAuthorModel": "Mod\xE8le de cr\xE9ation SVG",
     "apiSettings.invalidSvgAuthorModel": "Saisissez un identifiant de mod\xE8le SVG valide sans espaces.",
     "apiSettings.concurrencyShort": "Concurrence",
@@ -5581,7 +5597,7 @@
     "apiSettings.deleteProviderStatus": "Fournisseur supprim\xE9. Enregistrement automatique...",
     "apiSettings.save": "Enregistrer les param\xE8tres API",
     "apiSettings.loadFailed": "\xC9chec du chargement des param\xE8tres API",
-    "apiSettings.savedKeyPlaceholder": "La cl\xE9 API est enregistr\xE9e sur le backend. Entrez une nouvelle cl\xE9 pour la remplacer.",
+    "apiSettings.savedKeyPlaceholder": "Cl\xE9 enregistr\xE9e. Saisissez une nouvelle cl\xE9 pour la remplacer.",
     "gemini.storeInteraction": "Autoriser Google \xE0 conserver les entr\xE9es et r\xE9sultats pour la suite",
     "gemini.previousInteractionId": "ID d\u2019interaction pr\xE9c\xE9dent (facultatif)",
     "apiSettings.vertexHint": "Cr\xE9ez un fournisseur d\xE9di\xE9 \xE0 Vertex AI. Remplacez PROJECT_ID par votre ID de projet. Saisissez un jeton d\u2019acc\xE8s OAuth temporaire dans API Key et renouvelez-le \xE0 expiration.",
@@ -7020,7 +7036,7 @@
     "apiSettings.removeBinding": "\u30D0\u30A4\u30F3\u30C9\u3092\u524A\u9664",
     "apiSettings.catalogRequiredForBinding": "\u30E2\u30C7\u30EB\u30AB\u30BF\u30ED\u30B0\u3092\u5229\u7528\u3067\u304D\u306A\u3044\u305F\u3081\u3001\u307E\u3060\u30D0\u30A4\u30F3\u30C9\u3092\u8FFD\u52A0\u3067\u304D\u307E\u305B\u3093\u3002",
     "apiSettings.keepOneBinding": "\u5404\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306B\u5C11\u306A\u304F\u3068\u3082 1 \u3064\u306E\u30E2\u30C7\u30EB\u30D0\u30A4\u30F3\u30C9\u304C\u5FC5\u8981\u3067\u3059\u3002",
-    "apiSettings.bindingRequiredFields": "\u5404\u30D0\u30A4\u30F3\u30C9\u3067\u30E2\u30C7\u30EB\u3092\u9078\u629E\u3057\u3001\u30EA\u30E2\u30FC\u30C8\u30E2\u30C7\u30EB\u540D\u3068\u5C11\u306A\u304F\u3068\u3082 1 \u3064\u306E\u64CD\u4F5C\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+    "apiSettings.bindingRequiredFields": "\u30E2\u30C7\u30EB\u3092\u9078\u629E\u3057\u3001\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u5074\u306E\u30E2\u30C7\u30EB\u540D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
     "apiSettings.bindingOverlap": "{model} \u306E {operation} \u304C\u8907\u6570\u306E\u30D0\u30A4\u30F3\u30C9\u306B\u91CD\u8907\u3057\u3066\u3044\u307E\u3059\u3002",
     "apiSettings.actualRequest": "\u5B9F\u969B\u306E\u30EA\u30AF\u30A8\u30B9\u30C8",
     "apiSettings.newProviderAction": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3092\u65B0\u898F\u4F5C\u6210",
@@ -7043,6 +7059,10 @@
     "apiSettings.modeImagesShort": "\u76F4\u7D50",
     "apiSettings.imageModel": "\u753B\u50CF\u751F\u6210\u30E2\u30C7\u30EB",
     "apiSettings.concurrency": "\u540C\u6642\u5B9F\u884C\u4E0A\u9650",
+    "apiSettings.standard": "\u6A19\u6E96",
+    "apiSettings.protocol": "\u30D7\u30ED\u30C8\u30B3\u30EB",
+    "apiSettings.compatibility": "\u4E92\u63DB\u6027",
+    "apiSettings.svgAuthorDefault": "\u5FC5\u8981\u306A\u5834\u5408\u306F {model} \u3092\u4F7F\u7528",
     "apiSettings.svgAuthorModel": "SVG \u4F5C\u6210\u30E2\u30C7\u30EB",
     "apiSettings.invalidSvgAuthorModel": "\u30B9\u30DA\u30FC\u30B9\u3092\u542B\u307E\u306A\u3044\u6709\u52B9\u306A SVG \u30E2\u30C7\u30EB ID \u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
     "apiSettings.concurrencyShort": "\u540C\u6642\u5B9F\u884C",
@@ -7069,7 +7089,7 @@
     "apiSettings.deleteProviderStatus": "\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u304C\u524A\u9664\u3055\u308C\u307E\u3057\u305F\u3002\u81EA\u52D5\u4FDD\u5B58\u4E2D...",
     "apiSettings.save": "API\u8A2D\u5B9A\u3092\u4FDD\u5B58",
     "apiSettings.loadFailed": "API\u8A2D\u5B9A\u306E\u30ED\u30FC\u30C9\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
-    "apiSettings.savedKeyPlaceholder": "API Key\u306F\u30D0\u30C3\u30AF\u30A8\u30F3\u30C9\u306B\u4FDD\u5B58\u3055\u308C\u307E\u3059\u3002\u65B0\u3057\u3044\u30AD\u30FC\u3092\u5165\u529B\u3057\u3066\u7F6E\u304D\u63DB\u3048\u307E\u3059\u3002",
+    "apiSettings.savedKeyPlaceholder": "\u4FDD\u5B58\u6E08\u307F\u3002\u65B0\u3057\u3044\u30AD\u30FC\u3092\u5165\u529B\u3059\u308B\u3068\u7F6E\u304D\u63DB\u308F\u308A\u307E\u3059",
     "gemini.storeInteraction": "\u7D9A\u304D\u306E\u305F\u3081\u306B\u5165\u529B\u3068\u7D50\u679C\u3092 Google \u306B\u4FDD\u5B58",
     "gemini.previousInteractionId": "\u524D\u56DE\u306E\u30A4\u30F3\u30BF\u30E9\u30AF\u30B7\u30E7\u30F3 ID\uFF08\u4EFB\u610F\uFF09",
     "apiSettings.vertexHint": "Vertex AI \u5C02\u7528\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3092\u4F5C\u6210\u3057\u3001PROJECT_ID \u3092\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8 ID \u306B\u7F6E\u63DB\u3057\u3066\u304F\u3060\u3055\u3044\u3002API Key \u6B04\u306B\u77ED\u671F OAuth \u30A2\u30AF\u30BB\u30B9\u30C8\u30FC\u30AF\u30F3\u3092\u5165\u529B\u3057\u3001\u671F\u9650\u5207\u308C\u6642\u306B\u624B\u52D5\u3067\u66F4\u65B0\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
@@ -8508,7 +8528,7 @@
     "apiSettings.removeBinding": "\uBC14\uC778\uB529 \uC0AD\uC81C",
     "apiSettings.catalogRequiredForBinding": "\uBAA8\uB378 \uCE74\uD0C8\uB85C\uADF8\uB97C \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC5B4 \uC544\uC9C1 \uBC14\uC778\uB529\uC744 \uCD94\uAC00\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
     "apiSettings.keepOneBinding": "\uAC01 \uACF5\uAE09\uC790\uC5D0\uB294 \uBAA8\uB378 \uBC14\uC778\uB529\uC774 \uD558\uB098 \uC774\uC0C1 \uD544\uC694\uD569\uB2C8\uB2E4.",
-    "apiSettings.bindingRequiredFields": "\uAC01 \uBC14\uC778\uB529\uC5D0\uC11C \uBAA8\uB378\uC744 \uC120\uD0DD\uD558\uACE0 \uC6D0\uACA9 \uBAA8\uB378 \uC774\uB984\uC744 \uC785\uB825\uD55C \uB4A4 \uD558\uB098 \uC774\uC0C1\uC758 \uC791\uC5C5\uC744 \uC120\uD0DD\uD558\uC138\uC694.",
+    "apiSettings.bindingRequiredFields": "\uBAA8\uB378\uC744 \uC120\uD0DD\uD558\uACE0 \uACF5\uAE09\uC790\uC758 \uBAA8\uB378 \uC774\uB984\uC744 \uC785\uB825\uD558\uC138\uC694.",
     "apiSettings.bindingOverlap": "{model}\uC758 {operation}\uC774 \uC5EC\uB7EC \uBC14\uC778\uB529\uC5D0 \uC911\uBCF5\uB429\uB2C8\uB2E4.",
     "apiSettings.actualRequest": "\uC2E4\uC81C \uC694\uCCAD",
     "apiSettings.newProviderAction": "\uACF5\uAE09\uC790 \uC0C8\uB85C \uB9CC\uB4E4\uAE30",
@@ -8531,6 +8551,10 @@
     "apiSettings.modeImagesShort": "\uC9C1\uC811 \uC5F0\uACB0",
     "apiSettings.imageModel": "\uC774\uBBF8\uC9C0 \uC0DD\uC131 \uBAA8\uB378",
     "apiSettings.concurrency": "\uB3D9\uC2DC \uC2E4\uD589 \uD55C\uB3C4",
+    "apiSettings.standard": "\uD45C\uC900",
+    "apiSettings.protocol": "\uD504\uB85C\uD1A0\uCF5C",
+    "apiSettings.compatibility": "\uD638\uD658\uC131",
+    "apiSettings.svgAuthorDefault": "\uD544\uC694\uD55C \uACBD\uC6B0 {model} \uC0AC\uC6A9",
     "apiSettings.svgAuthorModel": "SVG \uC791\uC131 \uBAA8\uB378",
     "apiSettings.invalidSvgAuthorModel": "\uACF5\uBC31 \uC5C6\uC774 \uC720\uD6A8\uD55C SVG \uBAA8\uB378 ID\uB97C \uC785\uB825\uD558\uC138\uC694.",
     "apiSettings.concurrencyShort": "\uB3D9\uC2DC \uC2E4\uD589",
@@ -8557,7 +8581,7 @@
     "apiSettings.deleteProviderStatus": "\uACF5\uAE09\uC790\uAC00 \uC0AD\uC81C\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uC790\uB3D9 \uC800\uC7A5 \uC911...",
     "apiSettings.save": "API \uC124\uC815 \uC800\uC7A5",
     "apiSettings.loadFailed": "API\uC124\uC815\uC744 \uB85C\uB4DC\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.",
-    "apiSettings.savedKeyPlaceholder": "API Key\uAC00 \uBC31\uC5D4\uB4DC\uC5D0 \uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uAD50\uCCB4\uD558\uB824\uBA74 \uC0C8 \uD0A4\uB97C \uC785\uB825\uD558\uC138\uC694.",
+    "apiSettings.savedKeyPlaceholder": "\uC800\uC7A5\uB428. \uC0C8 \uD0A4\uB97C \uC785\uB825\uD558\uBA74 \uAD50\uCCB4\uB429\uB2C8\uB2E4.",
     "gemini.storeInteraction": "\uD6C4\uC18D \uB300\uD654\uB97C \uC704\uD574 Google\uC5D0 \uC785\uB825\uACFC \uACB0\uACFC \uC800\uC7A5",
     "gemini.previousInteractionId": "\uC774\uC804 \uC0C1\uD638\uC791\uC6A9 ID(\uC120\uD0DD)",
     "apiSettings.vertexHint": "Vertex AI \uC804\uC6A9 \uACF5\uAE09\uC790\uB97C \uB9CC\uB4E4\uACE0 PROJECT_ID\uB97C \uD504\uB85C\uC81D\uD2B8 ID\uB85C \uBC14\uAFB8\uC138\uC694. API Key\uC5D0 \uB2E8\uAE30 OAuth \uC561\uC138\uC2A4 \uD1A0\uD070\uC744 \uC785\uB825\uD558\uACE0 \uB9CC\uB8CC \uC2DC \uC9C1\uC811 \uAC31\uC2E0\uD558\uC138\uC694.",
@@ -9996,7 +10020,7 @@
     "apiSettings.removeBinding": "Remover v\xEDnculo",
     "apiSettings.catalogRequiredForBinding": "O cat\xE1logo de modelos est\xE1 indispon\xEDvel; ainda n\xE3o \xE9 poss\xEDvel adicionar um v\xEDnculo.",
     "apiSettings.keepOneBinding": "Cada fornecedor deve manter pelo menos um v\xEDnculo de modelo.",
-    "apiSettings.bindingRequiredFields": "Para cada v\xEDnculo, escolha um modelo, insira o nome remoto e selecione pelo menos uma opera\xE7\xE3o.",
+    "apiSettings.bindingRequiredFields": "Selecione um modelo e insira o nome do modelo no provedor.",
     "apiSettings.bindingOverlap": "{model} {operation} est\xE1 associado a mais de um v\xEDnculo.",
     "apiSettings.actualRequest": "Solicita\xE7\xE3o efetiva",
     "apiSettings.newProviderAction": "Novo provedor",
@@ -10019,6 +10043,10 @@
     "apiSettings.modeImagesShort": "Direto",
     "apiSettings.imageModel": "Modelo de gera\xE7\xE3o de imagens",
     "apiSettings.concurrency": "Limite de simultaneidade",
+    "apiSettings.standard": "Padr\xE3o",
+    "apiSettings.protocol": "Protocolo",
+    "apiSettings.compatibility": "Compatibilidade",
+    "apiSettings.svgAuthorDefault": "Usar {model} se necess\xE1rio",
     "apiSettings.svgAuthorModel": "Modelo de cria\xE7\xE3o de SVG",
     "apiSettings.invalidSvgAuthorModel": "Insira um ID de modelo SVG v\xE1lido, sem espa\xE7os.",
     "apiSettings.concurrencyShort": "Simultaneidade",
@@ -10045,7 +10073,7 @@
     "apiSettings.deleteProviderStatus": "Provedor exclu\xEDdo. Salvando automaticamente...",
     "apiSettings.save": "Salvar configura\xE7\xF5es de API",
     "apiSettings.loadFailed": "Falha ao carregar configura\xE7\xF5es de API",
-    "apiSettings.savedKeyPlaceholder": "A chave API \xE9 salva no backend. Insira uma nova chave para substitu\xED-la.",
+    "apiSettings.savedKeyPlaceholder": "Chave salva. Insira uma nova para substitu\xED-la.",
     "gemini.storeInteraction": "Permitir que o Google salve entradas e resultados para continuar",
     "gemini.previousInteractionId": "ID da intera\xE7\xE3o anterior (opcional)",
     "apiSettings.vertexHint": "Crie um provedor exclusivo para o Vertex AI. Troque PROJECT_ID pelo ID do projeto. Informe um token de acesso OAuth tempor\xE1rio em API Key e renove-o ao expirar.",
@@ -11484,7 +11512,7 @@
     "apiSettings.removeBinding": "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u043F\u0440\u0438\u0432\u044F\u0437\u043A\u0443",
     "apiSettings.catalogRequiredForBinding": "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043C\u043E\u0434\u0435\u043B\u0435\u0439 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D; \u043F\u043E\u043A\u0430 \u043D\u0435\u043B\u044C\u0437\u044F \u0434\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u0432\u044F\u0437\u043A\u0443.",
     "apiSettings.keepOneBinding": "\u0423 \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 \u0434\u043E\u043B\u0436\u043D\u0430 \u043E\u0441\u0442\u0430\u0442\u044C\u0441\u044F \u0445\u043E\u0442\u044F \u0431\u044B \u043E\u0434\u043D\u0430 \u043F\u0440\u0438\u0432\u044F\u0437\u043A\u0430 \u043C\u043E\u0434\u0435\u043B\u0438.",
-    "apiSettings.bindingRequiredFields": "\u0414\u043B\u044F \u043A\u0430\u0436\u0434\u043E\u0439 \u043F\u0440\u0438\u0432\u044F\u0437\u043A\u0438 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043C\u043E\u0434\u0435\u043B\u044C, \u0432\u0432\u0435\u0434\u0438\u0442\u0435 \u0443\u0434\u0430\u043B\u0451\u043D\u043D\u043E\u0435 \u0438\u043C\u044F \u0438 \u0443\u043A\u0430\u0436\u0438\u0442\u0435 \u0445\u043E\u0442\u044F \u0431\u044B \u043E\u0434\u043D\u0443 \u043E\u043F\u0435\u0440\u0430\u0446\u0438\u044E.",
+    "apiSettings.bindingRequiredFields": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043C\u043E\u0434\u0435\u043B\u044C \u0438 \u0443\u043A\u0430\u0436\u0438\u0442\u0435 \u0435\u0451 \u0438\u043C\u044F \u0443 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430.",
     "apiSettings.bindingOverlap": "{model} {operation} \u043D\u0430\u0437\u043D\u0430\u0447\u0435\u043D\u043E \u043D\u0435\u0441\u043A\u043E\u043B\u044C\u043A\u0438\u043C \u043F\u0440\u0438\u0432\u044F\u0437\u043A\u0430\u043C.",
     "apiSettings.actualRequest": "\u0424\u0430\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0439 \u0437\u0430\u043F\u0440\u043E\u0441",
     "apiSettings.newProviderAction": "\u041D\u043E\u0432\u044B\u0439 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440",
@@ -11507,6 +11535,10 @@
     "apiSettings.modeImagesShort": "\u041F\u0440\u044F\u043C\u043E\u0439",
     "apiSettings.imageModel": "\u041C\u043E\u0434\u0435\u043B\u044C \u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u0438 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0439",
     "apiSettings.concurrency": "\u041E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u0435 \u043F\u0430\u0440\u0430\u043B\u043B\u0435\u043B\u0438\u0437\u043C\u0430",
+    "apiSettings.standard": "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u0439",
+    "apiSettings.protocol": "\u041F\u0440\u043E\u0442\u043E\u043A\u043E\u043B",
+    "apiSettings.compatibility": "\u0421\u043E\u0432\u043C\u0435\u0441\u0442\u0438\u043C\u043E\u0441\u0442\u044C",
+    "apiSettings.svgAuthorDefault": "\u041F\u0440\u0438 \u043D\u0435\u043E\u0431\u0445\u043E\u0434\u0438\u043C\u043E\u0441\u0442\u0438 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u044C {model}",
     "apiSettings.svgAuthorModel": "\u041C\u043E\u0434\u0435\u043B\u044C \u0441\u043E\u0437\u0434\u0430\u043D\u0438\u044F SVG",
     "apiSettings.invalidSvgAuthorModel": "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0439 ID \u043C\u043E\u0434\u0435\u043B\u0438 SVG \u0431\u0435\u0437 \u043F\u0440\u043E\u0431\u0435\u043B\u043E\u0432.",
     "apiSettings.concurrencyShort": "\u041F\u0430\u0440\u0430\u043B\u043B\u0435\u043B\u0438\u0437\u043C",
@@ -11533,7 +11565,7 @@
     "apiSettings.deleteProviderStatus": "\u041F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440 \u0443\u0434\u0430\u043B\u0435\u043D. \u0410\u0432\u0442\u043E\u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435...",
     "apiSettings.save": "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 API",
     "apiSettings.loadFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 API.",
-    "apiSettings.savedKeyPlaceholder": "\u041A\u043B\u044E\u0447 API \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u0442\u0441\u044F \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435. \u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043D\u043E\u0432\u044B\u0439 \u043A\u043B\u044E\u0447 \u0434\u043B\u044F \u0435\u0433\u043E \u0437\u0430\u043C\u0435\u043D\u044B.",
+    "apiSettings.savedKeyPlaceholder": "\u041A\u043B\u044E\u0447 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D. \u0414\u043B\u044F \u0437\u0430\u043C\u0435\u043D\u044B \u0432\u0432\u0435\u0434\u0438\u0442\u0435 \u043D\u043E\u0432\u044B\u0439.",
     "gemini.storeInteraction": "\u0421\u043E\u0445\u0440\u0430\u043D\u044F\u0442\u044C \u0432\u0432\u043E\u0434 \u0438 \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u0432 Google \u0434\u043B\u044F \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u044F",
     "gemini.previousInteractionId": "ID \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0435\u0433\u043E \u0432\u0437\u0430\u0438\u043C\u043E\u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F (\u043D\u0435\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E)",
     "apiSettings.vertexHint": "\u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E\u0433\u043E \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 Vertex AI. \u0417\u0430\u043C\u0435\u043D\u0438\u0442\u0435 PROJECT_ID \u043D\u0430 ID \u043F\u0440\u043E\u0435\u043A\u0442\u0430. \u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0432\u0440\u0435\u043C\u0435\u043D\u043D\u044B\u0439 \u0442\u043E\u043A\u0435\u043D \u0434\u043E\u0441\u0442\u0443\u043F\u0430 OAuth \u0432 \u043F\u043E\u043B\u0435 API Key \u0438 \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0435\u0433\u043E \u043F\u043E \u0438\u0441\u0442\u0435\u0447\u0435\u043D\u0438\u0438 \u0441\u0440\u043E\u043A\u0430 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F.",
@@ -12972,7 +13004,7 @@
     "apiSettings.removeBinding": "Rimuovi associazione",
     "apiSettings.catalogRequiredForBinding": "Catalogo modelli non disponibile; non \xE8 ancora possibile aggiungere un'associazione.",
     "apiSettings.keepOneBinding": "Ogni fornitore deve mantenere almeno un'associazione di modello.",
-    "apiSettings.bindingRequiredFields": "Per ogni associazione, scegli un modello, inserisci il nome remoto e seleziona almeno un'operazione.",
+    "apiSettings.bindingRequiredFields": "Scegli un modello e inserisci il nome usato dal fornitore.",
     "apiSettings.bindingOverlap": "{model} {operation} \xE8 gestito da pi\xF9 associazioni.",
     "apiSettings.actualRequest": "Richiesta effettiva",
     "apiSettings.newProviderAction": "Nuovo fornitore",
@@ -12995,6 +13027,10 @@
     "apiSettings.modeImagesShort": "Diretto",
     "apiSettings.imageModel": "Modello di generazione immagini",
     "apiSettings.concurrency": "Limite di concorrenza",
+    "apiSettings.standard": "Standard",
+    "apiSettings.protocol": "Protocollo",
+    "apiSettings.compatibility": "Compatibilit\xE0",
+    "apiSettings.svgAuthorDefault": "Usa {model} se necessario",
     "apiSettings.svgAuthorModel": "Modello di creazione SVG",
     "apiSettings.invalidSvgAuthorModel": "Inserisci un ID di modello SVG valido senza spazi.",
     "apiSettings.concurrencyShort": "Concorrenza",
@@ -13021,7 +13057,7 @@
     "apiSettings.deleteProviderStatus": "Fornitore eliminato. Salvataggio automatico...",
     "apiSettings.save": "Salva le impostazioni API",
     "apiSettings.loadFailed": "Impossibile caricare le impostazioni API",
-    "apiSettings.savedKeyPlaceholder": "La chiave API viene salvata sul back-end. Immettere una nuova chiave per sostituirla.",
+    "apiSettings.savedKeyPlaceholder": "Chiave salvata. Inseriscine una nuova per sostituirla.",
     "gemini.storeInteraction": "Consenti a Google di salvare dati e risultati per continuare",
     "gemini.previousInteractionId": "ID interazione precedente (facoltativo)",
     "apiSettings.vertexHint": "Crea un provider dedicato a Vertex AI. Sostituisci PROJECT_ID con l\u2019ID del progetto. In API Key inserisci un token di accesso OAuth temporaneo e rinnovalo alla scadenza.",
@@ -14460,7 +14496,7 @@
     "apiSettings.removeBinding": "\u092C\u093E\u0907\u0902\u0921\u093F\u0902\u0917 \u0939\u091F\u093E\u090F\u0901",
     "apiSettings.catalogRequiredForBinding": "\u092E\u0949\u0921\u0932 \u0938\u0942\u091A\u0940 \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948; \u0905\u092D\u0940 \u092C\u093E\u0907\u0902\u0921\u093F\u0902\u0917 \u0928\u0939\u0940\u0902 \u091C\u094B\u0921\u093C\u0940 \u091C\u093E \u0938\u0915\u0924\u0940\u0964",
     "apiSettings.keepOneBinding": "\u0939\u0930 \u092A\u094D\u0930\u0926\u093E\u0924\u093E \u092E\u0947\u0902 \u0915\u092E \u0938\u0947 \u0915\u092E \u090F\u0915 \u092E\u0949\u0921\u0932 \u092C\u093E\u0907\u0902\u0921\u093F\u0902\u0917 \u0939\u094B\u0928\u0940 \u091A\u093E\u0939\u093F\u090F\u0964",
-    "apiSettings.bindingRequiredFields": "\u0939\u0930 \u092C\u093E\u0907\u0902\u0921\u093F\u0902\u0917 \u0915\u0947 \u0932\u093F\u090F \u092E\u0949\u0921\u0932 \u091A\u0941\u0928\u0947\u0902, \u0930\u093F\u092E\u094B\u091F \u092E\u0949\u0921\u0932 \u0928\u093E\u092E \u0926\u0930\u094D\u091C \u0915\u0930\u0947\u0902 \u0914\u0930 \u0915\u092E \u0938\u0947 \u0915\u092E \u090F\u0915 \u0911\u092A\u0930\u0947\u0936\u0928 \u091A\u0941\u0928\u0947\u0902\u0964",
+    "apiSettings.bindingRequiredFields": "\u092E\u0949\u0921\u0932 \u091A\u0941\u0928\u0947\u0902 \u0914\u0930 \u092A\u094D\u0930\u0926\u093E\u0924\u093E \u0915\u0947 \u092E\u0949\u0921\u0932 \u0915\u093E \u0928\u093E\u092E \u0926\u0930\u094D\u091C \u0915\u0930\u0947\u0902\u0964",
     "apiSettings.bindingOverlap": "{model} {operation} \u090F\u0915 \u0938\u0947 \u0905\u0927\u093F\u0915 \u092C\u093E\u0907\u0902\u0921\u093F\u0902\u0917 \u092E\u0947\u0902 \u0939\u0948\u0964",
     "apiSettings.actualRequest": "\u0935\u093E\u0938\u094D\u0924\u0935\u093F\u0915 \u0905\u0928\u0941\u0930\u094B\u0927",
     "apiSettings.newProviderAction": "\u0928\u092F\u093E \u092A\u094D\u0930\u0926\u093E\u0924\u093E",
@@ -14483,6 +14519,10 @@
     "apiSettings.modeImagesShort": "\u092A\u094D\u0930\u0924\u094D\u092F\u0915\u094D\u0937",
     "apiSettings.imageModel": "\u091B\u0935\u093F \u0928\u093F\u0930\u094D\u092E\u093E\u0923 \u092E\u0949\u0921\u0932",
     "apiSettings.concurrency": "\u0938\u092E\u0935\u0930\u094D\u0924\u0940 \u0938\u0940\u092E\u093E",
+    "apiSettings.standard": "\u092E\u093E\u0928\u0915",
+    "apiSettings.protocol": "\u092A\u094D\u0930\u094B\u091F\u094B\u0915\u0949\u0932",
+    "apiSettings.compatibility": "\u0938\u0902\u0917\u0924\u0924\u093E",
+    "apiSettings.svgAuthorDefault": "\u0906\u0935\u0936\u094D\u092F\u0915 \u0939\u094B\u0928\u0947 \u092A\u0930 {model} \u0915\u093E \u0909\u092A\u092F\u094B\u0917 \u0915\u0930\u0947\u0902",
     "apiSettings.svgAuthorModel": "SVG \u092C\u0928\u093E\u0928\u0947 \u0935\u093E\u0932\u093E \u092E\u0949\u0921\u0932",
     "apiSettings.invalidSvgAuthorModel": "\u092C\u093F\u0928\u093E \u0938\u094D\u092A\u0947\u0938 \u0935\u093E\u0932\u0940 \u092E\u093E\u0928\u094D\u092F SVG \u092E\u0949\u0921\u0932 \u0906\u0908\u0921\u0940 \u0926\u0930\u094D\u091C \u0915\u0930\u0947\u0902\u0964",
     "apiSettings.concurrencyShort": "\u0938\u092E\u0935\u0930\u094D\u0924\u0940",
@@ -14509,7 +14549,7 @@
     "apiSettings.deleteProviderStatus": "\u092A\u094D\u0930\u0926\u093E\u0924\u093E \u0939\u091F\u093E \u0926\u093F\u092F\u093E \u0917\u092F\u093E. \u0905\u092A\u0928\u0947 \u0906\u092A \u0938\u0939\u0947\u091C\u093E \u091C\u093E \u0930\u0939\u093E \u0939\u0948...",
     "apiSettings.save": "API \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u0938\u0939\u0947\u091C\u0947\u0902",
     "apiSettings.loadFailed": "API \u0938\u0947\u091F\u093F\u0902\u0917\u094D\u0938 \u0932\u094B\u0921 \u0915\u0930\u0928\u0947 \u092E\u0947\u0902 \u0935\u093F\u092B\u0932",
-    "apiSettings.savedKeyPlaceholder": "API \u0915\u0941\u0902\u091C\u0940 \u092C\u0948\u0915\u090F\u0902\u0921 \u092A\u0930 \u0938\u0939\u0947\u091C\u0940 \u0917\u0908 \u0939\u0948\u0964 \u0907\u0938\u0947 \u092C\u0926\u0932\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u090F\u0915 \u0928\u0908 \u0915\u0941\u0902\u091C\u0940 \u0926\u0930\u094D\u091C \u0915\u0930\u0947\u0902\u0964",
+    "apiSettings.savedKeyPlaceholder": "\u0915\u0941\u0902\u091C\u0940 \u0938\u0939\u0947\u091C\u0940 \u0917\u0908\u0964 \u092C\u0926\u0932\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0928\u0908 \u0915\u0941\u0902\u091C\u0940 \u0921\u093E\u0932\u0947\u0902\u0964",
     "gemini.storeInteraction": "\u092C\u093E\u0924\u091A\u0940\u0924 \u091C\u093E\u0930\u0940 \u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F Google \u0915\u094B \u0907\u0928\u092A\u0941\u091F \u0914\u0930 \u0928\u0924\u0940\u091C\u0947 \u0938\u0947\u0935 \u0915\u0930\u0928\u0947 \u0926\u0947\u0902",
     "gemini.previousInteractionId": "\u092A\u093F\u091B\u0932\u0947 \u0907\u0902\u091F\u0930\u0948\u0915\u094D\u0936\u0928 \u0915\u093E \u0906\u0908\u0921\u0940 (\u0935\u0948\u0915\u0932\u094D\u092A\u093F\u0915)",
     "apiSettings.vertexHint": "Vertex AI \u0915\u0947 \u0932\u093F\u090F \u0905\u0932\u0917 \u092A\u094D\u0930\u0926\u093E\u0924\u093E \u092C\u0928\u093E\u090F\u0902\u0964 PROJECT_ID \u0915\u0940 \u091C\u0917\u0939 \u0905\u092A\u0928\u093E \u092A\u094D\u0930\u094B\u091C\u0947\u0915\u094D\u091F \u0906\u0908\u0921\u0940 \u0921\u093E\u0932\u0947\u0902\u0964 API Key \u092E\u0947\u0902 \u0905\u0938\u094D\u0925\u093E\u092F\u0940 OAuth \u0910\u0915\u094D\u0938\u0947\u0938 \u091F\u094B\u0915\u0928 \u0921\u093E\u0932\u0947\u0902 \u0914\u0930 \u0909\u0938\u0915\u0940 \u0905\u0935\u0927\u093F \u0916\u0924\u094D\u092E \u0939\u094B\u0928\u0947 \u092A\u0930 \u0909\u0938\u0947 \u092C\u0926\u0932\u0947\u0902\u0964",
@@ -16111,7 +16151,7 @@
     "apiSettings.removeBinding": "X\xF3a li\xEAn k\u1EBFt",
     "apiSettings.catalogRequiredForBinding": "Danh m\u1EE5c m\xF4 h\xECnh kh\xF4ng kh\u1EA3 d\u1EE5ng n\xEAn ch\u01B0a th\u1EC3 th\xEAm li\xEAn k\u1EBFt.",
     "apiSettings.keepOneBinding": "M\u1ED7i provider ph\u1EA3i gi\u1EEF \xEDt nh\u1EA5t m\u1ED9t li\xEAn k\u1EBFt m\xF4 h\xECnh.",
-    "apiSettings.bindingRequiredFields": "V\u1EDBi m\u1ED7i li\xEAn k\u1EBFt, h\xE3y ch\u1ECDn m\xF4 h\xECnh, nh\u1EADp t\xEAn m\xF4 h\xECnh t\u1EEB xa v\xE0 ch\u1ECDn \xEDt nh\u1EA5t m\u1ED9t thao t\xE1c.",
+    "apiSettings.bindingRequiredFields": "Ch\u1ECDn m\u1EABu v\xE0 nh\u1EADp t\xEAn m\u1EABu c\u1EE7a nh\xE0 cung c\u1EA5p.",
     "apiSettings.bindingOverlap": "Thao t\xE1c {operation} c\u1EE7a {model} b\u1ECB nhi\u1EC1u li\xEAn k\u1EBFt x\u1EED l\xFD tr\xF9ng nhau.",
     "apiSettings.actualRequest": "Y\xEAu c\u1EA7u th\u1EF1c t\u1EBF",
     "apiSettings.newProviderAction": "Provider m\u1EDBi",
@@ -16134,6 +16174,10 @@
     "apiSettings.modeImagesShort": "Tr\u1EF1c ti\u1EBFp",
     "apiSettings.imageModel": "M\xF4 h\xECnh h\xECnh \u1EA3nh",
     "apiSettings.concurrency": "Gi\u1EDBi h\u1EA1n \u0111\u1ED3ng th\u1EDDi c\u1EE7a provider",
+    "apiSettings.standard": "Chu\u1EA9n",
+    "apiSettings.protocol": "Giao th\u1EE9c",
+    "apiSettings.compatibility": "T\u01B0\u01A1ng th\xEDch",
+    "apiSettings.svgAuthorDefault": "D\xF9ng {model} khi c\u1EA7n",
     "apiSettings.svgAuthorModel": "M\xF4 h\xECnh t\u1EA1o SVG",
     "apiSettings.invalidSvgAuthorModel": "Nh\u1EADp ID m\xF4 h\xECnh SVG h\u1EE3p l\u1EC7 kh\xF4ng ch\u1EE9a d\u1EA5u c\xE1ch.",
     "apiSettings.concurrencyShort": "\u0110\u1ED3ng th\u1EDDi",
@@ -16159,7 +16203,7 @@
     "apiSettings.deleteProviderStatus": "\u0110\xE3 x\xF3a provider. \u0110ang t\u1EF1 \u0111\u1ED9ng l\u01B0u...",
     "apiSettings.save": "L\u01B0u c\xE0i \u0111\u1EB7t API",
     "apiSettings.loadFailed": "Kh\xF4ng t\u1EA3i \u0111\u01B0\u1EE3c c\xE0i \u0111\u1EB7t API",
-    "apiSettings.savedKeyPlaceholder": "Backend \u0111\xE3 l\u01B0u API key. Nh\u1EADp key m\u1EDBi \u0111\u1EC3 thay th\u1EBF.",
+    "apiSettings.savedKeyPlaceholder": "\u0110\xE3 l\u01B0u. Nh\u1EADp kh\xF3a m\u1EDBi \u0111\u1EC3 thay th\u1EBF.",
     "gemini.storeInteraction": "Cho ph\xE9p Google l\u01B0u \u0111\u1EA7u v\xE0o v\xE0 k\u1EBFt qu\u1EA3 \u0111\u1EC3 ti\u1EBFp t\u1EE5c",
     "gemini.previousInteractionId": "ID t\u01B0\u01A1ng t\xE1c tr\u01B0\u1EDBc (kh\xF4ng b\u1EAFt bu\u1ED9c)",
     "apiSettings.vertexHint": "T\u1EA1o nh\xE0 cung c\u1EA5p ri\xEAng cho Vertex AI. Thay PROJECT_ID b\u1EB1ng ID d\u1EF1 \xE1n. Nh\u1EADp m\xE3 truy c\u1EADp OAuth ng\u1EAFn h\u1EA1n v\xE0o API Key v\xE0 thay m\xE3 khi h\u1EBFt h\u1EA1n.",
@@ -17599,7 +17643,7 @@
     "apiSettings.removeBinding": "\u5220\u9664\u7ED1\u5B9A",
     "apiSettings.catalogRequiredForBinding": "\u6A21\u578B\u76EE\u5F55\u4E0D\u53EF\u7528\uFF0C\u6682\u65F6\u65E0\u6CD5\u6DFB\u52A0\u7ED1\u5B9A",
     "apiSettings.keepOneBinding": "\u6BCF\u4E2A\u4F9B\u5E94\u5546\u81F3\u5C11\u4FDD\u7559\u4E00\u6761\u6A21\u578B\u7ED1\u5B9A",
-    "apiSettings.bindingRequiredFields": "\u8BF7\u4E3A\u6BCF\u6761\u7ED1\u5B9A\u9009\u62E9\u578B\u53F7\u3001\u586B\u5199\u8FDC\u7AEF\u6A21\u578B\u540D\u5E76\u81F3\u5C11\u9009\u62E9\u4E00\u4E2A\u64CD\u4F5C",
+    "apiSettings.bindingRequiredFields": "\u8BF7\u9009\u62E9\u5177\u4F53\u578B\u53F7\u5E76\u586B\u5199\u670D\u52A1\u5546\u6A21\u578B\u540D\u3002",
     "apiSettings.bindingOverlap": "{model} \u7684 {operation} \u64CD\u4F5C\u88AB\u591A\u6761\u7ED1\u5B9A\u91CD\u590D\u5904\u7406",
     "apiSettings.actualRequest": "\u5B9E\u9645\u8BF7\u6C42",
     "apiSettings.newProviderAction": "\u65B0\u5EFA\u4F9B\u5E94\u5546",
@@ -17622,6 +17666,10 @@
     "apiSettings.modeImagesShort": "\u76F4\u8FDE",
     "apiSettings.imageModel": "\u56FE\u50CF\u751F\u6210\u6A21\u578B",
     "apiSettings.concurrency": "\u5E76\u53D1\u4E0A\u9650",
+    "apiSettings.standard": "\u6807\u51C6",
+    "apiSettings.protocol": "\u534F\u8BAE",
+    "apiSettings.compatibility": "\u517C\u5BB9\u5C42",
+    "apiSettings.svgAuthorDefault": "\u6309\u9700\u4F7F\u7528 {model}",
     "apiSettings.svgAuthorModel": "SVG \u7ED8\u5236\u6A21\u578B",
     "apiSettings.invalidSvgAuthorModel": "\u8BF7\u8F93\u5165\u4E0D\u542B\u7A7A\u683C\u7684\u6709\u6548 SVG \u6A21\u578B ID\u3002",
     "apiSettings.concurrencyShort": "\u5E76\u53D1",
@@ -17647,7 +17695,7 @@
     "apiSettings.deleteProviderStatus": "\u5DF2\u5220\u9664\u4F9B\u5E94\u5546\uFF0C\u6B63\u5728\u81EA\u52A8\u4FDD\u5B58",
     "apiSettings.save": "\u4FDD\u5B58 API \u8BBE\u7F6E",
     "apiSettings.loadFailed": "API \u8BBE\u7F6E\u8BFB\u53D6\u5931\u8D25",
-    "apiSettings.savedKeyPlaceholder": "\u540E\u7AEF\u5DF2\u4FDD\u5B58 API Key\uFF0C\u8F93\u5165\u65B0 key \u53EF\u8986\u76D6",
+    "apiSettings.savedKeyPlaceholder": "\u5DF2\u4FDD\u5B58\uFF0C\u8F93\u5165\u65B0\u5BC6\u94A5\u53EF\u66FF\u6362",
     "gemini.storeInteraction": "\u7531 Google \u4FDD\u5B58\u8F93\u5165\u548C\u7ED3\u679C\u4EE5\u4FBF\u7EED\u804A",
     "gemini.previousInteractionId": "\u4E0A\u4E00\u8F6E\u4F1A\u8BDD ID\uFF08\u53EF\u9009\uFF09",
     "apiSettings.vertexHint": "\u8BF7\u5355\u72EC\u914D\u7F6E Vertex AI\uFF0C\u5C06 PROJECT_ID \u66FF\u6362\u4E3A\u9879\u76EE ID\u3002\u5728 API Key \u680F\u586B\u5165\u77ED\u671F OAuth \u8BBF\u95EE\u4EE4\u724C\uFF0C\u8FC7\u671F\u540E\u624B\u52A8\u66F4\u65B0\u3002",
@@ -18993,7 +19041,7 @@
     "apiSettings.removeBinding": "\u522A\u9664\u7D81\u5B9A",
     "apiSettings.catalogRequiredForBinding": "\u6A21\u578B\u76EE\u5F55\u4E0D\u53EF\u7528\uFF0C\u6682\u65F6\u65E0\u6CD5\u6DFB\u52A0\u7ED1\u5B9A",
     "apiSettings.keepOneBinding": "\u6BCF\u4E2A\u4F9B\u5E94\u5546\u81F3\u5C11\u4FDD\u7559\u4E00\u6761\u6A21\u578B\u7ED1\u5B9A",
-    "apiSettings.bindingRequiredFields": "\u8BF7\u4E3A\u6BCF\u6761\u7ED1\u5B9A\u9009\u62E9\u578B\u53F7\u3001\u586B\u5199\u8FDC\u7AEF\u6A21\u578B\u540D\u5E76\u81F3\u5C11\u9009\u62E9\u4E00\u4E2A\u64CD\u4F5C",
+    "apiSettings.bindingRequiredFields": "\u8ACB\u9078\u64C7\u5177\u9AD4\u578B\u865F\u4E26\u586B\u5BEB\u4F9B\u61C9\u5546\u6A21\u578B\u540D\u7A31\u3002",
     "apiSettings.bindingOverlap": "{model} \u7684 {operation} \u64CD\u4F5C\u88AB\u591A\u6761\u7ED1\u5B9A\u91CD\u590D\u5904\u7406",
     "apiSettings.actualRequest": "\u5BE6\u969B\u8ACB\u6C42",
     "apiSettings.newProviderAction": "\u65B0\u5EFA\u4F9B\u61C9\u5546",
@@ -19016,6 +19064,10 @@
     "apiSettings.modeImagesShort": "\u76F4\u9023",
     "apiSettings.imageModel": "\u5F71\u50CF\u751F\u6210\u6A21\u578B",
     "apiSettings.concurrency": "\u4E26\u767C\u4E0A\u9650",
+    "apiSettings.standard": "\u6A19\u6E96",
+    "apiSettings.protocol": "\u5354\u8B70",
+    "apiSettings.compatibility": "\u76F8\u5BB9\u5C64",
+    "apiSettings.svgAuthorDefault": "\u6309\u9700\u4F7F\u7528 {model}",
     "apiSettings.svgAuthorModel": "SVG \u7E6A\u88FD\u6A21\u578B",
     "apiSettings.invalidSvgAuthorModel": "\u8ACB\u8F38\u5165\u4E0D\u542B\u7A7A\u683C\u7684\u6709\u6548 SVG \u6A21\u578B ID\u3002",
     "apiSettings.concurrencyShort": "\u4E26\u767C",
@@ -19041,7 +19093,7 @@
     "apiSettings.deleteProviderStatus": "\u5DF2\u522A\u9664\u4F9B\u61C9\u5546\uFF0C\u6B63\u5728\u81EA\u52D5\u5132\u5B58",
     "apiSettings.save": "\u5132\u5B58API\u8A2D\u5B9A",
     "apiSettings.loadFailed": "API\u8A2D\u5B9A\u8B80\u53D6\u5931\u6557",
-    "apiSettings.savedKeyPlaceholder": "\u5F8C\u7AEF\u5DF2\u5132\u5B58API Key\uFF0C\u8F38\u5165\u65B0 key \u53EF\u8986\u84CB",
+    "apiSettings.savedKeyPlaceholder": "\u5DF2\u5132\u5B58\uFF0C\u8F38\u5165\u65B0\u5BC6\u9470\u53EF\u66FF\u63DB",
     "gemini.storeInteraction": "\u7531 Google \u5132\u5B58\u8F38\u5165\u548C\u7D50\u679C\u4EE5\u7E7C\u7E8C\u5C0D\u8A71",
     "gemini.previousInteractionId": "\u4E0A\u4E00\u8F2A\u4E92\u52D5 ID\uFF08\u9078\u586B\uFF09",
     "apiSettings.vertexHint": "\u8ACB\u55AE\u7368\u8A2D\u5B9A Vertex AI\uFF0C\u5C07 PROJECT_ID \u63DB\u6210\u9805\u76EE ID\u3002\u5728 API Key \u6B04\u586B\u5165\u77ED\u671F OAuth \u5B58\u53D6\u6B0A\u6756\uFF0C\u5230\u671F\u5F8C\u624B\u52D5\u66F4\u65B0\u3002",
@@ -20481,7 +20533,7 @@
     "apiSettings.removeBinding": "\u522A\u9664\u7D81\u5B9A",
     "apiSettings.catalogRequiredForBinding": "\u6A21\u578B\u76EE\u5F55\u4E0D\u53EF\u7528\uFF0C\u6682\u65F6\u65E0\u6CD5\u6DFB\u52A0\u7ED1\u5B9A",
     "apiSettings.keepOneBinding": "\u6BCF\u4E2A\u4F9B\u5E94\u5546\u81F3\u5C11\u4FDD\u7559\u4E00\u6761\u6A21\u578B\u7ED1\u5B9A",
-    "apiSettings.bindingRequiredFields": "\u8BF7\u4E3A\u6BCF\u6761\u7ED1\u5B9A\u9009\u62E9\u578B\u53F7\u3001\u586B\u5199\u8FDC\u7AEF\u6A21\u578B\u540D\u5E76\u81F3\u5C11\u9009\u62E9\u4E00\u4E2A\u64CD\u4F5C",
+    "apiSettings.bindingRequiredFields": "\u8ACB\u9078\u64C7\u5177\u9AD4\u578B\u865F\u4E26\u586B\u5BEB\u4F9B\u61C9\u5546\u6A21\u578B\u540D\u7A31\u3002",
     "apiSettings.bindingOverlap": "{model} \u7684 {operation} \u64CD\u4F5C\u88AB\u591A\u6761\u7ED1\u5B9A\u91CD\u590D\u5904\u7406",
     "apiSettings.actualRequest": "\u5BE6\u969B\u8ACB\u6C42",
     "apiSettings.newProviderAction": "\u65B0\u5EFA\u4F9B\u61C9\u5546",
@@ -20504,6 +20556,10 @@
     "apiSettings.modeImagesShort": "\u76F4\u9023",
     "apiSettings.imageModel": "\u5F71\u50CF\u751F\u6210\u6A21\u578B",
     "apiSettings.concurrency": "\u4E26\u767C\u4E0A\u9650",
+    "apiSettings.standard": "\u6A19\u6E96",
+    "apiSettings.protocol": "\u901A\u8A0A\u5354\u5B9A",
+    "apiSettings.compatibility": "\u76F8\u5BB9\u5C64",
+    "apiSettings.svgAuthorDefault": "\u9700\u8981\u6642\u4F7F\u7528 {model}",
     "apiSettings.svgAuthorModel": "SVG \u7E6A\u88FD\u6A21\u578B",
     "apiSettings.invalidSvgAuthorModel": "\u8ACB\u8F38\u5165\u4E0D\u542B\u7A7A\u683C\u7684\u6709\u6548 SVG \u6A21\u578B ID\u3002",
     "apiSettings.concurrencyShort": "\u4E26\u767C",
@@ -20529,7 +20585,7 @@
     "apiSettings.deleteProviderStatus": "\u5DF2\u522A\u9664\u4F9B\u61C9\u5546\uFF0C\u6B63\u5728\u81EA\u52D5\u5132\u5B58",
     "apiSettings.save": "\u5132\u5B58API\u8A2D\u5B9A",
     "apiSettings.loadFailed": "API\u8A2D\u5B9A\u8B80\u53D6\u5931\u6557",
-    "apiSettings.savedKeyPlaceholder": "\u5F8C\u7AEF\u5DF2\u5132\u5B58API Key\uFF0C\u8F38\u5165\u65B0 key \u53EF\u8986\u84CB",
+    "apiSettings.savedKeyPlaceholder": "\u5DF2\u5132\u5B58\uFF0C\u8F38\u5165\u65B0\u91D1\u9470\u5373\u53EF\u53D6\u4EE3",
     "gemini.storeInteraction": "\u7531 Google \u5132\u5B58\u8F38\u5165\u548C\u7D50\u679C\u4EE5\u7E7C\u7E8C\u5C0D\u8A71",
     "gemini.previousInteractionId": "\u4E0A\u4E00\u8F2A\u4E92\u52D5 ID\uFF08\u9078\u586B\uFF09",
     "apiSettings.vertexHint": "\u8ACB\u55AE\u7368\u8A2D\u5B9A Vertex AI\uFF0C\u5C07 PROJECT_ID \u66FF\u63DB\u70BA\u5C08\u6848 ID\u3002\u5728 API Key \u6B04\u586B\u5165\u77ED\u671F OAuth \u5B58\u53D6\u6B0A\u6756\uFF0C\u904E\u671F\u5F8C\u624B\u52D5\u66F4\u65B0\u3002",
@@ -20867,6 +20923,29 @@
     return getLegacyBridge().state;
   }
 
+  // codex_image/webui/frontend/src/model-family-icons.ts
+  var BRAND_MARKS = {
+    "gpt-image": {
+      asset: "/static/brand/model-marks/openai.svg",
+      className: "openai"
+    },
+    "gemini-image": {
+      asset: "/static/brand/model-marks/gemini.svg",
+      className: "gemini"
+    }
+  };
+  function fallbackMarkHtml(className) {
+    return `
+    <svg class="${className} model-family-brand-mark-fallback" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="m12 4 8 8-8 8-8-8Z" />
+    </svg>`;
+  }
+  function modelFamilyBrandMarkHtml(familyId, className) {
+    const mark = BRAND_MARKS[familyId];
+    if (!mark) return fallbackMarkHtml(className);
+    return `<img class="${className} model-family-brand-mark-${mark.className}" src="${mark.asset}" alt="" aria-hidden="true" decoding="async" />`;
+  }
+
   // codex_image/webui/frontend/src/themed-select.ts
   var DEFAULT_SELECT_IDS = ["languageSelect", "generationProviderSelect"];
   var instances = /* @__PURE__ */ new WeakMap();
@@ -20878,6 +20957,8 @@
   var MENU_GAP = 5;
   var MENU_MAX_HEIGHT = 280;
   var MENU_PREFERRED_BELOW_HEIGHT = 160;
+  var BINDING_MENU_MIN_WIDTH = 244;
+  var BINDING_MENU_MAX_HEIGHT = 400;
   function optionText(option2) {
     return option2?.textContent?.trim() || option2?.label || option2?.value || "";
   }
@@ -20923,8 +21004,12 @@
     const attributes = ["aria-label", "aria-labelledby", "aria-describedby"];
     attributes.forEach((attribute) => {
       const value = instance.select.getAttribute(attribute);
-      if (value) instance.trigger.setAttribute(attribute, value);
-      else instance.trigger.removeAttribute(attribute);
+      for (const element2 of [instance.trigger, instance.menu]) {
+        if (value && attribute === "aria-labelledby" && element2 === instance.trigger) {
+          element2.setAttribute(attribute, `${value} ${instance.value.id}`);
+        } else if (value) element2.setAttribute(attribute, value);
+        else element2.removeAttribute(attribute);
+      }
     });
   }
   function syncTrigger(instance) {
@@ -20981,7 +21066,7 @@
       event.stopPropagation();
       closeThemedSelect(instance, true);
     } else if (event.key === "Tab") {
-      closeThemedSelect(instance);
+      closeThemedSelect(instance, true);
     }
   }
   function renderOptions(instance) {
@@ -21004,6 +21089,12 @@
       button.disabled = option2.disabled;
       button.hidden = option2.hidden;
       appendOptionContent(button, option2);
+      if (option2.dataset.modelFamily) {
+        const mark = document.createElement("span");
+        mark.className = "themed-select-option-icon";
+        mark.innerHTML = modelFamilyBrandMarkHtml(option2.dataset.modelFamily, "model-family-brand-mark");
+        button.prepend(mark);
+      }
       if (index === selectedIndex) button.classList.add("selected");
       if (index === instance.activeIndex) button.classList.add("active");
       button.addEventListener("click", () => selectOption(instance, index));
@@ -21013,6 +21104,10 @@
     instance.menu.replaceChildren(...buttons);
   }
   function handleTriggerKeydown(instance, event) {
+    if (event.key === "Tab") {
+      closeThemedSelect(instance);
+      return;
+    }
     if (event.key === "Escape") {
       if (!openInstances.has(instance)) return;
       event.preventDefault();
@@ -21042,22 +21137,45 @@
   }
   function positionThemedSelectMenu(instance) {
     const rect = instance.trigger.getBoundingClientRect();
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
+    const viewport = window.visualViewport;
+    const originX = viewport?.offsetLeft ?? 0;
+    const originY = viewport?.offsetTop ?? 0;
+    const viewportWidth = viewport?.width ?? window.innerWidth;
+    const binding = instance.menu.classList.contains("provider-binding-menu");
+    const editor = binding ? instance.trigger.closest(".api-provider-editor-scroll") : null;
+    const viewportBottom = originY + (viewport?.height ?? window.innerHeight);
+    const viewportHeight = Math.min(viewportBottom, editor?.getBoundingClientRect().bottom ?? viewportBottom);
     const availableBelow = Math.max(0, viewportHeight - rect.bottom - MENU_GAP - MENU_EDGE_GUTTER);
-    const availableAbove = Math.max(0, rect.top - MENU_GAP - MENU_EDGE_GUTTER);
-    const opensUpward = availableBelow < MENU_PREFERRED_BELOW_HEIGHT && availableAbove > availableBelow;
-    const availableHeight = opensUpward ? availableAbove : availableBelow;
-    const maxHeight = Math.max(80, Math.min(MENU_MAX_HEIGHT, availableHeight));
-    const visibleHeight = Math.min(instance.menu.scrollHeight || maxHeight, maxHeight);
-    const width = Math.min(rect.width, Math.max(0, viewportWidth - MENU_EDGE_GUTTER * 2));
-    const maximumLeft = Math.max(MENU_EDGE_GUTTER, viewportWidth - MENU_EDGE_GUTTER - width);
-    const left = Math.min(Math.max(MENU_EDGE_GUTTER, rect.left), maximumLeft);
-    const top = opensUpward ? Math.max(MENU_EDGE_GUTTER, rect.top - MENU_GAP - visibleHeight) : rect.bottom + MENU_GAP;
+    const heading = editor?.closest(".system-settings-modal-panel")?.querySelector(".modal-heading");
+    const topEdge = Math.max(originY, heading?.getBoundingClientRect().bottom ?? 0);
+    const availableAbove = Math.max(0, rect.top - MENU_GAP - MENU_EDGE_GUTTER - topEdge);
+    const preferredWidth = binding ? Math.max(rect.width, BINDING_MENU_MIN_WIDTH) : rect.width;
+    const width = Math.min(preferredWidth, Math.max(0, viewportWidth - MENU_EDGE_GUTTER * 2));
+    const maximumLeft = originX + viewportWidth - MENU_EDGE_GUTTER - width;
+    const left = Math.min(Math.max(originX + MENU_EDGE_GUTTER, rect.left), maximumLeft);
+    instance.menu.style.width = `${width}px`;
+    const heightLimit = binding ? BINDING_MENU_MAX_HEIGHT : MENU_MAX_HEIGHT;
+    const border = instance.menu.offsetHeight - instance.menu.clientHeight;
+    const naturalHeight = instance.menu.scrollHeight + border;
+    const desiredHeight = Math.min(heightLimit, naturalHeight);
+    const preferredBelow = binding ? desiredHeight : MENU_PREFERRED_BELOW_HEIGHT;
+    const opensUpward = availableBelow < preferredBelow && availableAbove > availableBelow;
+    let maxHeight = Math.min(heightLimit, opensUpward ? availableAbove : availableBelow);
+    if (instance.select.hasAttribute("data-binding-model") && naturalHeight > maxHeight) {
+      const options = Array.from(instance.menu.children);
+      const [first, second] = options;
+      if (first && second && options.every((item) => item.offsetHeight === first.offsetHeight)) {
+        const step = second.offsetTop - first.offsetTop;
+        const padding = naturalHeight - step * options.length;
+        if (step > 0 && maxHeight >= padding + step) {
+          maxHeight = Math.floor((maxHeight - padding) / step) * step + padding;
+        }
+      }
+    }
+    const top = opensUpward ? rect.top - MENU_GAP - Math.min(desiredHeight, maxHeight) : rect.bottom + MENU_GAP;
     instance.menu.classList.toggle("opens-upward", opensUpward);
     instance.menu.style.top = `${top}px`;
     instance.menu.style.left = `${left}px`;
-    instance.menu.style.width = `${width}px`;
     instance.menu.style.maxHeight = `${maxHeight}px`;
   }
   function positionOpenThemedSelectMenus() {
@@ -21082,6 +21200,15 @@
     instance.menu.classList.add("is-portal");
     instance.menu.classList.remove("hidden");
     positionThemedSelectMenu(instance);
+    if (instance.menu.classList.contains("provider-binding-menu")) {
+      const selected = instance.menu.querySelector(".selected");
+      if (selected) {
+        const top = selected.offsetTop - (instance.menu.clientHeight - selected.offsetHeight) / 2;
+        const previous = selected.previousElementSibling;
+        const step = previous ? selected.offsetTop - previous.offsetTop : 0;
+        instance.menu.scrollTop = step > 0 ? Math.round(top / step) * step : top;
+      }
+    }
     instance.trigger.setAttribute("aria-expanded", "true");
     openInstances.add(instance);
   }
@@ -21099,6 +21226,8 @@
     if (documentPositionListenersBound) return;
     documentPositionListenersBound = true;
     window.addEventListener("resize", positionOpenThemedSelectMenus);
+    window.visualViewport?.addEventListener("resize", positionOpenThemedSelectMenus);
+    window.visualViewport?.addEventListener("scroll", positionOpenThemedSelectMenus);
     document.addEventListener("scroll", (event) => {
       const target = event.target;
       openInstances.forEach((instance) => {
@@ -21132,7 +21261,9 @@
     const menu = document.createElement("div");
     menu.className = "themed-select-menu hidden";
     menu.setAttribute("role", "listbox");
+    if (select.closest(".provider-binding-card")) menu.classList.add("provider-binding-menu");
     const id = nextInstanceId++;
+    value.id = `themed-select-${id}-value`;
     menu.id = `themed-select-${id}-options`;
     trigger.setAttribute("aria-controls", menu.id);
     parent.insertBefore(host, select);
@@ -27084,7 +27215,7 @@
 
   // codex_image/webui/frontend/src/overlay-focus.ts
   var layerSelector = ".modal-overlay, .resource-sheet, .confirm-popover, .history-lightbox, .history-export-picker, .history-tag-picker, .history-organize-picker, .task-context-menu, .mobile-sheet, #compactTaskDrawer, #historyDetail";
-  var focusSelector = 'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+  var focusSelector = 'details > summary:first-of-type, button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
   function initOverlayFocus() {
     const stack = [];
     let previousFocus = document.activeElement;
@@ -27172,6 +27303,7 @@
       const top = stack[stack.length - 1];
       if (!top || !visible(top)) return;
       if (event.key === "Tab") {
+        if (document.activeElement?.closest(".themed-select-menu.is-portal")) return;
         const items = focusables(top);
         const current = items.indexOf(document.activeElement);
         if (!items.length || (event.shiftKey ? current <= 0 : current === items.length - 1 || current < 0)) {
@@ -27718,6 +27850,7 @@
       saveApiProviderEditButton: document.querySelector("#saveApiProviderEditButton"),
       apiBaseUrl: document.querySelector("#apiBaseUrl"),
       apiSvgAuthorModel: document.querySelector("#apiSvgAuthorModel"),
+      apiSvgAuthorModelSummary: document.querySelector("#apiSvgAuthorModelSummary"),
       apiSvgAuthorModelField: document.querySelector("#apiSvgAuthorModelField"),
       providerBindingsCount: document.querySelector("#providerBindingsCount"),
       apiKey: document.querySelector("#apiKey"),
@@ -29697,29 +29830,6 @@
     renderCurrentModelParameters();
   }
 
-  // codex_image/webui/frontend/src/model-family-icons.ts
-  var BRAND_MARKS = {
-    "gpt-image": {
-      asset: "/static/brand/model-marks/openai.svg",
-      className: "openai"
-    },
-    "gemini-image": {
-      asset: "/static/brand/model-marks/gemini.svg",
-      className: "gemini"
-    }
-  };
-  function fallbackMarkHtml(className) {
-    return `
-    <svg class="${className} model-family-brand-mark-fallback" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="m12 4 8 8-8 8-8-8Z" />
-    </svg>`;
-  }
-  function modelFamilyBrandMarkHtml(familyId, className) {
-    const mark = BRAND_MARKS[familyId];
-    if (!mark) return fallbackMarkHtml(className);
-    return `<img class="${className} model-family-brand-mark-${mark.className}" src="${mark.asset}" alt="" aria-hidden="true" decoding="async" />`;
-  }
-
   // codex_image/webui/frontend/src/model-selection.ts
   function modelsForFamily(catalog, familyId) {
     return catalog.models.filter((model) => model.family_id === familyId);
@@ -30560,7 +30670,9 @@
     openai_responses: "OpenAI Responses"
   };
   var BINDING_COMPATIBILITY_LABELS = {
-    standard: "\u6807\u51C6",
+    get standard() {
+      return translate("apiSettings.standard");
+    },
     gemini_image_config: "Gemini ImageConfig",
     change2pro: "Change2Pro / Gemini v1beta",
     t8_newapi: "T8 / NewAPI",
@@ -30735,6 +30847,11 @@
     element2.selected = selected;
     return element2;
   }
+  function compatibilityOption(value) {
+    const item = option(value, BINDING_COMPATIBILITY_LABELS[value], false);
+    if (value === "standard") item.dataset.i18n = "apiSettings.standard";
+    return item;
+  }
   function openProviderBindingCard(container, bindingId, options = {}) {
     if (!container) return;
     const cards = [...container.querySelectorAll("details[data-binding-id]")];
@@ -30774,7 +30891,11 @@
       summaryMain.className = "provider-binding-summary-main";
       const summaryState = document.createElement("span");
       summaryState.className = "provider-binding-summary-state";
-      legend.append(summaryMain, summaryState);
+      const mark = document.createElement("span");
+      mark.className = "provider-binding-mark";
+      const mapping = document.createElement("span");
+      mapping.className = "provider-binding-mapping";
+      legend.append(mark, summaryMain, mapping, summaryState);
       const updateSummary = () => {
         const vertex = protocolSelect.value === "gemini_vertex_generate_content";
         const interactions = protocolSelect.value === "gemini_interactions";
@@ -30785,7 +30906,13 @@
         if (discovery) discovery.hidden = vertex;
         const model = models.find((item) => item.id === modelSelect.value);
         const modelName = model?.display_name || modelSelect.value;
-        summaryMain.textContent = card.open ? modelName : `${modelName} \xB7 ${BINDING_PROTOCOL_LABELS[protocolSelect.value]} \xB7 ${remoteInput.value}`;
+        const family = model?.family_id || "";
+        if (mark.dataset.family !== family) {
+          mark.dataset.family = family;
+          mark.innerHTML = modelFamilyBrandMarkHtml(family, "model-family-brand-mark");
+        }
+        summaryMain.textContent = modelName;
+        mapping.textContent = [BINDING_PROTOCOL_LABELS[protocolSelect.value], remoteInput.value].filter(Boolean).join(" \xB7 ");
         const nonDefaults = [
           compatibilitySelect.value !== "standard" ? BINDING_COMPATIBILITY_LABELS[compatibilitySelect.value] : "",
           !transparencySelect.disabled && transparencySelect.value === "prompt" ? translate("apiSettings.transparencyPrompt") : "",
@@ -30800,6 +30927,7 @@
       remove.type = "button";
       remove.className = "ghost-button danger-button provider-binding-remove";
       remove.dataset.removeProviderBinding = binding.id;
+      remove.hidden = normalizedBindings.length === 1;
       remove.dataset.i18n = "apiSettings.removeBinding";
       remove.textContent = translate("apiSettings.removeBinding");
       const grid = document.createElement("div");
@@ -30808,18 +30936,24 @@
       modelField.className = "field";
       const modelLabel = document.createElement("span");
       modelLabel.id = `provider-binding-${binding.id}-model-label`;
-      modelLabel.textContent = "\u5177\u4F53\u578B\u53F7";
+      modelLabel.dataset.i18n = "modelSelection.concreteModel";
+      modelLabel.textContent = translate("modelSelection.concreteModel");
       const modelSelect = document.createElement("select");
       modelSelect.className = "control";
       modelSelect.dataset.bindingModel = "";
       modelSelect.setAttribute("aria-labelledby", modelLabel.id);
-      models.forEach((model) => modelSelect.append(option(model.id, model.display_name, model.id === binding.canonical_model_id)));
+      models.forEach((model) => {
+        const item = option(model.id, model.display_name, model.id === binding.canonical_model_id);
+        item.dataset.modelFamily = model.family_id;
+        modelSelect.append(item);
+      });
       modelField.append(modelLabel, modelSelect);
       const protocolField = document.createElement("div");
       protocolField.className = "field";
       const protocolLabel = document.createElement("span");
       protocolLabel.id = `provider-binding-${binding.id}-protocol-label`;
-      protocolLabel.textContent = "\u534F\u8BAE";
+      protocolLabel.dataset.i18n = "apiSettings.protocol";
+      protocolLabel.textContent = translate("apiSettings.protocol");
       const protocolSelect = document.createElement("select");
       protocolSelect.className = "control";
       protocolSelect.dataset.bindingProtocol = "";
@@ -30847,18 +30981,17 @@
       compatibilityField.className = "field provider-binding-compatibility";
       const compatibilityLabel = document.createElement("span");
       compatibilityLabel.id = `provider-binding-${binding.id}-compatibility-label`;
-      compatibilityLabel.textContent = "\u517C\u5BB9\u5C42";
+      compatibilityLabel.dataset.i18n = "apiSettings.compatibility";
+      compatibilityLabel.textContent = translate("apiSettings.compatibility");
       const compatibilitySelect = document.createElement("select");
       compatibilitySelect.className = "control";
       compatibilitySelect.dataset.bindingCompatibility = "";
       compatibilitySelect.setAttribute("aria-labelledby", compatibilityLabel.id);
       const selectedCompatibility = compatibilityForBinding(binding);
       availableCompatibilityLayers(binding.canonical_model_id, selectedProtocol).forEach((compatibility) => {
-        compatibilitySelect.append(option(
-          compatibility,
-          BINDING_COMPATIBILITY_LABELS[compatibility],
-          compatibility === selectedCompatibility
-        ));
+        const item = compatibilityOption(compatibility);
+        item.selected = compatibility === selectedCompatibility;
+        compatibilitySelect.append(item);
       });
       compatibilityField.append(compatibilityLabel, compatibilitySelect);
       const transparencyField = document.createElement("label");
@@ -30871,10 +31004,12 @@
       transparencySelect.className = "control";
       transparencySelect.dataset.bindingTransparency = "";
       transparencySelect.setAttribute("aria-labelledby", transparencyLabel.id);
-      transparencySelect.append(
-        option("native", translate("apiSettings.transparencyNative"), binding.transparency_mode !== "prompt"),
-        option("prompt", translate("apiSettings.transparencyPrompt"), binding.transparency_mode === "prompt")
-      );
+      for (const mode of ["native", "prompt"]) {
+        const key2 = mode === "native" ? "apiSettings.transparencyNative" : "apiSettings.transparencyPrompt";
+        const item = option(mode, translate(key2), binding.transparency_mode === mode);
+        item.dataset.i18n = key2;
+        transparencySelect.append(item);
+      }
       transparencyField.append(transparencyLabel, transparencySelect);
       const syncTransparencyField = () => {
         const supported = isGptImageModel(modelSelect.value);
@@ -31018,12 +31153,7 @@
       }
       const compatibilitySelect = card.querySelector("[data-binding-compatibility]");
       if (compatibilitySelect) {
-        compatibilitySelect.replaceChildren(...(defaultProtocol ? availableCompatibilityLayers(modelId, defaultProtocol) : []).map((compatibility) => {
-          const option2 = document.createElement("option");
-          option2.value = compatibility;
-          option2.textContent = BINDING_COMPATIBILITY_LABELS[compatibility];
-          return option2;
-        }));
+        compatibilitySelect.replaceChildren(...(defaultProtocol ? availableCompatibilityLayers(modelId, defaultProtocol) : []).map(compatibilityOption));
         compatibilitySelect.value = "standard";
         syncThemedSelect(compatibilitySelect);
       }
@@ -31064,12 +31194,7 @@
       const compatibilitySelect = card.querySelector("[data-binding-compatibility]");
       const protocol = target.value;
       if (compatibilitySelect) {
-        compatibilitySelect.replaceChildren(...availableCompatibilityLayers(modelId, protocol).map((compatibility) => {
-          const option2 = document.createElement("option");
-          option2.value = compatibility;
-          option2.textContent = BINDING_COMPATIBILITY_LABELS[compatibility];
-          return option2;
-        }));
+        compatibilitySelect.replaceChildren(...availableCompatibilityLayers(modelId, protocol).map(compatibilityOption));
         compatibilitySelect.value = "standard";
         syncThemedSelect(compatibilitySelect);
       }
@@ -31189,6 +31314,14 @@
   }
 
   // codex_image/webui/frontend/src/api-provider-model.ts
+  function supportsSvgAuthorModel(baseUrl) {
+    try {
+      const url = new URL(baseUrl || DEFAULT_API_BASE_URL);
+      return url.origin === "https://api.openai.com" && !url.username && !url.password;
+    } catch {
+      return false;
+    }
+  }
   function normalizeApiProvider(provider = {}, index = 0) {
     const fallbackId = index === 0 ? "default" : `provider-${index + 1}`;
     const id = String(provider.id || fallbackId).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || fallbackId;
@@ -31222,6 +31355,7 @@
       api_key_source_provider_id: String(provider.api_key_source_provider_id || "").trim(),
       icon_emoji: String(provider.icon_emoji || "").trim(),
       svg_author_model: String(provider.svg_author_model || "").trim(),
+      ...provider.copiedSvgAuthorModel ? { copiedSvgAuthorModel: String(provider.copiedSvgAuthorModel) } : {},
       default_model_ids: Array.isArray(provider.default_model_ids) ? provider.default_model_ids.map((value) => String(value || "").trim()).filter(Boolean) : []
     };
   }
@@ -31324,9 +31458,10 @@
           icon_emoji: provider.icon_emoji || "",
           base_url: provider.base_url,
           concurrency: provider.concurrency,
-          svg_author_model: provider.svg_author_model,
           bindings: provider.bindings
         };
+        if (supportsSvgAuthorModel(provider.base_url)) item.svg_author_model = provider.svg_author_model;
+        else if (provider.copiedSvgAuthorModel) item.svg_author_model = provider.copiedSvgAuthorModel;
         if (provider.api_key || !provider.api_key_set) item.api_key = provider.api_key;
         if (!provider.api_key && provider.api_key_source_provider_id) {
           item.api_key_source_provider_id = provider.api_key_source_provider_id;
@@ -32330,6 +32465,7 @@
     const panel = systemSettingsPanel();
     if (!modal || !panel || modal.classList.contains("hidden")) return;
     const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+    modal.style.removeProperty("--system-settings-modal-top");
     const panelHeight = panel.getBoundingClientRect().height;
     const centeredTop = Math.floor((viewportHeight - panelHeight) / 2);
     const top = Math.max(MIN_SYSTEM_SETTINGS_MODAL_EDGE, centeredTop);
@@ -32632,7 +32768,9 @@
     return provider.api_key_masked || translate("apiSettings.keySaved");
   }
   function providerMetaLabel(provider) {
-    return `${translate("apiSettings.modelBindings")} (${provider?.bindings?.length || 0})`;
+    const count = `${translate("apiSettings.modelBindings")} (${provider?.bindings?.length || 0})`;
+    const names = (provider?.bindings || []).map((binding) => state4.generationCatalog?.models?.find((model) => model.id === binding.canonical_model_id)?.display_name);
+    return [count, ...new Set(names.filter(Boolean))].join(" \xB7 ");
   }
   function uniqueCopiedProviderId(provider) {
     const base = String(provider?.id || provider?.name || "provider").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "provider";
@@ -32690,7 +32828,7 @@
   }
   function scrollApiProviderEditorIntoView() {
     window.requestAnimationFrame(() => {
-      els6.apiProviderEditor?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      els6.apiProviderEditor?.parentElement?.scrollTo({ top: 0 });
     });
   }
   function setApiProviderEditorVisible(visible) {
@@ -32701,8 +32839,6 @@
     els6.apiProviderEditor?.classList.toggle("hidden", !visible);
     els6.apiProviderEditor?.setAttribute("aria-hidden", visible ? "false" : "true");
     els6.apiProviderDetail?.classList.toggle("hidden", visible);
-    els6.apiSettingsActions?.classList.toggle("hidden", visible);
-    els6.apiSettingsActions?.setAttribute("aria-hidden", visible ? "true" : "false");
     if (els6.editApiProviderButton) els6.editApiProviderButton.disabled = visible;
     if (els6.addApiProviderButton) els6.addApiProviderButton.disabled = visible;
     if (els6.copyApiProviderButton) els6.copyApiProviderButton.disabled = visible;
@@ -32716,11 +32852,12 @@
     return Boolean(state4.apiProviderEditingId && state4.apiProviderDraft);
   }
   function syncSvgAuthorModelVisibility() {
-    let official = false;
-    try {
-      const url = new URL(els6.apiBaseUrl?.value || DEFAULT_API_BASE_URL);
-      official = url.origin === "https://api.openai.com" && !url.username && !url.password;
-    } catch {
+    const official = supportsSvgAuthorModel(els6.apiBaseUrl?.value);
+    const input = els6.apiSvgAuthorModel;
+    if (input) {
+      input.placeholder = formatTranslation("apiSettings.svgAuthorDefault", { model: input.dataset.defaultModel });
+      setElementText(els6.apiSvgAuthorModelSummary, input.value.trim() || input.placeholder);
+      if (!official) input.removeAttribute("aria-invalid");
     }
     els6.apiSvgAuthorModelField?.classList.toggle("hidden", !official);
   }
@@ -32746,12 +32883,19 @@
     if (els6.apiProviderName) els6.apiProviderName.value = provider.name || "";
     if (els6.apiProviderIconEmoji) els6.apiProviderIconEmoji.value = provider.icon_emoji || "";
     if (els6.apiBaseUrl) els6.apiBaseUrl.value = provider.base_url || DEFAULT_API_BASE_URL;
-    if (els6.apiSvgAuthorModel) els6.apiSvgAuthorModel.value = provider.svg_author_model || "";
+    if (els6.apiSvgAuthorModel) {
+      els6.apiSvgAuthorModel.value = provider.svg_author_model || "";
+      els6.apiSvgAuthorModel.removeAttribute("aria-invalid");
+    }
+    if (els6.apiSvgAuthorModelField) els6.apiSvgAuthorModelField.open = Boolean(provider.svg_author_model);
     syncSvgAuthorModelVisibility();
     if (els6.apiImagesConcurrency) els6.apiImagesConcurrency.value = String(normalizeApiImagesConcurrency(provider.concurrency ?? provider.images_concurrency));
     if (els6.apiKey) {
       els6.apiKey.value = provider.api_key || "";
+      els6.apiKey.removeAttribute("aria-invalid");
       els6.apiKey.dataset.vertexOAuth = String(usesVertexOAuth(provider));
+      if (provider.api_key_set && !provider.api_key) els6.apiKey.dataset.i18nAttr = "placeholder:apiSettings.savedKeyPlaceholder";
+      else delete els6.apiKey.dataset.i18nAttr;
       els6.apiKey.placeholder = provider.api_key_set && !provider.api_key ? translate("apiSettings.savedKeyPlaceholder") : usesVertexOAuth(provider) ? "OAuth 2.0" : "sk-...";
     }
     hideApiKeyReveal();
@@ -32782,9 +32926,7 @@
     state4.apiSettings = settings;
     const sorting = Boolean(state4.apiProviderSortMode && settings.providers.length > 1);
     const searchQuery = updateApiProviderListPresentation(settings.providers.length, sorting);
-    setElementText(els6.apiProviderCount, formatTranslation("apiSettings.providerCount", {
-      count: String(settings.providers.length)
-    }));
+    setElementText(els6.apiProviderCount, `(${settings.providers.length})`);
     if (els6.sortApiProvidersButton) {
       const canSort = settings.providers.length > 1;
       els6.sortApiProvidersButton.classList.toggle("hidden", !canSort);
@@ -32848,6 +32990,7 @@
       appendProviderIdentity(name, provider, "api-provider-choice-label");
       const meta = document.createElement("span");
       meta.textContent = providerMetaLabel(provider);
+      button.title = [name.textContent, meta.textContent].join(" \xB7 ");
       button.append(name, meta);
       if (active) {
         const check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -32882,11 +33025,16 @@
   }
   function renderApiProviderEditor() {
     const editing = apiProviderEditorActive();
+    const wasEditing = els6.apiProviderEditor && !els6.apiProviderEditor.classList.contains("hidden");
     setApiProviderEditorVisible(editing);
-    if (!editing) return;
-    const isNew = Boolean(state4.apiProviderDraftIsNew);
-    setElementText(els6.apiProviderEditorTitle, translate(isNew ? "apiSettings.newProviderTitle" : "apiSettings.editProvider"));
-    writeProviderForm(state4.apiProviderDraft);
+    if (editing) {
+      const isNew = Boolean(state4.apiProviderDraftIsNew);
+      const titleKey = isNew ? "apiSettings.newProviderTitle" : "apiSettings.editProvider";
+      if (els6.apiProviderEditorTitle) els6.apiProviderEditorTitle.dataset.i18n = titleKey;
+      setElementText(els6.apiProviderEditorTitle, translate(titleKey));
+      writeProviderForm(state4.apiProviderDraft);
+    }
+    if (wasEditing !== editing && !els6.systemSettingsApiPanel?.hidden) positionSystemSettingsModal();
   }
   function activeApiProvider() {
     const settings = normalizeApiSettings(state4.apiSettings);
@@ -33025,6 +33173,7 @@
       bindings: provider.bindings.map((binding, index) => ({ ...binding, id: `${id}-binding-${index + 1}` })),
       id,
       name: copiedProviderName(provider),
+      copiedSvgAuthorModel: provider.svg_author_model,
       api_key: "",
       api_key_set: copiesSavedKey,
       api_key_masked: provider.api_key_masked || "",
@@ -33414,6 +33563,14 @@
     const previousDraftIsNew = state4.apiProviderDraftIsNew;
     let confirmedOriginChange = null;
     if (!autoSave && apiProviderEditorActive()) {
+      const svgModel = els6.apiSvgAuthorModel?.value.trim();
+      if (svgModel && supportsSvgAuthorModel(els6.apiBaseUrl?.value) && /[^A-Za-z0-9_.:-]/.test(svgModel)) {
+        els6.apiSvgAuthorModelField.open = true;
+        els6.apiSvgAuthorModel.setAttribute("aria-invalid", "true");
+        setApiSettingsFeedback(translate("apiSettings.invalidSvgAuthorModel"), "error");
+        els6.apiSvgAuthorModel.focus();
+        return false;
+      }
       const bindings = readProviderBindingCards(els6.apiProviderBindings);
       const invalidBinding = bindings.find((binding) => !binding.canonical_model_id || !binding.remote_model_id || !binding.operations.length);
       if (!bindings.length || invalidBinding) {
@@ -33557,6 +33714,7 @@
     els6.apiKey.value = "";
     draft2.api_key = "";
     draft2.api_key_source_provider_id = "";
+    delete els6.apiKey.dataset.i18nAttr;
     els6.apiKey.placeholder = vertex ? "OAuth 2.0" : "API Key";
     updateApiKeyRevealButton();
   }
@@ -33566,7 +33724,11 @@
       els: { apiBaseUrl: els6.apiBaseUrl, apiProviderBindings: els6.apiProviderBindings },
       updateProviderBindingCount
     });
-    if (event.target?.matches("[data-binding-protocol], [data-binding-model]")) {
+    const target = event.target;
+    if (target?.matches("[data-binding-protocol], [data-binding-model], [data-binding-compatibility]")) {
+      syncSvgAuthorModelVisibility();
+    }
+    if (target?.matches("[data-binding-protocol], [data-binding-model]")) {
       syncCredentialScheme(draftProviderFromForm());
     }
   }
@@ -33578,6 +33740,13 @@
     apiSettingsFeatureInitialized = true;
     const { els: els11, state: state6 } = getLegacyBridge();
     els11.apiBaseUrl?.addEventListener("input", syncSvgAuthorModelVisibility);
+    els11.apiSvgAuthorModel?.addEventListener("input", () => {
+      els11.apiSvgAuthorModel.removeAttribute("aria-invalid");
+      syncSvgAuthorModelVisibility();
+    });
+    els11.apiProviderEditor?.addEventListener("input", () => {
+      if (els11.apiSettingsStatus?.classList.contains("error")) setApiSettingsFeedback("", "");
+    });
     initProviderModelDiscovery({
       container: els11.apiProviderBindings,
       connectionInputs: [els11.apiBaseUrl, els11.apiKey],
@@ -33591,6 +33760,7 @@
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
       const bridge8 = getLegacyBridge();
       renderAuthSource(bridge8.state.authStatus);
+      syncSvgAuthorModelVisibility();
       if (!bridge8.els.systemSettingsModal?.classList.contains("hidden") && !bridge8.els.systemSettingsApiPanel?.hidden) {
         setApiSettingsFeedback("", "");
       }

@@ -1,3 +1,5 @@
+import { modelFamilyBrandMarkHtml } from "./model-family-icons";
+
 const DEFAULT_SELECT_IDS = ["languageSelect", "generationProviderSelect"] as const;
 
 interface ThemedSelectInstance {
@@ -23,6 +25,8 @@ const MENU_EDGE_GUTTER = 12;
 const MENU_GAP = 5;
 const MENU_MAX_HEIGHT = 280;
 const MENU_PREFERRED_BELOW_HEIGHT = 160;
+const BINDING_MENU_MIN_WIDTH = 244;
+const BINDING_MENU_MAX_HEIGHT = 400;
 
 function optionText(option: HTMLOptionElement | undefined): string {
   return option?.textContent?.trim() || option?.label || option?.value || "";
@@ -77,8 +81,12 @@ function copyAriaAttributes(instance: ThemedSelectInstance): void {
   const attributes = ["aria-label", "aria-labelledby", "aria-describedby"] as const;
   attributes.forEach((attribute) => {
     const value = instance.select.getAttribute(attribute);
-    if (value) instance.trigger.setAttribute(attribute, value);
-    else instance.trigger.removeAttribute(attribute);
+    for (const element of [instance.trigger, instance.menu]) {
+      if (value && attribute === "aria-labelledby" && element === instance.trigger) {
+        element.setAttribute(attribute, `${value} ${instance.value.id}`);
+      } else if (value) element.setAttribute(attribute, value);
+      else element.removeAttribute(attribute);
+    }
   });
 }
 
@@ -140,7 +148,7 @@ function handleOptionKeydown(instance: ThemedSelectInstance, event: KeyboardEven
     event.stopPropagation();
     closeThemedSelect(instance, true);
   } else if (event.key === "Tab") {
-    closeThemedSelect(instance);
+    closeThemedSelect(instance, true);
   }
 }
 
@@ -165,6 +173,12 @@ function renderOptions(instance: ThemedSelectInstance): void {
     button.disabled = option.disabled;
     button.hidden = option.hidden;
     appendOptionContent(button, option);
+    if (option.dataset.modelFamily) {
+      const mark = document.createElement("span");
+      mark.className = "themed-select-option-icon";
+      mark.innerHTML = modelFamilyBrandMarkHtml(option.dataset.modelFamily, "model-family-brand-mark");
+      button.prepend(mark);
+    }
     if (index === selectedIndex) button.classList.add("selected");
     if (index === instance.activeIndex) button.classList.add("active");
     button.addEventListener("click", () => selectOption(instance, index));
@@ -175,6 +189,10 @@ function renderOptions(instance: ThemedSelectInstance): void {
 }
 
 function handleTriggerKeydown(instance: ThemedSelectInstance, event: KeyboardEvent): void {
+  if (event.key === "Tab") {
+    closeThemedSelect(instance);
+    return;
+  }
   if (event.key === "Escape") {
     if (!openInstances.has(instance)) return;
     event.preventDefault();
@@ -209,25 +227,50 @@ function restoreThemedSelectMenu(instance: ThemedSelectInstance): void {
 
 function positionThemedSelectMenu(instance: ThemedSelectInstance): void {
   const rect = instance.trigger.getBoundingClientRect();
-  const viewportWidth = window.innerWidth;
-  const viewportHeight = window.innerHeight;
+  const viewport = window.visualViewport;
+  const originX = viewport?.offsetLeft ?? 0;
+  const originY = viewport?.offsetTop ?? 0;
+  const viewportWidth = viewport?.width ?? window.innerWidth;
+  const binding = instance.menu.classList.contains("provider-binding-menu");
+  const editor = binding ? instance.trigger.closest(".api-provider-editor-scroll") : null;
+  const viewportBottom = originY + (viewport?.height ?? window.innerHeight);
+  const viewportHeight = Math.min(viewportBottom, editor?.getBoundingClientRect().bottom ?? viewportBottom);
   const availableBelow = Math.max(0, viewportHeight - rect.bottom - MENU_GAP - MENU_EDGE_GUTTER);
-  const availableAbove = Math.max(0, rect.top - MENU_GAP - MENU_EDGE_GUTTER);
-  const opensUpward = availableBelow < MENU_PREFERRED_BELOW_HEIGHT && availableAbove > availableBelow;
-  const availableHeight = opensUpward ? availableAbove : availableBelow;
-  const maxHeight = Math.max(80, Math.min(MENU_MAX_HEIGHT, availableHeight));
-  const visibleHeight = Math.min(instance.menu.scrollHeight || maxHeight, maxHeight);
-  const width = Math.min(rect.width, Math.max(0, viewportWidth - MENU_EDGE_GUTTER * 2));
-  const maximumLeft = Math.max(MENU_EDGE_GUTTER, viewportWidth - MENU_EDGE_GUTTER - width);
-  const left = Math.min(Math.max(MENU_EDGE_GUTTER, rect.left), maximumLeft);
+  const heading = editor?.closest(".system-settings-modal-panel")?.querySelector(".modal-heading");
+  const topEdge = Math.max(originY, heading?.getBoundingClientRect().bottom ?? 0);
+  const availableAbove = Math.max(0, rect.top - MENU_GAP - MENU_EDGE_GUTTER - topEdge);
+  const preferredWidth = binding ? Math.max(rect.width, BINDING_MENU_MIN_WIDTH) : rect.width;
+  const width = Math.min(preferredWidth, Math.max(0, viewportWidth - MENU_EDGE_GUTTER * 2));
+  const maximumLeft = originX + viewportWidth - MENU_EDGE_GUTTER - width;
+  const left = Math.min(Math.max(originX + MENU_EDGE_GUTTER, rect.left), maximumLeft);
+  // Measure at the final width so wrapped options and touch targets count towards placement.
+  instance.menu.style.width = `${width}px`;
+  const heightLimit = binding ? BINDING_MENU_MAX_HEIGHT : MENU_MAX_HEIGHT;
+  const border = instance.menu.offsetHeight - instance.menu.clientHeight;
+  const naturalHeight = instance.menu.scrollHeight + border;
+  const desiredHeight = Math.min(heightLimit, naturalHeight);
+  const preferredBelow = binding ? desiredHeight : MENU_PREFERRED_BELOW_HEIGHT;
+  const opensUpward = availableBelow < preferredBelow && availableAbove > availableBelow;
+  let maxHeight = Math.min(heightLimit, opensUpward ? availableAbove : availableBelow);
+  if (instance.select.hasAttribute("data-binding-model") && naturalHeight > maxHeight) {
+    // Align to a whole number of rows when model names fit on one line.
+    const options = Array.from(instance.menu.children) as HTMLElement[];
+    const [first, second] = options;
+    if (first && second && options.every(item => item.offsetHeight === first.offsetHeight)) {
+      const step = second.offsetTop - first.offsetTop;
+      const padding = naturalHeight - step * options.length;
+      if (step > 0 && maxHeight >= padding + step) {
+        maxHeight = Math.floor((maxHeight - padding) / step) * step + padding;
+      }
+    }
+  }
   const top = opensUpward
-    ? Math.max(MENU_EDGE_GUTTER, rect.top - MENU_GAP - visibleHeight)
+    ? rect.top - MENU_GAP - Math.min(desiredHeight, maxHeight)
     : rect.bottom + MENU_GAP;
 
   instance.menu.classList.toggle("opens-upward", opensUpward);
   instance.menu.style.top = `${top}px`;
   instance.menu.style.left = `${left}px`;
-  instance.menu.style.width = `${width}px`;
   instance.menu.style.maxHeight = `${maxHeight}px`;
 }
 
@@ -255,6 +298,15 @@ function openThemedSelect(instance: ThemedSelectInstance): void {
   instance.menu.classList.add("is-portal");
   instance.menu.classList.remove("hidden");
   positionThemedSelectMenu(instance);
+  if (instance.menu.classList.contains("provider-binding-menu")) {
+    const selected = instance.menu.querySelector<HTMLElement>(".selected");
+    if (selected) {
+      const top = selected.offsetTop - (instance.menu.clientHeight - selected.offsetHeight) / 2;
+      const previous = selected.previousElementSibling as HTMLElement | null;
+      const step = previous ? selected.offsetTop - previous.offsetTop : 0;
+      instance.menu.scrollTop = step > 0 ? Math.round(top / step) * step : top;
+    }
+  }
   instance.trigger.setAttribute("aria-expanded", "true");
   openInstances.add(instance);
 }
@@ -274,6 +326,8 @@ function bindDocumentPositionListeners(): void {
   if (documentPositionListenersBound) return;
   documentPositionListenersBound = true;
   window.addEventListener("resize", positionOpenThemedSelectMenus);
+  window.visualViewport?.addEventListener("resize", positionOpenThemedSelectMenus);
+  window.visualViewport?.addEventListener("scroll", positionOpenThemedSelectMenus);
   document.addEventListener("scroll", (event) => {
     const target = event.target;
     openInstances.forEach((instance) => {
@@ -311,8 +365,10 @@ export function mountThemedSelect(select: HTMLSelectElement | null): void {
   const menu = document.createElement("div");
   menu.className = "themed-select-menu hidden";
   menu.setAttribute("role", "listbox");
+  if (select.closest(".provider-binding-card")) menu.classList.add("provider-binding-menu");
 
   const id = nextInstanceId++;
+  value.id = `themed-select-${id}-value`;
   menu.id = `themed-select-${id}-options`;
   trigger.setAttribute("aria-controls", menu.id);
   parent.insertBefore(host, select);

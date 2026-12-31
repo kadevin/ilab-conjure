@@ -1412,7 +1412,7 @@ input:checked + .slider.round:before {
   transition: border-color var(--motion-fast);
 }
 
-.custom-size > .field.custom-ratio-field { gap: 10px; }
+.custom-size-groups > .field.custom-ratio-field { gap: 10px; }
 
 .custom-ratio-header {
   display: flex;
@@ -1558,6 +1558,17 @@ input:checked + .slider.round:before {
 .custom-size.has-error {
   border-color: color-mix(in srgb, var(--danger) 35%, var(--line));
   background: var(--danger-soft);
+}
+
+/* Center the pair when it fits, but keep the same leading edge after wrapping. */
+.custom-size-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: inherit;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .custom-size-main {

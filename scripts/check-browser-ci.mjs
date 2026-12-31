@@ -6,10 +6,12 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const suites = ['appearance', 'image26', 'nano-banana-3', 'workbench-layout?compact-only', 'api-provider-delete', 'task-context-delete',
-  'recent-asset-refresh', 'api-settings?backup-navigation-only', 'api-settings?backup-boundaries-only'];
+const suites = ['appearance', 'image26', 'nano-banana-3', 'workbench-layout', 'api-provider-delete', 'task-context-delete',
+  'recent-asset-refresh', 'api-settings?backup-navigation-only', 'api-settings?backup-boundaries-only', 'output-controls',
+  'prompt-paste', 'image-mentions', 'prompt-response', 'main-model', 'api-settings'];
 const selected = process.argv.slice(2);
-if (selected.some(suite => !suites.includes(suite))) throw new Error('Unknown browser suite');
+// The full layout suite includes compactAcceptance. Keep its fast standalone entrypoint.
+if (selected.some(suite => !suites.includes(suite) && suite !== 'workbench-layout?compact-only')) throw new Error('Unknown browser suite');
 const probe = createServer();
 await new Promise(resolve => probe.listen(0, '127.0.0.1', resolve));
 const port = probe.address().port;

@@ -223,8 +223,15 @@
 #mobileParameters .settings-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 #mobileParameters .settings-grid > *, #mobileParameters .mode-settings-slot { min-width: 0; grid-column: 1 / -1; }
 #mobileParameters .field-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-#mobileParameters .custom-size-row { grid-template-columns: 88px 44px 88px; gap: 6px; }
-#mobileParameters .custom-size-row label { grid-row: 1; }
+#mobileParameters .custom-size { --measure-label-height: 13px; --measure-gap: 6px; }
+#mobileParameters .custom-size-row { grid-template-columns: 88px 44px 88px; gap: var(--measure-gap); }
+#mobileParameters .custom-size-row label { grid-row: 1; font-size: var(--measure-label-height); }
+/* Two groups need 232 + 24 + 116px, plus the card's 34px padding and borders. */
+@container output-settings (min-width: 406px) {
+  #mobileParameters .custom-ratio-control {
+    margin-top: calc(var(--measure-label-height) + var(--measure-gap));
+  }
+}
 #mobileParameters .custom-size-row label[for="customWidth"], #mobileParameters #customWidth { grid-column: 1; }
 #mobileParameters .custom-size-row label[for="customHeight"], #mobileParameters #customHeight { grid-column: 3; }
 #mobileParameters .custom-size-input, #mobileParameters #swapCustomSizeButton { grid-row: 2; }

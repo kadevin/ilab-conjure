@@ -1,6 +1,6 @@
 /** Shared keyboard lifecycle for the existing modal and side-sheet components. */
 const layerSelector = ".modal-overlay, .resource-sheet, .confirm-popover, .history-lightbox, .history-export-picker, .history-tag-picker, .history-organize-picker, .task-context-menu, .mobile-sheet, #compactTaskDrawer, #historyDetail";
-const focusSelector = 'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+const focusSelector = 'details > summary:first-of-type, button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 export function initOverlayFocus(): void {
   const stack: HTMLElement[] = [];
   let previousFocus = document.activeElement as HTMLElement;
@@ -90,6 +90,8 @@ export function initOverlayFocus(): void {
     const top = stack[stack.length - 1];
     if (!top || !visible(top)) return;
     if (event.key === "Tab") {
+      // Portalled options restore focus to the trigger before native Tab navigation.
+      if (document.activeElement?.closest(".themed-select-menu.is-portal")) return;
       const items = focusables(top);
       const current = items.indexOf(document.activeElement as HTMLElement);
       if (!items.length || (event.shiftKey ? current <= 0 : current === items.length - 1 || current < 0)) {

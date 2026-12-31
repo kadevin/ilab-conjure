@@ -7,6 +7,7 @@ export interface ApiProviderDraft {
   api_key_set: boolean; api_key_masked: string; api_key_source_provider_id: string;
   icon_emoji: string; default_model_ids: string[];
   svg_author_model: string;
+  copiedSvgAuthorModel?: string;
 }
 
 export interface ApiProviderSettings {
@@ -16,6 +17,15 @@ export interface ApiProviderSettings {
 
 import { normalizeProviderBindings } from "./provider-model-bindings";
 import { DEFAULT_API_BASE_URL, DEFAULT_API_IMAGE_MODEL, DEFAULT_API_IMAGES_CONCURRENCY, DEFAULT_API_MODE, DEFAULT_CODEX_MODE } from "./state-defaults";
+
+export function supportsSvgAuthorModel(baseUrl: string): boolean {
+  try {
+    const url = new URL(baseUrl || DEFAULT_API_BASE_URL);
+    return url.origin === "https://api.openai.com" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
 
 export function normalizeApiProvider(provider: any = {}, index: number = 0): ApiProviderDraft {
   const fallbackId = index === 0 ? "default" : `provider-${index + 1}`;
@@ -52,6 +62,7 @@ export function normalizeApiProvider(provider: any = {}, index: number = 0): Api
     api_key_source_provider_id: String(provider.api_key_source_provider_id || "").trim(),
     icon_emoji: String(provider.icon_emoji || "").trim(),
     svg_author_model: String(provider.svg_author_model || "").trim(),
+    ...(provider.copiedSvgAuthorModel ? { copiedSvgAuthorModel: String(provider.copiedSvgAuthorModel) } : {}),
     default_model_ids: Array.isArray(provider.default_model_ids)
       ? provider.default_model_ids.map((value: any) => String(value || "").trim()).filter(Boolean)
       : [],
