@@ -1,4 +1,5 @@
 /** Main-model selection and channel layout on the isolated application fixture. */
+import { DICTIONARIES } from "../../codex_image/webui/frontend/src/i18n/dictionaries";
 import { loadAcceptanceFrame, prepareFixtureOrigin } from "./browser_acceptance";
 const frame = document.querySelector<HTMLIFrameElement>("#historyFrame")!;
 const output = document.querySelector<HTMLElement>("#results")!;
@@ -39,7 +40,7 @@ async function run() {
   const routes=[['Codex Image',false],['QA Images Relay',false],['Codex Responses',true],['QA Responses Relay',true]] as const;
   if (new URLSearchParams(location.search).has("reference-hints-only")) {
     for (const locale of ["zh-CN", "en"]) {
-      w.__codexImageI18n.setLocale(locale);
+      w.__codexImageI18n.setLocale(locale, { persist: false });
       for (const [route, responses] of routes) {
         await choose(route);
         const upload = find("#imageUploadSource");
@@ -56,8 +57,8 @@ async function run() {
     }
     return {passed: failures.length === 0 && errors.length === 0, assertions, failures, errors};
   }
-  for(const locale of ['zh-CN','en']) {
-    w.__codexImageI18n.setLocale(locale);
+  for(const locale of ['zh-CN','en'] as const) {
+    w.__codexImageI18n.setLocale(locale, { persist: false });
     for(const theme of ['light','dark']) {
       find(`[data-theme-option="${theme}"]`).click();
       for(const [width,height] of [[2560,1440],[1920,1080],[1536,864],[1366,768],[1280,600],[1024,768],[390,844],[360,640]]) {
@@ -67,22 +68,46 @@ async function run() {
           await choose(route);
           const name=`${locale} ${theme} ${width}x${height} ${route}`;
           const main=find('#mainModelField'),fidelity=find('#promptFidelityField'),group=find('#promptFidelityGroup'),mode=find('#modeSpecificSettings');
-          const panel=find('.output-panel'), panelStyle=w.getComputedStyle(panel);
-          const panelWidth=panel.clientWidth-parseFloat(panelStyle.paddingLeft)-parseFloat(panelStyle.paddingRight);
-          const controls=['#sizeModeGroup','#orientationGroup','#resolutionGroup','#qualityGroup','#quantityGroup'].map(selector=>find(selector));
-          check(`${name}: parameter controls and text stay within their bounds`,controls.every(control=>control.scrollWidth<=control.clientWidth+1&&[...control.querySelectorAll<HTMLElement>('button')].every(button=>button.scrollWidth<=button.clientWidth+1)));
-          const [size,orientation,resolution,quality,quantity]=controls.map(control=>control.getBoundingClientRect());
-          check(`${name}: stacked fields share their left control axis`,Math.abs(size.left-orientation.left)<1&&Math.abs(size.left-quality.left)<1,{panelWidth,size:size.left,orientation:orientation.left,quality:quality.left});
-          check(`${name}: right paired controls share their axis`,Math.abs(resolution.left-quantity.left)<1&&Math.abs(resolution.right-quantity.right)<1);
-          check(`${name}: paired rows reflow together`,(Math.abs(orientation.top-resolution.top)<1)===(Math.abs(quality.top-quantity.top)<1));
-          for(const control of controls) {
-            const label=control.parentElement!.querySelector(':scope > span')!;
-            const a=label.getBoundingClientRect(),b=control.getBoundingClientRect();
-            check(`${name}: ${control.id} label sits directly above its control`,a.bottom<=b.top&&b.top-a.bottom<=9&&Math.abs(a.left-b.left)<=2);
+          const compact = find('.controls-col').hasAttribute('data-compact-composer');
+          const sizeMode = find('#sizeModeGroup');
+          const fields = ['#orientationGroup', '#resolutionGroup', '#qualityGroup', '#quantityGroup', '#ratioGroup']
+            .map(selector => find(selector));
+          for (const control of [sizeMode, ...fields]) {
+            check(`${name}: ${control.id} and its options stay within their bounds`,
+              control.clientWidth > 0 && control.scrollWidth <= control.clientWidth + 1
+              && [...control.querySelectorAll<HTMLElement>('button')].every(button => button.scrollWidth <= button.clientWidth + 1),
+              {available: control.clientWidth, content: control.scrollWidth});
           }
-          const ratio=find('#ratioGroup').getBoundingClientRect(),sizeRow=find('.custom-size-control').getBoundingClientRect();
-          check(`${name}: ratio grid keeps the full panel width`,Math.abs(ratio.left-sizeRow.left)<1&&Math.abs(ratio.right-size.right)<1);
-          check(`${name}: paired fields use the available width without an empty column`,Math.abs(resolution.right-ratio.right)<1&&Math.abs(quantity.right-ratio.right)<1);
+          const size = sizeMode.getBoundingClientRect();
+          const sizeRow = find('.custom-size-control').getBoundingClientRect();
+          check(`${name}: size mode has a localized group name without a duplicate heading`,
+            sizeMode.getAttribute('role') === 'radiogroup' && sizeMode.getAttribute('aria-label') === DICTIONARIES[locale]['output.sizeMode']
+            && !sizeMode.parentElement!.querySelector(':scope > span'));
+          check(`${name}: size mode fills its own row`, Math.abs(size.left - sizeRow.left) < 1 && Math.abs(size.right - sizeRow.right) < 1);
+
+          // Compare the complete fields. In compact layouts the label occupies part of the column.
+          const [orientation, resolution, quality, quantity, ratio] = fields.map(control => {
+            const field = control.parentElement!;
+            const label = field.querySelector<HTMLElement>(':scope > span')?.getBoundingClientRect();
+            const box = control.getBoundingClientRect();
+            check(`${name}: ${control.id} label sits ${compact ? 'beside' : 'above'} its control`,
+              !!label && label.height > 0 && (compact
+                ? label.right <= box.left && box.left - label.right <= 9
+                  && Math.abs(label.top + label.bottom - box.top - box.bottom) < 2
+                : label.bottom <= box.top && box.top - label.bottom <= 9 && Math.abs(label.left - box.left) <= 2),
+              {label, box});
+            const bounds = field.getBoundingClientRect();
+            check(`${name}: ${control.id} fills the space after its label`,
+              Math.abs(box.right - bounds.right) <= 1 && (compact || Math.abs(box.left - bounds.left) <= 1),
+              {bounds, box});
+            return bounds;
+          });
+          check(`${name}: left fields share their axis`, Math.abs(size.left - orientation.left) < 1 && Math.abs(size.left - quality.left) < 1
+            && Math.abs(orientation.right - quality.right) < 1);
+          check(`${name}: right paired fields share their axis`, Math.abs(resolution.left - quantity.left) < 1 && Math.abs(resolution.right - quantity.right) < 1);
+          check(`${name}: paired rows reflow together`, (Math.abs(orientation.top - resolution.top) < 1) === (Math.abs(quality.top - quantity.top) < 1));
+          check(`${name}: ratio field keeps the full panel width`, Math.abs(ratio.left - size.left) < 1 && Math.abs(ratio.right - size.right) < 1);
+          check(`${name}: paired fields use the available width without an empty column`, Math.abs(resolution.right - ratio.right) < 1 && Math.abs(quantity.right - ratio.right) < 1);
           if(width>=1920&&height>=1080) {
             const dashboard=find('.dashboard');
             check(`${name}: wide desktop gains no page scroll`,d.documentElement.scrollHeight<=d.documentElement.clientHeight+1&&dashboard.scrollHeight<=dashboard.clientHeight+1);

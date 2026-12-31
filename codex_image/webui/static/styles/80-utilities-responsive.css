@@ -497,7 +497,16 @@ button:disabled {
 
 }
 
-/* Complete groups wrap only when their intrinsic widths actually need it. */
+/* Center the narrow stack as a unit so both groups share the same leading edge. */
+@container output-settings (width < 406px) {
+  .custom-size-groups {
+    width: fit-content;
+    display: grid;
+    grid-template-columns: minmax(0, max-content);
+    justify-items: start;
+  }
+}
+
 @container output-settings (max-width: 360px) {
   .custom-size-row {
     grid-template-columns: var(--measure-input-width) var(--measure-mid-width) var(--measure-input-width);
@@ -1052,6 +1061,10 @@ button:disabled {
     .dashboard-col { gap: 6px; }
     .controls-col {
       --compact-composer: 1;
+      /* Keep both inputs tall enough for three gallery categories and two gaps. */
+      --compact-gallery-item: 24px;
+      --compact-gallery-gap: 4px;
+      --compact-input-height: calc(3 * var(--compact-gallery-item) + 2 * var(--compact-gallery-gap));
       height: auto;
       min-height: calc(100dvh - var(--header-height) - var(--compact-shell-extra, 0px) - 2 * var(--compact-dashboard-padding));
     }
@@ -1060,7 +1073,7 @@ button:disabled {
     .controls-col .image-panel { flex: 1 0 auto; min-height: 0; }
 
     .controls-col .image-input-workspace {
-      --image-input-main-height: 80px;
+      --image-input-main-height: var(--compact-input-height);
       --image-input-action-height: 32px;
       --image-input-gap: 4px;
       --image-input-thumb-size: 54px;
@@ -1070,8 +1083,12 @@ button:disabled {
     }
 
     .controls-col .quick-gallery-list,
-    .controls-col .quick-gallery-rail { gap: 4px; }
-    .controls-col .quick-gallery-category { flex-basis: 24px; min-height: 24px; height: 24px; }
+    .controls-col .quick-gallery-rail { gap: var(--compact-gallery-gap); }
+    .controls-col .quick-gallery-category {
+      flex-basis: var(--compact-gallery-item);
+      min-height: var(--compact-gallery-item);
+      height: var(--compact-gallery-item);
+    }
     .controls-col .upload-tile .icon { display: none; }
     .controls-col .image-uploader-grid.compact-grid .upload-tile { padding: 0; }
     .controls-col .image-uploader-grid.compact-grid .upload-tile .icon { display: grid; width: 24px; height: 24px; }
@@ -1087,7 +1104,7 @@ button:disabled {
     .controls-col[data-compact-composer] .prompt-heading { display: none; }
     .controls-col[data-compact-composer] .prompt-compose {
       flex: 1 0 auto;
-      height: max(80px, var(--prompt-editor-min-height));
+      height: max(var(--compact-input-height), var(--prompt-editor-min-height));
     }
     .controls-col[data-compact-composer] .compact-prompt-meta {
       display: flex;
@@ -1144,6 +1161,9 @@ button:disabled {
       --laptop-label-width: max-content;
       --compact-parameter-height: clamp(28px, calc((100dvh - var(--compact-shell-extra, 0px)) * 0.08 - 28px), 30px);
     }
+    /* An inline label shares the column with the icon and text buttons. */
+    .output-panel:not(:lang(zh), :lang(ja), :lang(ko)) { --output-paired-control-min-width: 360px; }
+    .output-panel:is(:lang(ja), :lang(ko)) { --output-paired-control-min-width: 280px; }
     .output-panel:is(:lang(zh), :lang(ja), :lang(ko)) { --laptop-label-width: 28px; }
     .output-panel:is(:lang(zh), :lang(ja), :lang(ko)) :is(.resolution-field, .quantity-field, .moderation-field) { --laptop-label-width: 36px; }
     .output-panel .output-settings-header h2 { font-weight: 500; }
@@ -1223,7 +1243,7 @@ button:disabled {
 
     .output-panel .custom-size { padding: 8px 12px; gap: 12px 16px; }
     .output-panel .custom-size-main,
-    .output-panel .custom-size > .field.custom-ratio-field { gap: 8px; }
+    .output-panel .custom-size-groups > .field.custom-ratio-field { gap: 8px; }
     .output-panel .custom-size .control { height: 32px; min-height: 32px; }
     .output-panel .custom-ratio-control,
     .output-panel .custom-ratio-control:has(.custom-ratio-image-button:not(:disabled)) {

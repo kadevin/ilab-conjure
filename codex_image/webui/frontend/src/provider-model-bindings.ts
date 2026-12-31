@@ -1,3 +1,4 @@
+import { modelFamilyBrandMarkHtml } from "./model-family-icons";
 import { isGptImageModel } from "./gpt-image-models";
 import type {
   CatalogModel,
@@ -78,7 +79,7 @@ export const BINDING_PROTOCOL_LABELS: Record<BindingProtocol, string> = {
 };
 
 export const BINDING_COMPATIBILITY_LABELS: Record<BindingCompatibility, string> = {
-  standard: "标准",
+  get standard() { return translate("apiSettings.standard"); },
   gemini_image_config: "Gemini ImageConfig",
   change2pro: "Change2Pro / Gemini v1beta",
   t8_newapi: "T8 / NewAPI",
@@ -361,6 +362,12 @@ function option(value: string, label: string, selected: boolean): HTMLOptionElem
   return element;
 }
 
+export function compatibilityOption(value: BindingCompatibility): HTMLOptionElement {
+  const item = option(value, BINDING_COMPATIBILITY_LABELS[value], false);
+  if (value === "standard") item.dataset.i18n = "apiSettings.standard";
+  return item;
+}
+
 export function openProviderBindingCard(
   container: HTMLElement | null,
   bindingId: string,
@@ -414,7 +421,11 @@ export function renderProviderBindingCards(
     summaryMain.className = "provider-binding-summary-main";
     const summaryState = document.createElement("span");
     summaryState.className = "provider-binding-summary-state";
-    legend.append(summaryMain, summaryState);
+    const mark = document.createElement("span");
+    mark.className = "provider-binding-mark";
+    const mapping = document.createElement("span");
+    mapping.className = "provider-binding-mapping";
+    legend.append(mark, summaryMain, mapping, summaryState);
     const updateSummary = () => {
       const vertex = protocolSelect.value === "gemini_vertex_generate_content";
       const interactions = protocolSelect.value === "gemini_interactions";
@@ -425,8 +436,14 @@ export function renderProviderBindingCards(
       if (discovery) discovery.hidden = vertex;
       const model = models.find(item => item.id === modelSelect.value);
       const modelName = model?.display_name || modelSelect.value;
-      summaryMain.textContent = card.open ? modelName
-        : `${modelName} · ${BINDING_PROTOCOL_LABELS[protocolSelect.value as BindingProtocol]} · ${remoteInput.value}`;
+      const family = model?.family_id || "";
+      if (mark.dataset.family !== family) {
+        mark.dataset.family = family;
+        mark.innerHTML = modelFamilyBrandMarkHtml(family, "model-family-brand-mark");
+      }
+      summaryMain.textContent = modelName;
+      mapping.textContent = [BINDING_PROTOCOL_LABELS[protocolSelect.value as BindingProtocol], remoteInput.value]
+        .filter(Boolean).join(" · ");
       const nonDefaults = [
         compatibilitySelect.value !== "standard"
           ? BINDING_COMPATIBILITY_LABELS[compatibilitySelect.value as BindingCompatibility] : "",
@@ -443,6 +460,7 @@ export function renderProviderBindingCards(
     remove.type = "button";
     remove.className = "ghost-button danger-button provider-binding-remove";
     remove.dataset.removeProviderBinding = binding.id;
+    remove.hidden = normalizedBindings.length === 1;
     remove.dataset.i18n = "apiSettings.removeBinding";
     remove.textContent = translate("apiSettings.removeBinding");
     const grid = document.createElement("div");
@@ -452,19 +470,25 @@ export function renderProviderBindingCards(
     modelField.className = "field";
     const modelLabel = document.createElement("span");
     modelLabel.id = `provider-binding-${binding.id}-model-label`;
-    modelLabel.textContent = "具体型号";
+    modelLabel.dataset.i18n = "modelSelection.concreteModel";
+    modelLabel.textContent = translate("modelSelection.concreteModel");
     const modelSelect = document.createElement("select");
     modelSelect.className = "control";
     modelSelect.dataset.bindingModel = "";
     modelSelect.setAttribute("aria-labelledby", modelLabel.id);
-    models.forEach((model) => modelSelect.append(option(model.id, model.display_name, model.id === binding.canonical_model_id)));
+    models.forEach((model) => {
+      const item = option(model.id, model.display_name, model.id === binding.canonical_model_id);
+      item.dataset.modelFamily = model.family_id;
+      modelSelect.append(item);
+    });
     modelField.append(modelLabel, modelSelect);
 
     const protocolField = document.createElement("div");
     protocolField.className = "field";
     const protocolLabel = document.createElement("span");
     protocolLabel.id = `provider-binding-${binding.id}-protocol-label`;
-    protocolLabel.textContent = "协议";
+    protocolLabel.dataset.i18n = "apiSettings.protocol";
+    protocolLabel.textContent = translate("apiSettings.protocol");
     const protocolSelect = document.createElement("select");
     protocolSelect.className = "control";
     protocolSelect.dataset.bindingProtocol = "";
@@ -494,18 +518,17 @@ export function renderProviderBindingCards(
     compatibilityField.className = "field provider-binding-compatibility";
     const compatibilityLabel = document.createElement("span");
     compatibilityLabel.id = `provider-binding-${binding.id}-compatibility-label`;
-    compatibilityLabel.textContent = "兼容层";
+    compatibilityLabel.dataset.i18n = "apiSettings.compatibility";
+    compatibilityLabel.textContent = translate("apiSettings.compatibility");
     const compatibilitySelect = document.createElement("select");
     compatibilitySelect.className = "control";
     compatibilitySelect.dataset.bindingCompatibility = "";
     compatibilitySelect.setAttribute("aria-labelledby", compatibilityLabel.id);
     const selectedCompatibility = compatibilityForBinding(binding);
     availableCompatibilityLayers(binding.canonical_model_id, selectedProtocol).forEach((compatibility) => {
-      compatibilitySelect.append(option(
-        compatibility,
-        BINDING_COMPATIBILITY_LABELS[compatibility],
-        compatibility === selectedCompatibility,
-      ));
+      const item = compatibilityOption(compatibility);
+      item.selected = compatibility === selectedCompatibility;
+      compatibilitySelect.append(item);
     });
     compatibilityField.append(compatibilityLabel, compatibilitySelect);
 
@@ -519,10 +542,12 @@ export function renderProviderBindingCards(
     transparencySelect.className = "control";
     transparencySelect.dataset.bindingTransparency = "";
     transparencySelect.setAttribute("aria-labelledby", transparencyLabel.id);
-    transparencySelect.append(
-      option("native", translate("apiSettings.transparencyNative"), binding.transparency_mode !== "prompt"),
-      option("prompt", translate("apiSettings.transparencyPrompt"), binding.transparency_mode === "prompt"),
-    );
+    for (const mode of ["native", "prompt"]) {
+      const key = mode === "native" ? "apiSettings.transparencyNative" : "apiSettings.transparencyPrompt";
+      const item = option(mode, translate(key), binding.transparency_mode === mode);
+      item.dataset.i18n = key;
+      transparencySelect.append(item);
+    }
     transparencyField.append(transparencyLabel, transparencySelect);
     const syncTransparencyField = () => {
       const supported = isGptImageModel(modelSelect.value);

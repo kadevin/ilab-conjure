@@ -1,6 +1,6 @@
 import type { BindingCompatibility, BindingProtocol } from "./provider-model-bindings";
 import {
-  BINDING_COMPATIBILITY_LABELS,
+  compatibilityOption,
   BINDING_PROTOCOL_LABELS,
   availableCompatibilityLayers,
   availableProtocolsForModel,
@@ -42,12 +42,7 @@ export function handleProviderBindingEditorChange(event: Event, context: Binding
     if (compatibilitySelect) {
       compatibilitySelect.replaceChildren(...(defaultProtocol
         ? availableCompatibilityLayers(modelId, defaultProtocol)
-        : []).map((compatibility) => {
-          const option = document.createElement("option");
-          option.value = compatibility;
-          option.textContent = BINDING_COMPATIBILITY_LABELS[compatibility];
-          return option;
-        }));
+        : []).map(compatibilityOption));
       compatibilitySelect.value = "standard";
       syncThemedSelect(compatibilitySelect);
     }
@@ -90,12 +85,7 @@ export function handleProviderBindingEditorChange(event: Event, context: Binding
     const compatibilitySelect = card.querySelector<HTMLSelectElement>("[data-binding-compatibility]");
     const protocol = target.value as BindingProtocol;
     if (compatibilitySelect) {
-      compatibilitySelect.replaceChildren(...availableCompatibilityLayers(modelId, protocol).map((compatibility) => {
-        const option = document.createElement("option");
-        option.value = compatibility;
-        option.textContent = BINDING_COMPATIBILITY_LABELS[compatibility];
-        return option;
-      }));
+      compatibilitySelect.replaceChildren(...availableCompatibilityLayers(modelId, protocol).map(compatibilityOption));
       compatibilitySelect.value = "standard";
       syncThemedSelect(compatibilitySelect);
     }

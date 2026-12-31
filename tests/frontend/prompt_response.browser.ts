@@ -16,6 +16,18 @@ async function run() {
   await loadAcceptanceFrame(frame, "/qa-app", errors);
   const w = frame.contentWindow as any, d = frame.contentDocument!;
   const methods = w.__codexImageWebUI.methods;
+  const until = async (ready: () => boolean, message: string) => {
+    const deadline = Date.now() + 15000;
+    while (!ready()) {
+      if (Date.now() >= deadline) throw new Error(message);
+      await pause(40);
+    }
+  };
+  // The initial sidebar snapshot refreshes the preview. Let it finish before installing the test card.
+  const state = w.__codexImageWebUI.state;
+  await until(() => !!state.generationCatalog && Object.keys(state.taskSidebarGroupCounts).length > 0,
+    "Initial catalog and sidebar not ready");
+  w.__codexImageI18n.setLocale("zh-CN", { persist: false });
   w.closeRealtimeUpdates?.();
   const find = <T extends HTMLElement = HTMLElement>(selector: string) => d.querySelector<T>(selector)!;
   const nativeFetch = w.fetch.bind(w);
@@ -37,10 +49,12 @@ async function run() {
   const task = { task_id: "qa-provider-reply", status: "completed", prompt: "Synthetic original prompt",
     prompt_for_model: "Synthetic submitted prompt", revised_prompt: "Synthetic optimized prompt",
     params: { size: "1024x1024" }, output_urls: ["/static/brand/favicon.svg"], total_count: 1, generated_count: 1 };
+  state.tasks = [task];
+  state.selectedTaskId = task.task_id;
   methods.renderPreview(task);
-  await pause();
-  const anchor = find<HTMLButtonElement>("[data-prompt-popover-index]");
-  if (!anchor) throw new Error("Preview prompt entry missing");
+  const trigger = `[data-preview-task-id="${task.task_id}"] [data-prompt-popover-index]`;
+  await until(() => !!find(trigger), "Preview prompt entry missing");
+  const anchor = find<HTMLButtonElement>(trigger);
   anchor.click();
   await pause();
   check("opening comparison does not fetch diagnostic data", requests.length === 0);
@@ -58,7 +72,8 @@ async function run() {
   frame.style.width = "390px";
   await pause();
   const resized = find(".prompt-popover").getBoundingClientRect();
-  check("resizing an open popover keeps it visible", resized.left >= 0 && resized.right <= 390 && resized.bottom <= 699);
+  check("resizing an open popover keeps it visible", resized.width > 0 && resized.height > 0
+    && resized.left >= 0 && resized.top >= 0 && resized.right <= w.innerWidth && resized.bottom <= w.innerHeight);
   frame.style.width = "1366px";
   await pause();
 

@@ -93,10 +93,10 @@ async function run() {
     return {passed:!failures.length&&!errors.length,assertions,failures,errors};
   }
   for (const locale of ["zh-CN", "en"]) {
-    w.__codexImageI18n.setLocale(locale);
+    w.__codexImageI18n.setLocale(locale, { persist: false });
     for (const theme of ["light", "dark"]) {
       find(`[data-theme-option="${theme}"]`).click();
-      for (const [width,height] of [[1920,1080],[1536,864],[1440,900],[1366,768],[1280,600],[1180,768],[1024,768],[390,844],[360,640]]) {
+      for (const [width,height] of [[1920,1080],[1536,864],[1440,900],[1366,768],[1280,600],[1180,768],[1024,768],[480,844],[460,844],[390,844],[360,640]]) {
         frame.style.width=`${width}px`;frame.style.height=`${height}px`;await pause(250);
         if (d.body.classList.contains("mobile-ui")) find(".mobile-parameters-button").click();
         for (const format of customOnly ? [] : ["jpeg","webp"]) {
@@ -126,18 +126,29 @@ async function run() {
         const customName=`${locale} ${theme} ${width}x${height} custom size`;
         const card=find('#customSize'), pixelRow=find('.custom-size-row'), ratioRow=find('.custom-ratio-control');
         check(`${customName}: fields fit without clipping`,[card,pixelRow,ratioRow].every(element=>element.scrollWidth<=element.clientWidth+1)&&card.scrollHeight<=card.clientHeight+1);
-        const panel=find('.output-panel'),style=w.getComputedStyle(panel),contentWidth=panel.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+        const style = w.getComputedStyle(card);
+        const contentWidth = card.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
         const pixelInputs=['#customWidth','#customHeight'].map(selector=>find(selector).getBoundingClientRect());
         const ratioInputs=['#customRatioWidth','#customRatioHeight'].map(selector=>find(selector).getBoundingClientRect());
         check(`${customName}: pixel inputs keep a compact equal width`,pixelInputs.every(rect=>rect.width>=80&&rect.width<=100)&&Math.abs(pixelInputs[0].width-pixelInputs[1].width)<1);
         check(`${customName}: ratio inputs are smaller numeric boxes`,ratioInputs.every(rect=>rect.width>=40&&rect.width<=48));
-        const mainGroup=find('.custom-size-main').getBoundingClientRect(),ratioGroup=find('.custom-ratio-field').getBoundingClientRect();
-        if(contentWidth>=560)check(`${customName}: wide groups align headings and inputs`,Math.abs(mainGroup.top-ratioGroup.top)<1&&Math.abs(pixelInputs[0].top-ratioInputs[0].top)<1,{contentWidth,mainTop:mainGroup.top,ratioTop:ratioGroup.top,pixelTop:pixelInputs[0].top,ratioInputTop:ratioInputs[0].top});
-        if(contentWidth<=480)check(`${customName}: narrow groups stack with a shared left edge`,ratioGroup.top>=mainGroup.bottom&&Math.abs(mainGroup.left-ratioGroup.left)<1);
+        const checkGroups = (state: string) => {
+          const mainGroup=find('.custom-size-main').getBoundingClientRect(),ratioGroup=find('.custom-ratio-field').getBoundingClientRect();
+          const requiredWidth = mainGroup.width + parseFloat(style.columnGap) + ratioGroup.width;
+          if (requiredWidth <= contentWidth + 0.5) {
+            check(`${customName} ${state}: wide groups align headings and inputs`, Math.abs(mainGroup.top - ratioGroup.top) < 1
+              && Math.abs(find('#customWidth').getBoundingClientRect().top - find('#customRatioWidth').getBoundingClientRect().top) < 1 && ratioGroup.left >= mainGroup.right, {contentWidth, requiredWidth});
+          } else {
+            check(`${customName} ${state}: narrow groups stack with a shared left edge`,
+              ratioGroup.top >= mainGroup.bottom && Math.abs(mainGroup.left - ratioGroup.left) < 1, {contentWidth, requiredWidth});
+          }
+        };
+        checkGroups("without reference");
         check(`${customName}: ratio inputs retain accessible names`,['#customRatioWidth','#customRatioHeight'].every(selector=>!!find(selector).getAttribute('aria-label')));
         const firstImage=find<HTMLButtonElement>('#customRatioFromImageButton'),wasDisabled=firstImage.disabled;
         firstImage.disabled=false;await pause();
         check(`${customName}: first-image action fits when available`,ratioRow.scrollWidth<=ratioRow.clientWidth+1&&firstImage.getBoundingClientRect().right<=card.getBoundingClientRect().right&&card.scrollHeight<=card.clientHeight+1,{cardWidth:card.clientWidth,cardHeight:card.clientHeight,contentHeight:card.scrollHeight,mainWidth:find('.custom-size-main').clientWidth,ratioWidth:ratioRow.clientWidth,ratioContentWidth:ratioRow.scrollWidth});
+        checkGroups("with reference");
         firstImage.disabled=wasDisabled;
         find('#swapCustomSizeButton').click();
         check(`${customName}: swapping dimensions still works`,find<HTMLInputElement>('#customWidth').value==='2336'&&find<HTMLInputElement>('#customHeight').value==='3504');
@@ -163,7 +174,14 @@ async function run() {
   if (visible()) geometry("after viewport resize");
   button.scrollIntoView({block:"center"});await pause();if (!visible()) button.click();
   find("#promptEditor").click();await pause();check("outside click dismisses popup", !visible());
-  button.scrollIntoView({block:"center"});await pause();button.click();range.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Tab",bubbles:true}));
+  button.scrollIntoView({block:"center"});await pause();button.click();
+  const transparent = find<HTMLInputElement>("#transparentBackground");
+  check("WebP extra options start on transparency", visible() && d.activeElement === transparent);
+  transparent.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Tab",bubbles:true}));
+  check("Tab inside the popover keeps compression reachable", visible() && !range.disabled);
+  // Synthetic keyboard events do not move focus. Tab out from the actual last field.
+  range.focus();
+  range.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Tab",bubbles:true}));
   check("Tab returns to local control order", !visible() && d.activeElement===button);
   }
   find('[data-custom-size-mode="custom"]').click(); input("#customWidth","17");

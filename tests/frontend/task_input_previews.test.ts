@@ -30,7 +30,19 @@ test("pending and locally failed tasks retain ordered local input previews", () 
 test("local-only preview records work without input_sources or uploaded files", () => {
   const task = { task_id: "pending-456", local_pending: true, local_input_files: sources };
   assert.deepEqual(methods.taskInputPreviewUrls(task), previews);
+  assert.deepEqual(methods.taskInputPreviewUrls({ ...task, input_sources: [] }), previews);
   assert.deepEqual(methods.taskInputPreviewUrls({ ...task, local_input_files: [] }), []);
+});
+
+test("pending tasks ignore stale server thumbnails and never construct a server thumbnail route", () => {
+  const task = {
+    task_id: "pending-789", local_pending: true,
+    input_files: ["first.png", "last.png"], input_sources: sources,
+    input_thumbnail_urls: ["/cached/stale-first.webp", "/cached/stale-last.webp"],
+  };
+  assert.deepEqual(methods.taskInputPreviewUrls(task), previews);
+  assert.deepEqual(methods.taskInputThumbnailUrls(task), []);
+  assert.equal(methods.taskInputThumbnailRoute(task, 1), "");
 });
 
 test("accepted tasks keep server thumbnail mapping for interleaved inputs", () => {

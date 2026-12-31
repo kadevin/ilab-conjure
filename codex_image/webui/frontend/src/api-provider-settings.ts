@@ -15,7 +15,7 @@ import {
   scrollActiveApiProviderCardIntoView,
   updateApiProviderListPresentation,
 } from "./api-provider-list-ui";
-import { applyProviderDraft, normalizeApiImagesConcurrency, normalizeApiProvider, normalizeApiSettings, normalizeCodexMode, withoutApiProvider } from "./api-provider-model";
+import { applyProviderDraft, normalizeApiImagesConcurrency, normalizeApiProvider, normalizeApiSettings, normalizeCodexMode, supportsSvgAuthorModel, withoutApiProvider } from "./api-provider-model";
 import { apiSettingsSavePayload, patchApiSettings } from "./api-provider-save";
 import {
   cancelApiProviderSortInteraction,
@@ -41,7 +41,7 @@ import {
   DEFAULT_API_IMAGES_CONCURRENCY,
   DEFAULT_API_MODE
 } from "./state-defaults";
-import { closeSystemSettingsModal, openSystemSettingsModal } from "./system-settings";
+import { closeSystemSettingsModal, openSystemSettingsModal, positionSystemSettingsModal } from "./system-settings";
 export { normalizeApiImagesConcurrency, normalizeApiProvider, normalizeApiSettings } from "./api-provider-model";
 
 const bridge = getLegacyBridge();
@@ -103,7 +103,10 @@ function providerKeyLabel(provider: any): string {
 }
 
 function providerMetaLabel(provider: any): string {
-  return `${translate("apiSettings.modelBindings")} (${provider?.bindings?.length || 0})`;
+  const count = `${translate("apiSettings.modelBindings")} (${provider?.bindings?.length || 0})`;
+  const names = (provider?.bindings || []).map((binding: any) =>
+    state.generationCatalog?.models?.find((model: any) => model.id === binding.canonical_model_id)?.display_name);
+  return [count, ...new Set(names.filter(Boolean))].join(" · ");
 }
 
 function uniqueCopiedProviderId(provider: any): string {
@@ -174,7 +177,7 @@ export function revealApiKeyWhilePressed(event?: Event): void {
 
 function scrollApiProviderEditorIntoView(): void {
   window.requestAnimationFrame(() => {
-    els.apiProviderEditor?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    els.apiProviderEditor?.parentElement?.scrollTo({ top: 0 });
   });
 }
 
@@ -186,8 +189,7 @@ function setApiProviderEditorVisible(visible: boolean): void {
   els.apiProviderEditor?.classList.toggle("hidden", !visible);
   els.apiProviderEditor?.setAttribute("aria-hidden", visible ? "false" : "true");
   els.apiProviderDetail?.classList.toggle("hidden", visible);
-  els.apiSettingsActions?.classList.toggle("hidden", visible);
-  els.apiSettingsActions?.setAttribute("aria-hidden", visible ? "true" : "false");
+
   if (els.editApiProviderButton) els.editApiProviderButton.disabled = visible;
   if (els.addApiProviderButton) els.addApiProviderButton.disabled = visible;
   if (els.copyApiProviderButton) els.copyApiProviderButton.disabled = visible;
@@ -203,12 +205,12 @@ function apiProviderEditorActive(): boolean {
 }
 
 export function syncSvgAuthorModelVisibility(): void {
-  let official = false;
-  try {
-    const url = new URL(els.apiBaseUrl?.value || DEFAULT_API_BASE_URL);
-    official = url.origin === "https://api.openai.com" && !url.username && !url.password;
-  } catch {
-    // An incomplete URL is allowed while editing.
+  const official = supportsSvgAuthorModel(els.apiBaseUrl?.value);
+  const input = els.apiSvgAuthorModel;
+  if (input) {
+    input.placeholder = formatTranslation("apiSettings.svgAuthorDefault", { model: input.dataset.defaultModel });
+    setElementText(els.apiSvgAuthorModelSummary, input.value.trim() || input.placeholder);
+    if (!official) input.removeAttribute("aria-invalid");
   }
   els.apiSvgAuthorModelField?.classList.toggle("hidden", !official);
 }
@@ -236,12 +238,19 @@ function writeProviderForm(provider: any): void {
   if (els.apiProviderName) els.apiProviderName.value = provider.name || "";
   if (els.apiProviderIconEmoji) els.apiProviderIconEmoji.value = provider.icon_emoji || "";
   if (els.apiBaseUrl) els.apiBaseUrl.value = provider.base_url || DEFAULT_API_BASE_URL;
-  if (els.apiSvgAuthorModel) els.apiSvgAuthorModel.value = provider.svg_author_model || "";
+  if (els.apiSvgAuthorModel) {
+    els.apiSvgAuthorModel.value = provider.svg_author_model || "";
+    els.apiSvgAuthorModel.removeAttribute("aria-invalid");
+  }
+  if (els.apiSvgAuthorModelField) els.apiSvgAuthorModelField.open = Boolean(provider.svg_author_model);
   syncSvgAuthorModelVisibility();
   if (els.apiImagesConcurrency) els.apiImagesConcurrency.value = String(normalizeApiImagesConcurrency(provider.concurrency ?? provider.images_concurrency));
   if (els.apiKey) {
     els.apiKey.value = provider.api_key || "";
+    els.apiKey.removeAttribute("aria-invalid");
     els.apiKey.dataset.vertexOAuth = String(usesVertexOAuth(provider));
+    if (provider.api_key_set && !provider.api_key) els.apiKey.dataset.i18nAttr = "placeholder:apiSettings.savedKeyPlaceholder";
+    else delete els.apiKey.dataset.i18nAttr;
     els.apiKey.placeholder = provider.api_key_set && !provider.api_key
       ? translate("apiSettings.savedKeyPlaceholder")
       : usesVertexOAuth(provider) ? "OAuth 2.0" : "sk-...";
@@ -274,9 +283,7 @@ export function renderApiProviderList(): void {
   state.apiSettings = settings;
   const sorting = Boolean(state.apiProviderSortMode && settings.providers.length > 1);
   const searchQuery = updateApiProviderListPresentation(settings.providers.length, sorting);
-  setElementText(els.apiProviderCount, formatTranslation("apiSettings.providerCount", {
-    count: String(settings.providers.length),
-  }));
+  setElementText(els.apiProviderCount, `(${settings.providers.length})`);
   if (els.sortApiProvidersButton) {
     const canSort = settings.providers.length > 1;
     els.sortApiProvidersButton.classList.toggle("hidden", !canSort);
@@ -340,6 +347,7 @@ export function renderApiProviderList(): void {
     appendProviderIdentity(name, provider, "api-provider-choice-label");
     const meta = document.createElement("span");
     meta.textContent = providerMetaLabel(provider);
+    button.title = [name.textContent, meta.textContent].join(" · ");
     button.append(name, meta);
     if (active) {
       const check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -376,11 +384,16 @@ function renderApiProviderDetail(): void {
 
 function renderApiProviderEditor(): void {
   const editing = apiProviderEditorActive();
+  const wasEditing = els.apiProviderEditor && !els.apiProviderEditor.classList.contains("hidden");
   setApiProviderEditorVisible(editing);
-  if (!editing) return;
-  const isNew = Boolean(state.apiProviderDraftIsNew);
-  setElementText(els.apiProviderEditorTitle, translate(isNew ? "apiSettings.newProviderTitle" : "apiSettings.editProvider"));
-  writeProviderForm(state.apiProviderDraft);
+  if (editing) {
+    const isNew = Boolean(state.apiProviderDraftIsNew);
+    const titleKey = isNew ? "apiSettings.newProviderTitle" : "apiSettings.editProvider";
+    if (els.apiProviderEditorTitle) els.apiProviderEditorTitle.dataset.i18n = titleKey;
+    setElementText(els.apiProviderEditorTitle, translate(titleKey));
+    writeProviderForm(state.apiProviderDraft);
+  }
+  if (wasEditing !== editing && !els.systemSettingsApiPanel?.hidden) positionSystemSettingsModal();
 }
 
 export function activeApiProvider(): any {
@@ -531,6 +544,7 @@ export function copyApiProvider(): void {
     bindings: provider.bindings.map((binding: any, index: number) => ({ ...binding, id: `${id}-binding-${index + 1}` })),
     id,
     name: copiedProviderName(provider),
+    copiedSvgAuthorModel: provider.svg_author_model,
     api_key: "",
     api_key_set: copiesSavedKey,
     api_key_masked: provider.api_key_masked || "",
@@ -974,6 +988,14 @@ export async function saveApiSettings(options: any = {}): Promise<boolean> {
   const previousDraftIsNew = state.apiProviderDraftIsNew;
   let confirmedOriginChange: ProviderOriginChangeConfirmation | null = null;
   if (!autoSave && apiProviderEditorActive()) {
+    const svgModel = els.apiSvgAuthorModel?.value.trim();
+    if (svgModel && supportsSvgAuthorModel(els.apiBaseUrl?.value) && /[^A-Za-z0-9_.:-]/.test(svgModel)) {
+      els.apiSvgAuthorModelField.open = true;
+      els.apiSvgAuthorModel.setAttribute("aria-invalid", "true");
+      setApiSettingsFeedback(translate("apiSettings.invalidSvgAuthorModel"), "error");
+      els.apiSvgAuthorModel.focus();
+      return false;
+    }
     const bindings = readProviderBindingCards(els.apiProviderBindings);
     const invalidBinding = bindings.find((binding) => !binding.canonical_model_id
       || !binding.remote_model_id || !binding.operations.length);
@@ -1121,6 +1143,7 @@ function syncCredentialScheme(draft: any): void {
   els.apiKey.value = "";
   draft.api_key = "";
   draft.api_key_source_provider_id = "";
+  delete els.apiKey.dataset.i18nAttr;
   els.apiKey.placeholder = vertex ? "OAuth 2.0" : "API Key";
   updateApiKeyRevealButton();
 }
@@ -1131,7 +1154,11 @@ export function handleProviderBindingEditorChange(event: Event): void {
     els: { apiBaseUrl: els.apiBaseUrl, apiProviderBindings: els.apiProviderBindings },
     updateProviderBindingCount,
   });
-  if ((event.target as Element | null)?.matches("[data-binding-protocol], [data-binding-model]")) {
+  const target = event.target as Element | null;
+  if (target?.matches("[data-binding-protocol], [data-binding-model], [data-binding-compatibility]")) {
+    syncSvgAuthorModelVisibility();
+  }
+  if (target?.matches("[data-binding-protocol], [data-binding-model]")) {
     syncCredentialScheme(draftProviderFromForm());
   }
 }

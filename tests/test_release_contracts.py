@@ -8,6 +8,7 @@ import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from codex_image.version import APP_VERSION
 
@@ -38,9 +39,12 @@ class ReleaseContractTests(unittest.TestCase):
         workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(
             encoding="utf-8"
         )
-        self.assertIn("test ! -e AGENT.md", workflow)
-        self.assertIn("test ! -e AGENTS.md", workflow)
-        self.assertIn("test -f DESIGN.md", workflow)
+        self.assertIn("run: python scripts/check-public-export.py", workflow)
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/check-public-export.py")],
+            cwd=ROOT, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_runtime_version_is_the_single_release_version_source(self) -> None:
         version_source = (ROOT / "codex_image" / "version.py").read_text(encoding="utf-8")
@@ -123,7 +127,7 @@ class ReleaseContractTests(unittest.TestCase):
 
         self.assertRegex(
             requirements,
-            r"(?m)^colorama==[^=]+ \\$",
+            r'(?m)^colorama==[\d.]+ ; platform_system == "Windows" \\$',
             "Windows-only runtime dependencies must be present in the cross-platform lock",
         )
 
@@ -158,6 +162,23 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn("codex_image.dependency_check", launcher)
         self.assertIn("--requirements", launcher)
         self.assertIn("WebUI dependency verification failed after installation", launcher)
+
+    def test_windows_only_lock_pin_matches_click_on_each_platform(self) -> None:
+        from codex_image.dependency_check import dependency_mismatches, pinned_versions
+
+        lock = ROOT / "requirements-webui.txt"
+        with patch("platform.system", return_value="Windows"):
+            installed = pinned_versions(lock)
+            self.assertIn("colorama", installed)
+            installed["colorama"] = "0.0.0"
+            issues = dependency_mismatches(lock, distribution_version=installed.__getitem__)
+            self.assertEqual(len(issues), 1)
+            self.assertIn("colorama: installed 0.0.0", issues[0])
+        del installed["colorama"]
+        for system in ("Darwin", "Linux"):
+            with self.subTest(system=system), patch("platform.system", return_value=system):
+                self.assertEqual(pinned_versions(lock), installed)
+                self.assertEqual(dependency_mismatches(lock, distribution_version=installed.__getitem__), [])
 
     def test_dependency_check_detects_outdated_direct_runtime_package(self) -> None:
         from codex_image.dependency_check import dependency_mismatches

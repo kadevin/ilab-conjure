@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import platform
 import re
 import sys
 from collections.abc import Callable, Iterable, Sequence
@@ -26,6 +27,11 @@ def pinned_versions(requirements_path: Path) -> dict[str, str]:
     for line in requirements_path.read_text(encoding="utf-8").splitlines():
         match = PIN_PATTERN.match(line.strip())
         if match is None:
+            continue
+        # This check runs even before third-party packages are installed.
+        # Only skip the exact platform marker supported by our lock.
+        suffix = match.string[match.end():].removesuffix("\\").strip()
+        if suffix == '; platform_system == "Windows"' and platform.system() != "Windows":
             continue
         pins[_canonical_package_name(match.group("name"))] = match.group("version")
     return pins

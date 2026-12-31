@@ -26,7 +26,7 @@
     })();
   </script>
     <script src="/static/appearance-bootstrap.js?v=2"></script>
-    <link rel="stylesheet" href="/static/styles.css?v=runtime-930" />
+    <link rel="stylesheet" href="/static/styles.css?v=runtime-931" />
 </head>
 <body>
   <main class="history-page">
@@ -376,9 +376,18 @@
               </div>
             </dl>
             <div class="api-provider-detail-actions">
-              <button id="editApiProviderButton" class="ghost-button" type="button" data-i18n="action.edit">编辑</button>
-              <button id="copyApiProviderButton" class="ghost-button" type="button" data-i18n="apiSettings.copyProvider">复制</button>
-              <button id="deleteApiProviderButton" class="ghost-button danger-button" type="button" data-i18n="action.delete">删除</button>
+              <button id="editApiProviderButton" class="ghost-button" type="button">
+                <svg data-ui-icon="edit" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#edit"/></svg>
+                <span data-i18n="action.edit">编辑</span>
+              </button>
+              <button id="copyApiProviderButton" class="ghost-button" type="button">
+                <svg data-ui-icon="copy" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#copy"/></svg>
+                <span data-i18n="apiSettings.copyProvider">复制</span>
+              </button>
+              <button id="deleteApiProviderButton" class="ghost-button danger-button" type="button">
+                <svg data-ui-icon="trash" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#trash"/></svg>
+                <span data-i18n="action.delete">删除</span>
+              </button>
             </div>
           </div>
         </div>
@@ -423,15 +432,19 @@
                   </button>
                 </div>
               </label>
-              <label id="apiSvgAuthorModelField" class="field api-svg-author-model-field hidden">
-                <span data-i18n="apiSettings.svgAuthorModel">SVG 绘制模型</span>
-                <input id="apiSvgAuthorModel" class="control" type="text" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gpt-6-luna" />
-              </label>
+              <details id="apiSvgAuthorModelField" class="api-svg-author-model-field hidden">
+                <summary>
+                  <span id="apiSvgAuthorModelLabel" data-i18n="apiSettings.svgAuthorModel">SVG 绘制模型</span>
+                  <span id="apiSvgAuthorModelSummary"></span>
+                </summary>
+                <input id="apiSvgAuthorModel" class="control" type="text" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false" data-default-model="gpt-6-luna" aria-labelledby="apiSvgAuthorModelLabel" />
+              </details>
               <section class="provider-bindings-editor" aria-labelledby="providerBindingsTitle">
                 <div class="provider-bindings-header">
                   <div class="provider-bindings-title-row">
                     <strong id="providerBindingsTitle"><span data-i18n="apiSettings.modelBindings">模型</span> <span id="providerBindingsCount"></span></strong>
                     <button id="addProviderBindingButton" class="ghost-button provider-binding-add" type="button">
+                      <svg data-ui-icon="plus" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#plus"/></svg>
                       <span data-i18n="apiSettings.addModelBinding">添加模型</span>
                     </button>
                   </div>
@@ -566,6 +579,6 @@
     </div>
   </div>
   <div id="taskNotificationToastRegion" class="task-notification-toast-region" aria-live="polite"></div>
-  <script src="/static/history.js?v=history-200"></script>
+  <script src="/static/history.js?v=history-201"></script>
 </body>
 </html>

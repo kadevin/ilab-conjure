@@ -79,6 +79,13 @@ export function initApiSettingsFeature(): void {
   apiSettingsFeatureInitialized = true;
   const { els, state } = getLegacyBridge();
   els.apiBaseUrl?.addEventListener("input", syncSvgAuthorModelVisibility);
+  els.apiSvgAuthorModel?.addEventListener("input", () => {
+    els.apiSvgAuthorModel.removeAttribute("aria-invalid");
+    syncSvgAuthorModelVisibility();
+  });
+  els.apiProviderEditor?.addEventListener("input", () => {
+    if (els.apiSettingsStatus?.classList.contains("error")) setApiSettingsFeedback("", "");
+  });
   initProviderModelDiscovery({
     container: els.apiProviderBindings,
     connectionInputs: [els.apiBaseUrl, els.apiKey],
@@ -92,6 +99,7 @@ export function initApiSettingsFeature(): void {
   document.addEventListener(LOCALE_CHANGE_EVENT, () => {
     const bridge = getLegacyBridge();
     renderAuthSource(bridge.state.authStatus);
+    syncSvgAuthorModelVisibility();
     if (!bridge.els.systemSettingsModal?.classList.contains("hidden") && !bridge.els.systemSettingsApiPanel?.hidden) {
       setApiSettingsFeedback("", "");
     }

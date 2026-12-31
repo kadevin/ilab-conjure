@@ -110,7 +110,9 @@ class WebUIStaticProviderBindingTests(unittest.TestCase):
             r"\.provider-binding-remote-model\s*\{[^}]*min-width:\s*0[^}]*grid-column:\s*1\s*/\s*-1",
         )
         source = self.module.read_text(encoding="utf-8")
-        self.assertIn('compatibilityLabel.textContent = "兼容层"', source)
+        self.assertIn('compatibilityLabel.textContent = translate("apiSettings.compatibility")', source)
+        self.assertIn('protocolLabel.textContent = translate("apiSettings.protocol")', source)
+        self.assertIn('modelLabel.textContent = translate("modelSelection.concreteModel")', source)
         self.assertIn('compatibilitySelect.dataset.bindingCompatibility = ""', source)
         self.assertRegex(
             source,

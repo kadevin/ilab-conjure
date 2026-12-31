@@ -7,8 +7,6 @@ import errno
 import socket
 import ssl
 
-import httpx
-
 
 def exception_chain(exc: BaseException) -> list[BaseException]:
     pending, result, seen = [exc], [], set()
@@ -76,6 +74,9 @@ def connection_retry_delay(failed_round: int) -> float:
 async def stream_with_connection_retries(
     client, method, urls, *, retry_count: int, phase: str, hostname: str, route: str, **kwargs,
 ):
+    # Only the async WebUI transport uses HTTPX. The CLI uses urllib.
+    import httpx
+
     attempts = 0
     for round_index in range(retry_count + 1):
         for index, url in enumerate(urls):

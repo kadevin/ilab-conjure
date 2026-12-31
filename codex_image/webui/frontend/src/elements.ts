@@ -176,6 +176,7 @@ export function createWebUIElements(): WebUIElements {
   saveApiProviderEditButton: document.querySelector("#saveApiProviderEditButton"),
   apiBaseUrl: document.querySelector("#apiBaseUrl"),
   apiSvgAuthorModel: document.querySelector("#apiSvgAuthorModel"),
+  apiSvgAuthorModelSummary: document.querySelector("#apiSvgAuthorModelSummary"),
   apiSvgAuthorModelField: document.querySelector("#apiSvgAuthorModelField"),
   providerBindingsCount: document.querySelector("#providerBindingsCount"),
   apiKey: document.querySelector("#apiKey"),

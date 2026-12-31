@@ -12,12 +12,20 @@ node_modules/
 launcher/target/
 .playwright-cli/
 .env
+.env.*
+!.env.example
 .eggs/
 *.egg-info/
 build/
 .dist/
 dist/
 
+/AGENT.md
+/AGENTS.md
+/AGENTS.override.md
+/.codex-local/
+/docs/superpowers/
+/data/
 input/
 inputs/
 output/

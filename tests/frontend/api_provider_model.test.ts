@@ -82,3 +82,19 @@ test('invalid default mappings produce a translated actionable message', async (
     assert.notEqual(translate('apiSettings.defaultMappingInvalid'), 'apiSettings.defaultMappingInvalid');
   }
 });
+
+test('SVG overrides are editable only on the official origin, including explicit clearing', () => {
+  const settings = normalizeApiSettings({ providers: [
+    { id: 'official', base_url: 'https://api.openai.com:443/v1', svg_author_model: 'qa-svg' },
+    { id: 'relay', base_url: 'https://example.test/v1', svg_author_model: 'invalid draft' },
+    { id: 'clear', base_url: 'https://api.openai.com/v1', svg_author_model: '', copiedSvgAuthorModel: 'qa-source' },
+    { id: 'copy', base_url: 'https://example.test/v1', svg_author_model: 'invalid draft', copiedSvgAuthorModel: 'qa-source' },
+  ] });
+  const { providers } = apiSettingsSavePayload(settings);
+  assert.equal(providers[0].svg_author_model, 'qa-svg');
+  assert.equal('svg_author_model' in providers[1], false);
+  assert.equal(settings.providers[1].svg_author_model, 'invalid draft');
+  assert.equal(providers[2].svg_author_model, '');
+  assert.equal(providers[3].svg_author_model, 'qa-source');
+  assert.equal('copiedSvgAuthorModel' in providers[3], false);
+});

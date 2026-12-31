@@ -52,7 +52,7 @@ async function run() {
     find("#systemSettingsNetworkTab").click();
     await until(() => !find<HTMLInputElement>("#networkEgressFakeIpDnsFallback").disabled, "network settings ready");
     for (const locale of LOCALES) {
-      w.__codexImageI18n.setLocale(locale);
+      w.__codexImageI18n.setLocale(locale, { persist: false });
       await pause();
       for (const theme of ["light", "dark"]) {
         find(`[data-theme-option="${theme}"]`).click();
@@ -141,10 +141,58 @@ async function run() {
   check("only the last provider is protected from deletion", find<HTMLButtonElement>("#deleteApiProviderButton").disabled === (state.apiSettings.providers.length === 1));
   find("#addApiProviderButton").click();
   await until(() => cards().length === 1 && !find("#apiProviderEditor").classList.contains("hidden"), "new draft");
-  input("#apiProviderName", "QA-settings");
-  input("#apiKey", "qa-settings-synthetic-only");
+  await methods.saveApiProviderEdit!();
+  check("missing key is marked invalid", find("#apiKey").getAttribute("aria-invalid") === "true");
   let card = cards()[0];
   check("single new binding expanded", card.open);
+  const svgField = find("#apiSvgAuthorModelField"), svgInput = find<HTMLInputElement>("#apiSvgAuthorModel");
+  input("#apiBaseUrl", "https://api.openai.com/v1");
+  check("official SVG field describes the fallback without setting a value",
+    svgField.clientHeight > 0 && !svgInput.value && svgInput.placeholder.includes("gpt-6-luna"));
+  input("#apiSvgAuthorModel", "invalid id");
+  await methods.saveApiProviderEdit!();
+  check("invalid SVG override opens its editor and receives focus",
+    svgField.hasAttribute("open") && d.activeElement === svgInput && svgInput.getAttribute("aria-invalid") === "true");
+  find("#cancelApiProviderEditButton").click();
+  find("#addApiProviderButton").click();
+  check("new draft clears previous field validation", !find("#apiKey").hasAttribute("aria-invalid")
+    && !svgInput.hasAttribute("aria-invalid") && !svgField.hasAttribute("open"));
+  input("#apiProviderName", "QA-settings");
+  input("#apiKey", "qa-settings-synthetic-only");
+  card = cards()[0];
+  svgField.querySelector("summary")!.click();
+  input("#apiSvgAuthorModel", "qa-svg");
+  svgField.querySelector("summary")!.click();
+  check("collapsed SVG override stays visible", find("#apiSvgAuthorModelSummary").textContent === "qa-svg");
+  input("#apiBaseUrl", "https://example.test/v1");
+  check("other providers hide the SVG override", svgField.clientHeight === 0);
+  input("#apiBaseUrl", "https://api.openai.com/v1");
+  check("returning to OpenAI retains the draft SVG model", svgInput.value === "qa-svg");
+  input("#apiSvgAuthorModel", "");
+  const modelSelect = card.querySelector<HTMLSelectElement>("[data-binding-model]")!;
+  const firstModel = modelSelect.value;
+  const longModel = [...modelSelect.options].find(option => option.text.includes("Sunburst"))!;
+  input("[data-binding-model]", longModel.value);
+  const trigger = card.querySelector<HTMLButtonElement>("[data-binding-model] + button")!;
+  for (const [width, height] of [[1366, 768], [1280, 600], [390, 844], [360, 740]]) {
+    await resize(width, height);
+    trigger.scrollIntoView({ block: "center" }); await pause();
+    const label = trigger.querySelector<HTMLElement>(".themed-select-option-label")!;
+    check(`${width}: long model fits the closed trigger`, label.textContent === longModel.text
+      && label.clientWidth >= label.scrollWidth && label.clientHeight >= label.scrollHeight);
+    trigger.click();
+    const menu = find(`#${trigger.getAttribute("aria-controls")}`), bounds = menu.getBoundingClientRect();
+    const selected = menu.querySelector<HTMLElement>("[aria-selected=true]")!.getBoundingClientRect();
+    check(`${width}: model menu stays on screen and clear of save actions`,
+      bounds.left >= 0 && bounds.top >= 0 && bounds.right <= width && bounds.bottom <= height
+      && bounds.bottom <= find(".api-provider-editor-actions").getBoundingClientRect().top);
+    check(`${width}: active option visible and all model names readable`,
+      selected.top >= bounds.top && selected.bottom <= bounds.bottom
+      && [...menu.querySelectorAll<HTMLElement>(".themed-select-option-label")].every(item =>
+        item.clientWidth >= item.scrollWidth && item.clientHeight >= item.scrollHeight));
+    trigger.click();
+  }
+  input("[data-binding-model]", firstModel);
   let advanced = card.querySelector<HTMLDetailsElement>(".provider-binding-advanced")!;
   check("advanced defaults collapsed", !advanced.open);
   advanced.querySelector<HTMLElement>("summary")!.click();
@@ -247,6 +295,8 @@ async function run() {
   await methods.saveApiProviderEdit!();
   check("invalid collapsed binding opens and receives focus", cards()[0].open && !cards()[1].open
     && d.activeElement === cards()[0].querySelector("[data-binding-remote-model]"));
+  check("editor displays validation errors above its save actions", find("#apiSettingsStatus").clientHeight > 0
+    && find("#apiSettingsStatus").getBoundingClientRect().bottom <= find("#saveApiProviderEditButton").getBoundingClientRect().top);
   input("[data-binding-remote-model]", "qa/vendor-model");
   cards()[1].querySelector<HTMLElement>(".provider-binding-summary")!.click(); await pause();
   const gemini = state.generationCatalog!.models.find(model => model.id.startsWith("nano-banana"));
@@ -255,6 +305,7 @@ async function run() {
     secondModel.value = gemini.id;
     secondModel.dispatchEvent(new w.Event("change", { bubbles: true }));
     await pause();
+    check("suggested Gemini URL hides the OpenAI SVG field", svgField.clientHeight === 0);
     const secondCompatibility = cards()[1].querySelector<HTMLSelectElement>("[data-binding-compatibility]")!;
     const alternative = [...secondCompatibility.options].find(option => option.value !== "standard")!;
     secondCompatibility.value = alternative.value;
@@ -283,7 +334,7 @@ async function run() {
   check("cancel discards advanced edits", JSON.stringify(settingsValues()) === JSON.stringify(before));
 
   for (const locale of ["zh-CN", "en"]) {
-    w.__codexImageI18n.setLocale(locale);
+    w.__codexImageI18n.setLocale(locale, { persist: false });
     for (const theme of ["light", "dark"]) {
       find(`[data-theme-option="${theme}"]`).click();
       for (const [width, height] of viewports) {
@@ -306,7 +357,12 @@ async function run() {
           const label = field.querySelector<HTMLElement>(":scope > span")!;
           const control = field.querySelector<HTMLElement>(":scope > .control, :scope > .themed-select, :scope > .api-key-input-wrap, :scope > .api-provider-name-inputs")!;
           const a = label.getBoundingClientRect(), b = control.getBoundingClientRect();
-          check(`${name}: ${label.textContent} label shares control row`, a.right <= b.left && a.top < b.bottom && a.bottom > b.top);
+          if (width <= 620 || field.closest(".provider-binding-grid")) {
+            check(`${name}: ${label.textContent} label above full-width control`,
+              a.bottom <= b.top && Math.abs(a.left - b.left) <= 1 && Math.abs(field.clientWidth - b.width) <= 1);
+          } else {
+            check(`${name}: ${label.textContent} label shares control row`, a.right <= b.left && a.top < b.bottom && a.bottom > b.top);
+          }
         }
         const remote = cards()[0].querySelector<HTMLInputElement>("[data-binding-remote-model]")!.getBoundingClientRect();
         check(`${name}: remote model retains usable width`, remote.width >= (width > 620 ? 200 : 190));
@@ -341,9 +397,27 @@ async function run() {
   check("copy creates an unsaved draft", !!state.apiProviderDraftIsNew);
   check("copy preserves key without displaying it", find<HTMLInputElement>("#apiKey").value === "" && !!state.apiProviderDraft?.api_key_set);
   input("#apiProviderName", "QA-settings-copy");
+  input("#apiSvgAuthorModel", "qa-source");
   await methods.saveApiProviderEdit!();
   await until(() => find("#apiProviderEditor").classList.contains("hidden"), "copy saved with retained key");
   check("copy save retains synthetic credential", state.apiSettings.providers.some((provider: { name: string; api_key_set?: boolean }) => provider.name === "QA-settings-copy" && provider.api_key_set));
+  find("#editApiProviderButton").click();
+  input("#apiBaseUrl", "https://example.test/v1");
+  input("#apiKey", "qa-settings-relay-synthetic-only");
+  await methods.saveApiProviderEdit!();
+  await until(() => find("#apiProviderEditor").classList.contains("hidden"), "relay saved with new key");
+  find("#copyApiProviderButton").click();
+  input("#apiProviderName", "QA-relay-copy");
+  input("#apiBaseUrl", "https://api.openai.com/v1");
+  input("#apiSvgAuthorModel", "invalid draft");
+  input("#apiBaseUrl", "https://example.test/v1");
+  await methods.saveApiProviderEdit!();
+  await until(() => find("#apiProviderEditor").classList.contains("hidden"), "relay copy saved");
+  find("#editApiProviderButton").click();
+  input("#apiBaseUrl", "https://api.openai.com/v1");
+  check("a copied relay restores the source SVG model without disclosing its key",
+    svgInput.value === "qa-source" && find<HTMLInputElement>("#apiKey").value === "");
+  find("#cancelApiProviderEditButton").click();
   // Populate only the isolated fixture store, so selection and sorting exercise real persistence.
   const savedProviders = state.apiSettings.providers;
   const sourceProvider = savedProviders[0];
@@ -366,7 +440,7 @@ async function run() {
   check("thirty providers available for long-list acceptance", find("#apiProviderList").children.length === 30);
   const modal = find(".system-settings-modal-panel");
   for (const locale of ["zh-CN", "en"]) {
-    w.__codexImageI18n.setLocale(locale);
+    w.__codexImageI18n.setLocale(locale, { persist: false });
     for (const theme of ["light", "dark"]) {
       find(`[data-theme-option="${theme}"]`).click();
       for (const [width, height] of viewports) {
@@ -389,7 +463,7 @@ async function run() {
         check(`${name}: detail actions centered with equal height and corners`, Math.abs((first.left + last.right) / 2 - (detailAfter.left + detailAfter.right) / 2) <= 1 && buttons.every(button => button.getBoundingClientRect().height === first.height && w.getComputedStyle(button).borderRadius === "8px"));
         const add = find("#addApiProviderButton"), sort = find("#sortApiProvidersButton");
         check(`${name}: top actions align`, add.getBoundingClientRect().height === sort.getBoundingClientRect().height && w.getComputedStyle(add).borderRadius === w.getComputedStyle(sort).borderRadius);
-        check(`${name}: new action has distinct solid fill and filled icon`, w.getComputedStyle(add).backgroundColor !== w.getComputedStyle(sort).backgroundColor && w.getComputedStyle(add.querySelector("svg")!).stroke === "none" && !!add.querySelector("svg path"));
+        check(`${name}: new action has distinct solid fill and filled icon`, w.getComputedStyle(add).backgroundColor !== w.getComputedStyle(sort).backgroundColor && w.getComputedStyle(add.querySelector("svg")!).stroke === "none" && !!add.querySelector('svg[data-ui-icon="plus"] use[href$="#plus"]') && w.getComputedStyle(add.querySelector("svg")!).fill === w.getComputedStyle(add).color);
         check(`${name}: footer identifies the selected provider`, find("#apiProviderDetailName").textContent === state.apiSettings.providers.find((provider: any) => provider.id === state.apiSettings.active_provider_id)?.name);
       }
     }

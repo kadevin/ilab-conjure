@@ -122,7 +122,7 @@
       })();
     </script>
     <script src="/static/appearance-bootstrap.js?v=2"></script>
-    <link rel="stylesheet" href="/static/styles.css?v=runtime-930" />
+    <link rel="stylesheet" href="/static/styles.css?v=runtime-931" />
   </head>
   <body>
     <div class="layout-container">
@@ -747,57 +747,59 @@
                         </div>
                       </div>
                       <div id="customSize" class="custom-size" inert aria-hidden="true">
-                        <div class="custom-size-main">
-                          <div class="custom-size-header">
-                            <span data-i18n="output.pixelSize">像素尺寸</span>
+                        <div class="custom-size-groups">
+                          <div class="custom-size-main">
+                            <div class="custom-size-header">
+                              <span data-i18n="output.pixelSize">像素尺寸</span>
+                            </div>
+                            <div class="custom-measure-row custom-size-row">
+                              <label class="custom-measure-label output-label-pair" for="customWidth" data-i18n="output.width">宽度</label>
+                              <input id="customWidth" class="control custom-size-input" type="number" min="16" max="3840" step="16" value="1024" aria-label="宽度" data-i18n-attr="aria-label:output.width" />
+                              <button id="swapCustomSizeButton" class="custom-size-icon-button custom-size-swap" type="button" aria-label="交换宽高" title="交换宽高" data-i18n-attr="aria-label:output.swapSize;title:output.swapSize">
+                                <svg data-ui-icon="swap" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#swap"/></svg>
+                              </button>
+                              <label class="custom-measure-label output-label-pair" for="customHeight" data-i18n="output.height">高度</label>
+                              <input id="customHeight" class="control custom-size-input" type="number" min="16" max="3840" step="16" value="1024" aria-label="高度" data-i18n-attr="aria-label:output.height" />
+                            </div>
+                            <p id="customSizeHint" class="custom-size-hint" data-i18n="output.customSizeHint">单位 px · 16-3840 · 16倍数 · ≤3:1</p>
                           </div>
-                          <div class="custom-measure-row custom-size-row">
-                            <label class="custom-measure-label output-label-pair" for="customWidth" data-i18n="output.width">宽度</label>
-                            <input id="customWidth" class="control custom-size-input" type="number" min="16" max="3840" step="16" value="1024" aria-label="宽度" data-i18n-attr="aria-label:output.width" />
-                            <button id="swapCustomSizeButton" class="custom-size-icon-button custom-size-swap" type="button" aria-label="交换宽高" title="交换宽高" data-i18n-attr="aria-label:output.swapSize;title:output.swapSize">
-                              <svg data-ui-icon="swap" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#swap"/></svg>
-                            </button>
-                            <label class="custom-measure-label output-label-pair" for="customHeight" data-i18n="output.height">高度</label>
-                            <input id="customHeight" class="control custom-size-input" type="number" min="16" max="3840" step="16" value="1024" aria-label="高度" data-i18n-attr="aria-label:output.height" />
+                          <div class="field custom-ratio-field">
+                            <div class="custom-ratio-header">
+                              <span data-i18n="output.ratioLock">比例锁定（可选）</span>
+                            </div>
+                            <div class="custom-measure-row custom-ratio-control" aria-label="自定义宽高比" data-i18n-attr="aria-label:output.customRatio">
+                              <label class="custom-measure-label sr-only" for="customRatioWidth" data-i18n="output.ratioWidth">宽</label>
+                              <input
+                                id="customRatioWidth"
+                                class="control custom-ratio-digit"
+                                type="text"
+                                inputmode="numeric"
+                                maxlength="1"
+                                pattern="[1-9]"
+                                autocomplete="off"
+                                aria-label="自定义宽高比宽度"
+                                data-i18n-attr="aria-label:output.ratioWidth"
+                                />
+                                <span class="custom-ratio-separator" aria-hidden="true">:</span>
+                                <label class="custom-measure-label sr-only" for="customRatioHeight" data-i18n="output.ratioHeight">高</label>
+                              <input
+                                id="customRatioHeight"
+                                class="control custom-ratio-digit"
+                                type="text"
+                                inputmode="numeric"
+                                maxlength="1"
+                                pattern="[1-9]"
+                                autocomplete="off"
+                                aria-label="自定义宽高比高度"
+                                data-i18n-attr="aria-label:output.ratioHeight"
+                                />
+                                <button id="customRatioFromImageButton" class="ghost-button custom-ratio-image-button" type="button" disabled aria-label="获取第一张参考图宽高比" title="获取第一张参考图宽高比" data-i18n-attr="aria-label:output.firstImageRatio;title:output.firstImageRatio">
+                                <svg class="button-icon" data-ui-icon="gallery" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#gallery"/></svg>
+                                <span data-i18n="output.useFirstImage">取首图</span>
+                              </button>
+                            </div>
+                            <p id="customRatioHint" class="custom-ratio-hint" data-i18n="output.ratioHint">留空则自由宽高 · 填满后同步</p>
                           </div>
-                          <p id="customSizeHint" class="custom-size-hint" data-i18n="output.customSizeHint">单位 px · 16-3840 · 16倍数 · ≤3:1</p>
-                        </div>
-                        <div class="field custom-ratio-field">
-                          <div class="custom-ratio-header">
-                            <span data-i18n="output.ratioLock">比例锁定（可选）</span>
-                          </div>
-                          <div class="custom-measure-row custom-ratio-control" aria-label="自定义宽高比" data-i18n-attr="aria-label:output.customRatio">
-                            <label class="custom-measure-label sr-only" for="customRatioWidth" data-i18n="output.ratioWidth">宽</label>
-                            <input
-                              id="customRatioWidth"
-                              class="control custom-ratio-digit"
-                              type="text"
-                              inputmode="numeric"
-                              maxlength="1"
-                              pattern="[1-9]"
-                              autocomplete="off"
-                              aria-label="自定义宽高比宽度"
-                              data-i18n-attr="aria-label:output.ratioWidth"
-                              />
-                              <span class="custom-ratio-separator" aria-hidden="true">:</span>
-                              <label class="custom-measure-label sr-only" for="customRatioHeight" data-i18n="output.ratioHeight">高</label>
-                            <input
-                              id="customRatioHeight"
-                              class="control custom-ratio-digit"
-                              type="text"
-                              inputmode="numeric"
-                              maxlength="1"
-                              pattern="[1-9]"
-                              autocomplete="off"
-                              aria-label="自定义宽高比高度"
-                              data-i18n-attr="aria-label:output.ratioHeight"
-                              />
-                              <button id="customRatioFromImageButton" class="ghost-button custom-ratio-image-button" type="button" disabled aria-label="获取第一张参考图宽高比" title="获取第一张参考图宽高比" data-i18n-attr="aria-label:output.firstImageRatio;title:output.firstImageRatio">
-                              <svg class="button-icon" data-ui-icon="gallery" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#gallery"/></svg>
-                              <span data-i18n="output.useFirstImage">取首图</span>
-                            </button>
-                          </div>
-                          <p id="customRatioHint" class="custom-ratio-hint" data-i18n="output.ratioHint">留空则自由宽高 · 填满后同步</p>
                         </div>
                       </div>
                     </div>
@@ -1067,9 +1069,18 @@
                 </div>
               </dl>
               <div class="api-provider-detail-actions">
-                <button id="editApiProviderButton" class="ghost-button" type="button" data-i18n="action.edit">编辑</button>
-                <button id="copyApiProviderButton" class="ghost-button" type="button" data-i18n="apiSettings.copyProvider">复制</button>
-                <button id="deleteApiProviderButton" class="ghost-button danger-button" type="button" data-i18n="action.delete">删除</button>
+                <button id="editApiProviderButton" class="ghost-button" type="button">
+                  <svg data-ui-icon="edit" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#edit"/></svg>
+                  <span data-i18n="action.edit">编辑</span>
+                </button>
+                <button id="copyApiProviderButton" class="ghost-button" type="button">
+                  <svg data-ui-icon="copy" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#copy"/></svg>
+                  <span data-i18n="apiSettings.copyProvider">复制</span>
+                </button>
+                <button id="deleteApiProviderButton" class="ghost-button danger-button" type="button">
+                  <svg data-ui-icon="trash" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#trash"/></svg>
+                  <span data-i18n="action.delete">删除</span>
+                </button>
               </div>
             </div>
           </div>
@@ -1114,15 +1125,19 @@
                     </button>
                   </div>
                 </label>
-                <label id="apiSvgAuthorModelField" class="field api-svg-author-model-field hidden">
-                  <span data-i18n="apiSettings.svgAuthorModel">SVG 绘制模型</span>
-                  <input id="apiSvgAuthorModel" class="control" type="text" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gpt-6-luna" />
-                </label>
+                <details id="apiSvgAuthorModelField" class="api-svg-author-model-field hidden">
+                  <summary>
+                    <span id="apiSvgAuthorModelLabel" data-i18n="apiSettings.svgAuthorModel">SVG 绘制模型</span>
+                    <span id="apiSvgAuthorModelSummary"></span>
+                  </summary>
+                  <input id="apiSvgAuthorModel" class="control" type="text" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false" data-default-model="gpt-6-luna" aria-labelledby="apiSvgAuthorModelLabel" />
+                </details>
                 <section class="provider-bindings-editor" aria-labelledby="providerBindingsTitle">
                   <div class="provider-bindings-header">
                     <div class="provider-bindings-title-row">
                       <strong id="providerBindingsTitle"><span data-i18n="apiSettings.modelBindings">模型</span> <span id="providerBindingsCount"></span></strong>
                       <button id="addProviderBindingButton" class="ghost-button provider-binding-add" type="button">
+                        <svg data-ui-icon="plus" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#plus"/></svg>
                         <span data-i18n="apiSettings.addModelBinding">添加模型</span>
                       </button>
                     </div>
@@ -1612,7 +1627,7 @@
     </div>
 
     <div id="taskNotificationToastRegion" class="task-notification-toast-region" aria-live="polite"></div>
-  <script src="/static/app.js?v=runtime-918"></script>
+  <script src="/static/app.js?v=runtime-919"></script>
     <script>
       (() => {
         document.querySelectorAll(".radio-group").forEach((group) => {

@@ -141,10 +141,25 @@ async function run() {
   input("#outputFormat", "gif");
   const original = state.images[0].file;
   await methods.openImageEditor(0);
+  const stagePixel = (x: number, y: number) => {
+    const stage = find<HTMLCanvasElement>("#imageEditorKonvaMount .konvajs-content canvas");
+    return stage.getContext("2d")!.getImageData(stage.width * x, stage.height * y, 1, 1).data.join(",");
+  };
+  find('[data-image-editor-tool="select"]').click(); await pause();
+  check("selection draws a resize handle over the base image", stagePixel(.5, 0) !== stagePixel(.5, .5));
   find('[data-image-editor-mode="markup"]').click(); await pause();
   check("markup mode keeps image geometry fixed", find("#imageEditorModal").classList.contains("markup-mode") && w.getComputedStyle(find('[data-image-editor-tool="crop"]')).display === "none");
   const surface = find("#imageEditorKonvaMount .konvajs-content"); const rect = surface.getBoundingClientRect();
   const draw = (type: string, x: number) => surface.dispatchEvent(new w.PointerEvent(type, {bubbles: true, pointerId: 7, button: 0, buttons: type === "pointerup" ? 0 : 1, clientX: rect.left + rect.width * x, clientY: rect.top + rect.height * .5 }));
+  const basePixel = stagePixel(.5, .5);
+  find('[data-image-editor-tool="arrow"]').click();
+  draw("pointerdown", .25); draw("pointermove", .75); await pause();
+  check("arrow preview renders during the gesture", stagePixel(.5, .5) !== basePixel);
+  draw("pointerup", .75); await pause();
+  check("the arrow remains after release", stagePixel(.5, .5) !== basePixel && !find<HTMLButtonElement>("#imageEditorUndo").disabled);
+  find("#imageEditorUndo").click(); await pause();
+  check("undo removes the arrow and its preview", stagePixel(.5, .5) === basePixel);
+  find('[data-image-editor-tool="brush"]').click();
   draw("pointerdown", .25); draw("pointermove", .75); draw("pointerup", .75); await pause();
   const mount = find('#imageEditorKonvaMount');
   find('#imageEditorUndo').click();

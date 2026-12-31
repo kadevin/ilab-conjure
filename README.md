@@ -105,6 +105,8 @@ xattr -dr com.apple.quarantine /path/to/ilab-gpt-conjure_macos_portable_arm64
 
 ## 安装
 
+以下步骤安装 WebUI 和 CLI 的完整依赖。只使用命令行时，克隆仓库后可直接按 [CLI](#cli) 一节安装。
+
 以下命令用于 macOS／Linux 终端；Windows PowerShell 中将 `python3` 换为 `py -3`（未安装 Python Launcher 时用 `python`），将 `.venv/bin/python` 换为 `.venv\Scripts\python.exe`。
 
 ```bash
@@ -214,11 +216,33 @@ API Key 默认排除，手动包含后 ZIP **不加密**；OAuth 登录态不备
 
 ## CLI
 
+CLI 使用本机 Codex 登录态，支持生成、参考图、编辑、蒙版和 `--dry-run`。已有完整源码环境时，在仓库根目录运行以下命令。
+
 ```bash
 .venv/bin/python -m codex_image generate --prompt "A clean product photo of a ceramic mug" --out output/mug.png
 ```
 
-支持参考图、编辑、mask 和 dry-run，完整参数见 `--help`。
+### 单独安装 CLI
+
+只需命令行时，在仓库根目录为 CLI 新建独立虚拟环境。脚本检查上文的 Python 和 pip 安全基线，并从现有锁文件校验依赖哈希。运行依赖只有 Pillow 和 certifi，不包含 WebUI。若提示 pip 过旧，请按上文的升级说明操作，将 Python 路径换为下方 CLI 环境的路径。
+
+**macOS／Linux**
+
+```bash
+python3 -m venv ../conjure-cli
+../conjure-cli/bin/python scripts/install-cli.py
+../conjure-cli/bin/codex-image --help
+```
+
+**Windows PowerShell**
+
+```powershell
+py -3 -m venv ..\conjure-cli
+..\conjure-cli\Scripts\python.exe scripts\install-cli.py
+..\conjure-cli\Scripts\codex-image.exe --help
+```
+
+激活该环境后，可在任意目录使用 `codex-image` 或 `python -m codex_image`。更新源码后，用该环境的 Python 重新运行 `scripts/install-cli.py` 即可更新，卸载用 `python -m pip uninstall ilab-conjure`。脚本不会覆盖已安装的完整版。需要 WebUI 时，请按[完整安装](#安装)步骤使用独立的 `.venv`。
 
 ## 开发
 

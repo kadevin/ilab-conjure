@@ -50,12 +50,14 @@ function clearSystemSettingsHeightAnimation(panel: HTMLElement): void {
   panel.style.height = "";
 }
 
-function positionSystemSettingsModal(): void {
+export function positionSystemSettingsModal(): void {
   const { els } = getLegacyBridge();
   const modal = els.systemSettingsModal as HTMLElement | null;
   const panel = systemSettingsPanel();
   if (!modal || !panel || modal.classList.contains("hidden")) return;
   const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+  // Measure against the whole viewport, independent of the previous pane's anchor.
+  modal.style.removeProperty("--system-settings-modal-top");
   const panelHeight = panel.getBoundingClientRect().height;
   const centeredTop = Math.floor((viewportHeight - panelHeight) / 2);
   const top = Math.max(MIN_SYSTEM_SETTINGS_MODAL_EDGE, centeredTop);

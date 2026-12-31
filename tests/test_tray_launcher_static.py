@@ -34,7 +34,7 @@ class TrayLauncherStaticTests(unittest.TestCase):
         self.assertIn('name = "ilab-conjure-launcher"', manifest_text)
         self.assertIn("tray-icon", manifest_text)
         self.assertIn("winit", manifest_text)
-        self.assertIn("open", manifest_text)
+        self.assertNotRegex(manifest_text, r"(?m)^open\s*=")
         self.assertIn("[target.'cfg(windows)'.build-dependencies]", manifest_text)
         self.assertIn("winresource", manifest_text)
 
@@ -131,10 +131,16 @@ class TrayLauncherStaticTests(unittest.TestCase):
         self.assertIn("--auto", combined_source)
         self.assertIn("--restart-launcher", combined_source)
         self.assertNotIn("failed to open update download", combined_source)
-        self.assertNotIn(
-            'open::that(RELEASES_URL).context("failed to open GitHub Releases")',
-            combined_source,
-        )
+        self.assertNotIn("open::that(", combined_source)
+        for target in (
+            "&self.config.url()",
+            "&self.config.settings_url()",
+            "&self.config.history_url()",
+            "&check.release_url",
+            "url",
+            "PROJECT_URL",
+        ):
+            self.assertIn(f"browser::open_url({target})", combined_source)
         self.assertIn("打开 WebUI", locale_source)
         self.assertIn("打开设置", locale_source)
         self.assertIn("历史库", locale_source)
