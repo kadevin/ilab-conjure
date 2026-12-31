@@ -306,22 +306,29 @@ function findPromptSnippetRefAt(promptText: any, cursor: any) {
   if (!isPromptSnippetBoundaryChar(previous)) return null;
   let tagStart = cursor + 1;
   while (isPromptSnippetTriggerChar(promptText[tagStart])) tagStart += 1;
-  const snippet = findPromptSnippetByTagAt(promptText, tagStart);
-  if (!snippet) return null;
-  return { snippet, end: tagStart + snippet.tag.length };
+  const matchTag = createPromptSnippetMatcher();
+  return matchTag(promptText, tagStart);
 }
 
-/** Longest saved tag at this position. A tag may itself contain boundary characters, e.g. "soft(warm)". */
-function findPromptSnippetByTagAt(text: string, tagStart: number) {
-  let found: any = null;
+function createPromptSnippetMatcher() {
+  const byTag = new Map<string, NonNullable<ReturnType<typeof normalizePromptSnippet>>>();
+  let maxLength = 0;
   for (const snippet of state.promptSnippets) {
-    const end = tagStart + snippet.tag.length;
-    if (found && snippet.tag.length <= found.tag.length) continue;
-    if (text.slice(tagStart, end).toLowerCase() !== snippet.tag.toLowerCase()) continue;
-    const next = text.charAt(end);
-    if (isPromptSnippetBoundaryChar(next) || isPromptSnippetTriggerChar(next) || "@#".includes(next)) found = snippet;
+    const key = snippet.tag.toLowerCase();
+    byTag.set(key, snippet);
+    maxLength = Math.max(maxLength, key.length);
   }
-  return found;
+  return (text: string, start: number) => {
+    // A lowercase key can be longer than the input (İ → i + combining dot).
+    // Try the longest candidate first, keeping offsets in the original text.
+    for (let end = Math.min(text.length, start + maxLength); end > start; end--) {
+      const next = text.charAt(end);
+      if (!isPromptSnippetBoundaryChar(next) && !isPromptSnippetTriggerChar(next) && !"@#".includes(next)) continue;
+      const snippet = byTag.get(text.slice(start, end).toLowerCase());
+      if (snippet) return { snippet, end };
+    }
+    return null;
+  };
 }
 
 function findPromptSnippetById(id: any) {
@@ -335,6 +342,7 @@ function findPromptSnippetByTag(tag: any) {
 
 function expandPromptSnippets(prompt: any) {
   const text = String(prompt || "");
+  const matchTag = createPromptSnippetMatcher();
   let expanded = "";
   let copied = 0;
   for (const match of text.matchAll(/[~～〜∼˜]+/g)) {
@@ -342,10 +350,10 @@ function expandPromptSnippets(prompt: any) {
     const followsSnippet = offset > 0 && offset === copied;
     if (!followsSnippet && !isPromptSnippetBoundaryChar(text.charAt(offset - 1))) continue;
     const tagStart = offset + match[0].length;
-    const snippet = findPromptSnippetByTagAt(text, tagStart);
-    if (!snippet) continue;
-    expanded += text.slice(copied, offset) + snippet.content;
-    copied = tagStart + snippet.tag.length;
+    const ref = matchTag(text, tagStart);
+    if (!ref) continue;
+    expanded += text.slice(copied, offset) + ref.snippet.content;
+    copied = ref.end;
   }
   return expanded + text.slice(copied);
 }

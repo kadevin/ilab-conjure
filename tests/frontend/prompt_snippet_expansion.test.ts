@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-test("adjacent prompt snippet chips both expand before submission", async () => {
+test("prompt snippets preserve boundaries during expansion and restoration", async () => {
   const bridge: any = {
     state: {
       promptSnippets: [
@@ -41,6 +41,16 @@ test("adjacent prompt snippet chips both expand before submission", async () => 
     assert.equal(bridge.methods.expandPromptSnippets("~光线：正面"), "自然光：正面");
     const restored = bridge.methods.findPromptSnippetRefAt("人像。~光线：侧光 ", 3);
     assert.deepEqual([restored?.snippet.id, restored?.end], ["side-light", 9]);
+
+    for (const [tag, spelling] of [["İstanbul", "i\u0307stanbul"], ["i\u0307stanbul", "İstanbul"]]) {
+      bridge.state.promptSnippets = [{ id: "city", tag, content: "城市全景" }];
+      assert.equal(
+        bridge.methods.expandPromptSnippets(`~${tag} ~${spelling}，~${tag}~${spelling}！~${tag}x`),
+        `城市全景 城市全景，城市全景城市全景！~${tag}x`,
+      );
+      const city = bridge.methods.findPromptSnippetRefAt(`~${spelling}，夜景`, 0);
+      assert.deepEqual([city?.snippet.id, city?.end], ["city", 1 + spelling.length]);
+    }
   } finally {
     (globalThis as any).window = previousWindow;
   }

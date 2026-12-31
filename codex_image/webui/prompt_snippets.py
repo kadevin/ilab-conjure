@@ -126,8 +126,11 @@ def expand_prompt_snippets(prompt: Any, snippets: list[dict[str, Any]]) -> str:
         for snippet in snippets
         if isinstance(snippet, dict) and snippet.get("tag") and snippet.get("content")
     }
-    # Longest first: a tag may itself contain boundary characters, e.g. "soft(warm)".
-    tags = sorted(content_by_tag, key=len, reverse=True)
+    # Lowercasing can lengthen a tag (İ → i + combining dot). Use key lengths
+    # only as an upper bound and keep all offsets in the original prompt.
+    max_length = max(map(len, content_by_tag), default=0)
+    if not max_length:
+        return text
     expanded: list[str] = []
     copied = 0
     for match in _PROMPT_SNIPPET_TRIGGER_PATTERN.finditer(text):
@@ -136,20 +139,16 @@ def expand_prompt_snippets(prompt: Any, snippets: list[dict[str, Any]]) -> str:
         follows_snippet = start > 0 and start == copied
         if previous and not previous.isspace() and previous not in PROMPT_SNIPPET_BOUNDARY_CHARS and not follows_snippet:
             continue
-        tag = next((tag for tag in tags if _has_prompt_snippet_tag_at(text, tag_start, tag)), None)
-        if tag is None:
-            continue
-        expanded.extend((text[copied:start], content_by_tag[tag]))
-        copied = tag_start + len(tag)
+        # Try longer tags first because punctuation can also be part of a tag.
+        for end in range(min(len(text), tag_start + max_length), tag_start, -1):
+            if end < len(text) and not text[end].isspace() and text[end] not in _PROMPT_SNIPPET_TAG_END_CHARS:
+                continue
+            content = content_by_tag.get(text[tag_start:end].lower())
+            if content:
+                expanded.extend((text[copied:start], content))
+                copied = end
+                break
     return "".join((*expanded, text[copied:]))
-
-
-def _has_prompt_snippet_tag_at(text: str, start: int, tag: str) -> bool:
-    end = start + len(tag)
-    following = text[end:end + 1]
-    return text[start:end].lower() == tag and (
-        following.isspace() or following in _PROMPT_SNIPPET_TAG_END_CHARS
-    )
 
 
 def _normalize_prompt_snippets_payload(payload: dict[str, Any], *, default_when_missing: bool) -> dict[str, Any]:
